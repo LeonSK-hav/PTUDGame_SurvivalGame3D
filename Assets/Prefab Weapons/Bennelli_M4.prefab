@@ -120,4 +120,4 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   sourceItemData: {fileID: 0}
-  fallbackAmmoType: 1
+  fallbackAmmoType: 3

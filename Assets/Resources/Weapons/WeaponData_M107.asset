@@ -22,7 +22,7 @@ MonoBehaviour:
   magazineSize: 10
   reloadDuration: 3.2
   ammoType: 4
-  ammoTypeItem: {fileID: 0}
+  ammoTypeItem: {fileID: 11400000, guid: cd020b10e29d3ee4fb9e4f7f575ae730, type: 2}
   shootSound: {fileID: 0}
   reloadSound: {fileID: 0}
   muzzleFlashPrefab: {fileID: 0}

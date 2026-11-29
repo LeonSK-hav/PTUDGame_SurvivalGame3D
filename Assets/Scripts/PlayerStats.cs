@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
@@ -24,6 +25,14 @@ public class PlayerStats : MonoBehaviour
     public float currentDamage;
     public float currentDefense;
     public float currentAgility;
+
+    [Header("Cân bằng chỉ số")]
+    [Tooltip("Giảm sát thương tối đa từ Defense (0.75 = tối đa 75%)")]
+    [Range(0f, 0.9f)] public float maxDamageReduction = 0.75f;
+    [Tooltip("Hệ số tăng tốc độ di chuyển tối đa từ Agility (1.6 = +60%)")]
+    [Min(1f)] public float maxMoveSpeedMultiplier = 1.6f;
+
+    private readonly Dictionary<EquipmentType, ItemData> equippedItems = new Dictionary<EquipmentType, ItemData>();
 
     private void Start()
     {
@@ -54,10 +63,19 @@ public class PlayerStats : MonoBehaviour
         RecalculateStats();
     }
 
-    public void EquipItem(ItemData item)
+    public ItemData GetEquippedItem(EquipmentType slotType)
     {
-        if (item == null) return;
-        if (item.itemType != ItemType.Equipment) return; 
+        equippedItems.TryGetValue(slotType, out ItemData item);
+        return item;
+    }
+
+    public bool TryEquipItem(ItemData item, out ItemData previousItem)
+    {
+        previousItem = null;
+        if (item == null || item.itemType != ItemType.Equipment || item.equipmentType == EquipmentType.None)
+        {
+            return false;
+        }
 
         PlayerLevelSystem levelSystem = GetComponent<PlayerLevelSystem>();
         if (levelSystem == null)
@@ -65,47 +83,96 @@ public class PlayerStats : MonoBehaviour
             levelSystem = PlayerLevelSystem.Instance;
         }
 
-        if (levelSystem == null)
+        if (levelSystem != null && item.requiredLevel > levelSystem.CurrentLevel)
         {
-            Debug.LogError("Không tìm thấy PlayerLevelSystem để kiểm tra cấp độ trang bị.", this);
-            return;
+            Debug.LogWarning($"[PlayerStats] Cần Level {item.requiredLevel} để trang bị {item.itemName}!", this);
+            return false;
         }
 
-        if (item.requiredLevel > levelSystem.CurrentLevel)
-        {
-            Debug.LogWarning("Level của bạn chưa đủ để sử dụng vật phẩm này!", this);
-            return;
-        }
+        equippedItems.TryGetValue(item.equipmentType, out previousItem);
+        equippedItems[item.equipmentType] = item;
 
-        baseMaxHp += item.healAmount;
-        baseDamage += item.damageBonus;
-        baseDefense += item.defenseBonus;
-        baseAgility += item.agilityBonus;
         RecalculateStats();
+        SyncHealthIfPresent();
+        return true;
+    }
+
+    public ItemData UnequipSlot(EquipmentType slotType)
+    {
+        if (!equippedItems.TryGetValue(slotType, out ItemData removed))
+        {
+            return null;
+        }
+
+        equippedItems.Remove(slotType);
+        RecalculateStats();
+        SyncHealthIfPresent();
+        return removed;
+    }
+
+    public void EquipItem(ItemData item)
+    {
+        TryEquipItem(item, out _);
     }
 
     public void UnequipItem(ItemData item)
     {
         if (item == null) return;
 
-        baseMaxHp -= item.healAmount;
-        baseDamage -= item.damageBonus;
-        baseDefense -= item.defenseBonus;
-        baseAgility -= item.agilityBonus;
-
-        baseMaxHp = Mathf.Max(1f, baseMaxHp);
-        baseDamage = Mathf.Max(0f, baseDamage);
-        baseDefense = Mathf.Max(0f, baseDefense);
-        baseAgility = Mathf.Max(0f, baseAgility);
-        
-        RecalculateStats();
+        if (equippedItems.TryGetValue(item.equipmentType, out ItemData current) && current == item)
+        {
+            UnequipSlot(item.equipmentType);
+        }
     }
 
     public void RecalculateStats()
     {
-        currentMaxHp = baseMaxHp;
-        currentDamage = baseDamage;
-        currentDefense = baseDefense;
-        currentAgility = baseAgility;
+        float bonusHp = 0f;
+        float bonusDamage = 0f;
+        float bonusDefense = 0f;
+        float bonusAgility = 0f;
+
+        foreach (var kvp in equippedItems)
+        {
+            ItemData eq = kvp.Value;
+            if (eq == null) continue;
+
+            bonusHp += eq.healAmount;
+            bonusDamage += eq.damageBonus;
+            bonusDefense += eq.defenseBonus;
+            bonusAgility += eq.agilityBonus;
+        }
+
+        currentMaxHp = Mathf.Max(1f, baseMaxHp + bonusHp);
+        currentDamage = Mathf.Max(0f, baseDamage + bonusDamage);
+        currentDefense = Mathf.Max(0f, baseDefense + bonusDefense);
+        currentAgility = Mathf.Max(0f, baseAgility + bonusAgility);
+    }
+
+    /// <summary>
+    /// Tỉ lệ giảm sát thương nhận vào dựa trên currentDefense: def / (def + 100), giới hạn bởi maxDamageReduction.
+    /// </summary>
+    public float GetDamageReductionRatio()
+    {
+        float def = Mathf.Max(0f, currentDefense);
+        return Mathf.Min(maxDamageReduction, def / (def + 100f));
+    }
+
+    /// <summary>
+    /// Hệ số tốc độ di chuyển dựa trên currentAgility (mốc chuẩn 10 = 1.0x, mỗi điểm vượt thêm +1.5%).
+    /// </summary>
+    public float GetMoveSpeedMultiplier()
+    {
+        float bonusAgility = Mathf.Max(0f, currentAgility - 10f);
+        return Mathf.Min(maxMoveSpeedMultiplier, 1f + bonusAgility * 0.015f);
+    }
+
+    private void SyncHealthIfPresent()
+    {
+        PlayerHealth health = GetComponent<PlayerHealth>();
+        if (health != null)
+        {
+            health.SyncMaxHealth();
+        }
     }
 }

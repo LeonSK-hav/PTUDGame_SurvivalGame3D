@@ -495,11 +495,11 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         if (btnUse != null)
         {
-            bool isWeapon = IsWeaponItem(slot.itemData);
+            bool isEquipment = IsWeaponItem(slot.itemData) || slot.itemData.itemType == ItemType.Equipment;
             TextMeshProUGUI btnText = btnUse.GetComponentInChildren<TextMeshProUGUI>();
             if (btnText != null)
             {
-                btnText.text = isWeapon ? "Trang bị" : "Sử dụng";
+                btnText.text = isEquipment ? "Trang bị" : "Sử dụng";
             }
             btnUse.gameObject.SetActive(true);
         }
@@ -507,7 +507,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
     public bool IsWeaponItem(ItemData item)
     {
-        if (item == null) return false;
+        if (item == null || item.itemType == ItemType.Consumable) return false;
         return item.equipmentType == EquipmentType.Weapon ||
                item.itemName == "M1911" ||
                item.itemName.ToLower().Contains("gun") ||
@@ -533,8 +533,12 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             return;
         }
 
-        // 2. Nếu là trang bị khác (mũ, áo...): không dùng nút này
-        if (slot.itemData.itemType == ItemType.Equipment) return;
+        // 2. Nếu là trang bị (mũ, áo, quần, giày, phụ kiện): Trang bị vào PlayerStats và hoán đổi nếu đã mặc
+        if (slot.itemData.itemType == ItemType.Equipment)
+        {
+            EquipEquipmentFromInventory(slot.itemData, selectedSlotIndex);
+            return;
+        }
 
         // 3. Nếu là đồ tiêu hao (thuốc, thức ăn...): áp dụng hiệu ứng và trừ số lượng
         if (!ApplyItemEffect(slot.itemData)) return;
@@ -547,6 +551,70 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
                 slot.itemData = null;
                 slot.count = 0;
             }
+        }
+
+        RefreshUI();
+    }
+
+    private void EquipEquipmentFromInventory(ItemData equipmentItem, int slotIndex)
+    {
+        if (equipmentItem == null) return;
+
+        PlayerLevelSystem levelSystem = PlayerLevelSystem.Instance != null
+            ? PlayerLevelSystem.Instance
+            : FindFirstObjectByType<PlayerLevelSystem>();
+        int currentLevel = levelSystem != null ? levelSystem.CurrentLevel : 1;
+
+        if (equipmentItem.requiredLevel > currentLevel)
+        {
+            Debug.LogWarning($"[Inventory] Cần Level {equipmentItem.requiredLevel} để trang bị {equipmentItem.itemName}! (Level hiện tại: {currentLevel})");
+            return;
+        }
+
+        PlayerStats stats = null;
+        if (playerHealth != null) stats = playerHealth.GetComponent<PlayerStats>();
+        if (stats == null && playerTransform != null) stats = playerTransform.GetComponentInParent<PlayerStats>();
+        if (stats == null) stats = FindFirstObjectByType<PlayerStats>();
+
+        if (stats == null)
+        {
+            Debug.LogWarning("[Inventory] Không tìm thấy PlayerStats trên Player để trang bị quần áo/giáp!");
+            return;
+        }
+
+        InventorySlot targetSlot = (slotIndex >= 0 && slotIndex < slots.Count) ? slots[slotIndex] : null;
+        if (targetSlot == null || targetSlot.itemData != equipmentItem || targetSlot.count <= 0) return;
+
+        // Tạm thời trừ 1 vật phẩm khỏi slot để đảm bảo luôn có chỗ trả lại trang bị cũ nếu túi đầy
+        ItemData cachedItem = targetSlot.itemData;
+        int cachedCount = targetSlot.count;
+        targetSlot.count--;
+        if (targetSlot.count <= 0)
+        {
+            targetSlot.itemData = null;
+            targetSlot.count = 0;
+        }
+
+        if (stats.TryEquipItem(equipmentItem, out ItemData previousItem))
+        {
+            if (previousItem != null && !AddItem(previousItem, 1))
+            {
+                // Hoàn tác nếu không thể trả đồ cũ về túi
+                if (previousItem != null) stats.TryEquipItem(previousItem, out _);
+                else stats.UnequipSlot(equipmentItem.equipmentType);
+
+                targetSlot.itemData = cachedItem;
+                targetSlot.count = cachedCount;
+                RefreshUI();
+                return;
+            }
+
+            Debug.Log($"<color=green><b>[Inventory] Đã trang bị {equipmentItem.itemName} ({equipmentItem.equipmentType}). Defense: {stats.currentDefense}, Agility: {stats.currentAgility}</b></color>");
+        }
+        else
+        {
+            targetSlot.itemData = cachedItem;
+            targetSlot.count = cachedCount;
         }
 
         RefreshUI();

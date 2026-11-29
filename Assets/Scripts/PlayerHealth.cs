@@ -71,7 +71,14 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || damageAmount <= 0f) return;
 
-        currentHP = Mathf.Max(0f, currentHP - damageAmount);
+        float finalDamage = damageAmount;
+        if (playerStats != null)
+        {
+            float reduction = playerStats.GetDamageReductionRatio();
+            finalDamage = damageAmount * (1f - reduction);
+        }
+
+        currentHP = Mathf.Max(0f, currentHP - finalDamage);
 
         UpdateHPUI();
 

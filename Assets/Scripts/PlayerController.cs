@@ -54,6 +54,7 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private bool wasGrounded;
     private bool isSubscribed;
+    private PlayerStats playerStats;
 
     public bool IsGrounded => isGrounded;
     public float VerticalVelocity => verticalVelocity;
@@ -65,6 +66,7 @@ public class PlayerController : MonoBehaviour
             controller = GetComponent<CharacterController>();
         }
 
+        playerStats = GetComponent<PlayerStats>();
         moveSpeed = walkSpeed;
     }
 
@@ -246,7 +248,8 @@ public class PlayerController : MonoBehaviour
             canRun = stamina.UpdateStamina(isMoving, effectiveRunning);
         }
 
-        moveSpeed = canRun ? runSpeed : walkSpeed;
+        float speedMultiplier = playerStats != null ? playerStats.GetMoveSpeedMultiplier() : 1f;
+        moveSpeed = (canRun ? runSpeed : walkSpeed) * speedMultiplier;
         IsWalking = isMoving && !canRun && isGrounded;
         IsRunning = canRun && isGrounded;
 
@@ -261,7 +264,7 @@ public class PlayerController : MonoBehaviour
                     AudioManager.Instance.PlayEffectSound(footstepSound);
                 }
 
-                stepTimer = canRun ? runStepInterval : walkStepInterval;
+                stepTimer = (canRun ? runStepInterval : walkStepInterval) / Mathf.Sqrt(speedMultiplier);
             }
         }
         else
