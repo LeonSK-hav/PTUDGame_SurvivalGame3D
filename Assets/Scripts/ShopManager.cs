@@ -299,15 +299,7 @@ public class ShopManager : MonoBehaviour
         if (txtItemName != null) txtItemName.text = shopItem.itemData.itemName;
         if (txtItemUsage != null) txtItemUsage.text = shopItem.itemData.itemUsageDescription;
         if (txtCount != null) txtCount.text = $"Quantity: {currentQuantity}";
-        int unitPrice=0;
-        if(isBuyMode)
-        {
-             unitPrice = shopItem.price;
-
-        }
-        {
-            unitPrice = shopItem.price * 2 / 3;
-        }
+        int unitPrice = isBuyMode ? shopItem.price : (shopItem.price * 2 / 3);
         int totalPrice = unitPrice * currentQuantity;
 
         if (txtPrice != null)

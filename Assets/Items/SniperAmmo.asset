@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: SniperAmmo
   m_EditorClassIdentifier: 
   itemName: SniperAmmo
-  itemIcon: {fileID: 21300000, guid: 58cb493235a388e49871af7438937993, type: 3}
+  itemIcon: {fileID: 21300000, guid: 604efdbade526ae428a0d832640f9830, type: 3}
   itemType: 0
-  Price: 0
+  Price: 30
   equipmentType: 0
   requiredLevel: 1
   scope: 0
