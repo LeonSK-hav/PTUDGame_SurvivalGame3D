@@ -1,0 +1,170 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+/// <summary>
+/// Màn hình Chiến Thắng (Endgame Victory) khi người chơi đạt Lv.50+ và thu thập đủ 5 Chìa Khóa tại Map 10.
+/// </summary>
+public class VictoryUI : MonoBehaviour
+{
+    public static VictoryUI Instance { get; private set; }
+
+    private GameObject victoryPanel;
+    private TextMeshProUGUI statsSummaryText;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoBootstrap()
+    {
+        if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
+        {
+            GameObject go = new GameObject("VictoryUI");
+            go.AddComponent<VictoryUI>();
+        }
+    }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        BuildUI();
+        victoryPanel.SetActive(false);
+    }
+
+    public void ShowVictory()
+    {
+        int lvl = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance.CurrentLevel : 1;
+        int kills = GameProgressManager.Instance != null ? GameProgressManager.Instance.totalZombiesKilled : 0;
+        int keys = GameProgressManager.Instance != null ? GameProgressManager.Instance.CollectedKeyCount : 0;
+        int visited = GameProgressManager.Instance != null ? GameProgressManager.Instance.visitedMapIds.Count : 1;
+
+        statsSummaryText.text =
+            $"• Cấp độ đạt được: <b>Lv.{lvl}</b>\n" +
+            $"• Zombie đã tiêu diệt: <b>{kills}</b>\n" +
+            $"• Khu vực đã khám phá: <b>{visited}/11</b>\n" +
+            $"• Chìa khóa thu thập: <b>{keys}/5</b>";
+
+        victoryPanel.SetActive(true);
+        Time.timeScale = 0f;
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIOpen(victoryPanel, true);
+        }
+    }
+
+    private void OnPlayAgainClicked()
+    {
+        Time.timeScale = 1f;
+        victoryPanel.SetActive(false);
+        if (UIManager.Instance != null) UIManager.Instance.SetUIOpen(victoryPanel, false);
+
+        string homeScene = "SampleScene";
+        if (GameProgressManager.Instance != null)
+        {
+            homeScene = GameProgressManager.Instance.homeSceneName;
+            GameProgressManager.Instance.ResetAllProgress();
+        }
+        SceneManager.LoadScene(homeScene);
+    }
+
+    private void OnMainMenuClicked()
+    {
+        Time.timeScale = 1f;
+        victoryPanel.SetActive(false);
+        if (UIManager.Instance != null) UIManager.Instance.SetUIOpen(victoryPanel, false);
+
+        if (GameProgressManager.Instance != null)
+        {
+            GameProgressManager.Instance.ResetAllProgress();
+        }
+        SceneManager.LoadScene("StartScene");
+    }
+
+    private void BuildUI()
+    {
+        GameObject canvasObj = new GameObject("VictoryCanvas");
+        canvasObj.transform.SetParent(transform, false);
+        Canvas canvas = canvasObj.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 200;
+
+        CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        canvasObj.AddComponent<GraphicRaycaster>();
+
+        victoryPanel = CreateRect("VictoryPanel", canvasObj.transform, Vector2.zero, Vector2.zero, true);
+        victoryPanel.AddComponent<Image>().color = new Color(0.03f, 0.05f, 0.08f, 0.92f);
+
+        GameObject box = CreateRect("Box", victoryPanel.transform, Vector2.zero, new Vector2(640f, 440f), false);
+        box.AddComponent<Image>().color = new Color(1f, 0.84f, 0.3f, 1f);
+        GameObject inner = CreateRect("Inner", box.transform, Vector2.zero, new Vector2(-8f, -8f), true);
+        inner.AddComponent<Image>().color = new Color(0.08f, 0.12f, 0.17f, 0.98f);
+
+        TextMeshProUGUI title = CreateRect("Title", inner.transform, new Vector2(0f, 155f), new Vector2(580f, 60f), false).AddComponent<TextMeshProUGUI>();
+        title.text = "THOÁT HIỂM THÀNH CÔNG!";
+        title.fontSize = 36f;
+        title.fontStyle = FontStyles.Bold;
+        title.alignment = TextAlignmentOptions.Center;
+        title.color = new Color(1f, 0.86f, 0.32f);
+
+        TextMeshProUGUI sub = CreateRect("Sub", inner.transform, new Vector2(0f, 102f), new Vector2(580f, 36f), false).AddComponent<TextMeshProUGUI>();
+        sub.text = "Bạn đã sống sót qua đại dịch và rời khỏi vùng phong tỏa!";
+        sub.fontSize = 18f;
+        sub.alignment = TextAlignmentOptions.Center;
+        sub.color = new Color(0.75f, 0.95f, 0.82f);
+
+        statsSummaryText = CreateRect("Stats", inner.transform, new Vector2(0f, 0f), new Vector2(500f, 140f), false).AddComponent<TextMeshProUGUI>();
+        statsSummaryText.fontSize = 20f;
+        statsSummaryText.alignment = TextAlignmentOptions.Left;
+        statsSummaryText.color = Color.white;
+
+        CreateBtn("BtnAgain", inner.transform, new Vector2(-120f, -145f), "CHƠI LẠI", new Color(0.22f, 0.68f, 0.35f, 1f), OnPlayAgainClicked);
+        CreateBtn("BtnMenu", inner.transform, new Vector2(120f, -145f), "MENU CHÍNH", new Color(0.25f, 0.45f, 0.72f, 1f), OnMainMenuClicked);
+    }
+
+    private void CreateBtn(string name, Transform parent, Vector2 pos, string label, Color col, UnityEngine.Events.UnityAction onClick)
+    {
+        GameObject obj = CreateRect(name, parent, pos, new Vector2(200f, 48f), false);
+        Image img = obj.AddComponent<Image>();
+        img.color = col;
+        Button btn = obj.AddComponent<Button>();
+        btn.targetGraphic = img;
+        btn.onClick.AddListener(onClick);
+
+        TextMeshProUGUI txt = CreateRect("Txt", obj.transform, Vector2.zero, Vector2.zero, true).AddComponent<TextMeshProUGUI>();
+        txt.text = label;
+        txt.fontSize = 19f;
+        txt.fontStyle = FontStyles.Bold;
+        txt.alignment = TextAlignmentOptions.Center;
+        txt.color = Color.white;
+    }
+
+    private GameObject CreateRect(string name, Transform parent, Vector2 pos, Vector2 size, bool stretch)
+    {
+        GameObject obj = new GameObject(name, typeof(RectTransform));
+        obj.transform.SetParent(parent, false);
+        RectTransform rt = obj.GetComponent<RectTransform>();
+        if (stretch)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+        }
+        else
+        {
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+        }
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        return obj;
+    }
+}

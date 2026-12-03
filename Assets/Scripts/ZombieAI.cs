@@ -14,6 +14,8 @@ public enum ZombieType
 
 public class ZombieAI : MonoBehaviour
 {
+    public static event System.Action<ZombieAI> OnAnyZombieDied;
+
     [Header("Zombie Tier / Level System")]
     public ZombieType zombieType = ZombieType.Normal;
     public bool autoApplyTierStats = true; // Tự động áp dụng bộ chỉ số theo Cấp độ khi Start
@@ -700,6 +702,8 @@ public class ZombieAI : MonoBehaviour
         {
             Debug.LogError("Không tìm thấy PlayerLevelSystem để cộng EXP khi Zombie chết.", this);
         }
+
+        OnAnyZombieDied?.Invoke(this);
 
         // KÍCH HOẠT HỆ THỐNG RƠI ĐỒ KHI ZOMBIE CHẾT
         DropLoot();

@@ -107,7 +107,7 @@ public class PlayerProfileUI : MonoBehaviour
 
             if (txtExp != null)
             {
-                txtExp.text = $"{currentExp} / {expToNextLevel} Exp";
+                txtExp.text = $"{Mathf.FloorToInt(currentExp)} / {Mathf.RoundToInt(expToNextLevel)} Exp";
             }
 
             if (expSlider != null)

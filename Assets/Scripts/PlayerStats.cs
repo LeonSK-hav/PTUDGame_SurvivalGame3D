@@ -34,6 +34,8 @@ public class PlayerStats : MonoBehaviour
 
     private readonly Dictionary<EquipmentType, ItemData> equippedItems = new Dictionary<EquipmentType, ItemData>();
 
+    public event System.Action<ItemData> OnItemEquipped;
+
     private void Start()
     {
         RecalculateStats();
@@ -69,6 +71,11 @@ public class PlayerStats : MonoBehaviour
         return item;
     }
 
+    public List<ItemData> GetAllEquippedItems()
+    {
+        return new List<ItemData>(equippedItems.Values);
+    }
+
     public bool TryEquipItem(ItemData item, out ItemData previousItem)
     {
         previousItem = null;
@@ -94,6 +101,7 @@ public class PlayerStats : MonoBehaviour
 
         RecalculateStats();
         SyncHealthIfPresent();
+        OnItemEquipped?.Invoke(item);
         return true;
     }
 

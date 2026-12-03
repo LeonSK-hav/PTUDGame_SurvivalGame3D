@@ -97,6 +97,14 @@ public class PlayerHealth : MonoBehaviour
         UpdateHPUI();
     }
 
+    public void RestoreHealth(float savedCurrentHp, float savedMaxHp)
+    {
+        if (savedMaxHp > 0f) maxHP = savedMaxHp;
+        currentHP = Mathf.Clamp(savedCurrentHp, 1f, maxHP);
+        isDead = false;
+        UpdateHPUI();
+    }
+
     // Cập nhật hiển thị lên giao diện
     private void UpdateHPUI()
     {

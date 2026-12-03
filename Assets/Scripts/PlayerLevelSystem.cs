@@ -6,6 +6,8 @@ public class PlayerLevelSystem : MonoBehaviour
 {
     public static PlayerLevelSystem Instance { get; private set; }
 
+    public event System.Action<int> OnLevelChanged;
+
     [Header("Level Settings")]
     public int level = 1;
     public float currentExp = 0f;
@@ -66,7 +68,8 @@ public class PlayerLevelSystem : MonoBehaviour
     private void LevelUp()
     {
         level++;
-        expToNextLevel *= 1.2f; 
+        expToNextLevel = Mathf.Round(expToNextLevel * 1.2f);
+        currentExp = Mathf.Round(currentExp);
 
         if (playerStats != null)
         {
@@ -87,6 +90,16 @@ public class PlayerLevelSystem : MonoBehaviour
         }
 
         Debug.Log($"Chúc mừng! Bạn đã lên level {level}");
+        OnLevelChanged?.Invoke(level);
+    }
+
+    public void RestoreLevelState(int savedLevel, float savedExp, float savedExpToNext)
+    {
+        level = Mathf.Max(1, savedLevel);
+        currentExp = Mathf.Max(0f, savedExp);
+        expToNextLevel = Mathf.Max(1f, savedExpToNext);
+        UpdateLevelUI();
+        OnLevelChanged?.Invoke(level);
     }
 
     public void UpdateLevelUI()
@@ -99,7 +112,7 @@ public class PlayerLevelSystem : MonoBehaviour
 
         if (expText != null)
         {
-            expText.text = $"{currentExp} / {expToNextLevel}";
+            expText.text = $"{Mathf.FloorToInt(currentExp)} / {Mathf.RoundToInt(expToNextLevel)}";
         }
 
         if (levelText != null)
