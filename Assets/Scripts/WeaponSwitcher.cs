@@ -5,11 +5,17 @@ using UnityEngine.InputSystem;
 
 public class WeaponSwitcher : MonoBehaviour
 {
-    [Header("Weapons List")]
-    [Tooltip("Danh sách vũ khí quản lý. Nếu để trống, script sẽ tự động tìm tất cả WeaponController con.")]
-    public List<WeaponController> weapons = new List<WeaponController>();
-    [Tooltip("Số lượng slot vũ khí tối đa mà Player có thể mang theo")]
-    [Range(1, 9)] public int maxWeaponSlots = 3;
+    public const int SLOT_GUN_1 = 0;
+    public const int SLOT_GUN_2 = 1;
+    public const int SLOT_MELEE = 2;
+    public const int SLOT_UNARMED = 3;
+    public const int TOTAL_SLOTS = 4;
+
+    [Header("Weapons List (4 Fixed Slots: 0=Gun1, 1=Gun2, 2=Melee, 3=Unarmed)")]
+    [Tooltip("Danh sách vũ khí quản lý theo 4 slot cố định.")]
+    public List<WeaponController> weapons = new List<WeaponController>(new WeaponController[TOTAL_SLOTS]);
+    [Tooltip("Số lượng slot vũ khí tối đa mà Player có thể mang theo (4 slot cố định)")]
+    [Range(1, 9)] public int maxWeaponSlots = TOTAL_SLOTS;
 
     [Header("Selection")]
     public int selectedWeapon = 0;
@@ -20,17 +26,25 @@ public class WeaponSwitcher : MonoBehaviour
     [Header("Scroll Settings")]
     [Tooltip("Độ nhạy ngưỡng cuộn chuột để kích hoạt đổi vũ khí")]
     public float scrollThreshold = 0.1f;
+    [Tooltip("Cho phép lăn chuột đổi súng trực tiếp ngoài gameplay (tắt để chỉ đổi khi mở bảng Slot Q)")]
+    public bool allowDirectGameplaySwitch = false;
 
     /// <summary>
-    /// Event thông báo khi đổi vũ khí, truyền vào WeaponController mới
+    /// Event thông báo khi đổi vũ khí, truyền vào WeaponController mới (null nếu đang tay không)
     /// </summary>
     public event Action<WeaponController> onWeaponChanged;
+
+    /// <summary>
+    /// Event thông báo khi danh sách 4 slot thay đổi (trang bị mới / tháo về túi đồ)
+    /// </summary>
+    public event Action onSlotsUpdated;
 
     public static WeaponSwitcher Instance { get; private set; }
 
     [Header("Templates Pool")]
     [Tooltip("Danh sách các mẫu vũ khí trong scene dùng làm khuôn nhân bản")]
     [SerializeField] private List<WeaponController> templateWeapons = new List<WeaponController>();
+    private bool hasInitializedOnce = false;
 
     public int CurrentWeaponIndex
     {
@@ -54,6 +68,16 @@ public class WeaponSwitcher : MonoBehaviour
         }
 
         InitTemplatesAndWeapons();
+        EnsureSlotWheelUI();
+    }
+
+    private void EnsureSlotWheelUI()
+    {
+        if (FindFirstObjectByType<WeaponSlotWheelUI>(FindObjectsInactive.Include) == null)
+        {
+            GameObject wheelObj = new GameObject("WeaponSlotWheelUI");
+            wheelObj.AddComponent<WeaponSlotWheelUI>();
+        }
     }
 
     private void OnDestroy()
@@ -68,23 +92,20 @@ public class WeaponSwitcher : MonoBehaviour
     {
         InitTemplatesAndWeapons();
 
-        // Tự động kích hoạt vũ khí hợp lệ đầu tiên và ẩn các vũ khí còn lại
-        if (weapons.Count > 0)
+        // Tự động kích hoạt slot hợp lệ đầu tiên và ẩn các vũ khí còn lại
+        int initialIndex = SLOT_UNARMED;
+        for (int i = 0; i < TOTAL_SLOTS; i++)
         {
-            int initialIndex = -1;
-            for (int i = 0; i < weapons.Count; i++)
+            if (weapons[i] != null && CanUseWeapon(i))
             {
-                if (CanUseWeapon(i))
-                {
-                    initialIndex = i;
-                    break;
-                }
+                initialIndex = i;
+                break;
             }
-
-            if (initialIndex < 0) initialIndex = 0;
-            selectedWeapon = initialIndex;
-            ForceSelectWeapon(selectedWeapon);
         }
+
+        selectedWeapon = initialIndex;
+        ForceSelectWeapon(selectedWeapon);
+        onSlotsUpdated?.Invoke();
     }
 
     /// <summary>
@@ -95,17 +116,59 @@ public class WeaponSwitcher : MonoBehaviour
         InitTemplatesAndWeapons();
     }
 
-    private void InitTemplatesAndWeapons()
+    private void EnsureFourSlots()
     {
+        maxWeaponSlots = TOTAL_SLOTS;
         if (weapons == null)
         {
             weapons = new List<WeaponController>();
         }
-        else
+
+        while (weapons.Count < TOTAL_SLOTS)
         {
-            weapons.RemoveAll(w => w == null);
+            weapons.Add(null);
         }
 
+        if (weapons.Count > TOTAL_SLOTS)
+        {
+            for (int i = TOTAL_SLOTS; i < weapons.Count; i++)
+            {
+                WeaponController excessWc = weapons[i];
+                if (excessWc != null)
+                {
+                    if (!templateWeapons.Contains(excessWc))
+                    {
+                        templateWeapons.Add(excessWc);
+                    }
+                    excessWc.gameObject.SetActive(false);
+                }
+            }
+            weapons.RemoveRange(TOTAL_SLOTS, weapons.Count - TOTAL_SLOTS);
+        }
+    }
+
+    private bool IsMeleeWeaponController(WeaponController wc)
+    {
+        if (wc == null) return false;
+        if (wc is MeleeController || wc.IsMeleeWeapon) return true;
+        ItemData item = wc.GetSourceItemData();
+        return IsMeleeItem(item);
+    }
+
+    private bool IsMeleeItem(ItemData item)
+    {
+        if (item == null) return false;
+        string lower = item.itemName != null ? item.itemName.ToLower() : "";
+        return item.ammoType == AmmoType.None ||
+               lower.Contains("knife") ||
+               lower.Contains("axe") ||
+               lower.Contains("hammer") ||
+               lower.Contains("pan") ||
+               lower.Contains("chainsaw");
+    }
+
+    private void InitTemplatesAndWeapons()
+    {
         if (templateWeapons == null)
         {
             templateWeapons = new List<WeaponController>();
@@ -113,6 +176,24 @@ public class WeaponSwitcher : MonoBehaviour
         else
         {
             templateWeapons.RemoveAll(w => w == null);
+        }
+
+        EnsureFourSlots();
+
+        // Chuẩn hoá vị trí các vũ khí hiện có vào đúng slot loại của nó (0/1 = Súng, 2 = Cận chiến)
+        List<WeaponController> existing = new List<WeaponController>();
+        for (int i = 0; i < TOTAL_SLOTS; i++)
+        {
+            if (weapons[i] != null)
+            {
+                existing.Add(weapons[i]);
+                weapons[i] = null;
+            }
+        }
+
+        foreach (WeaponController wc in existing)
+        {
+            PlaceInAppropriateSlot(wc);
         }
 
         // 1. Quét tất cả các con hiện có của WeaponHolder
@@ -139,30 +220,53 @@ public class WeaponSwitcher : MonoBehaviour
             child.gameObject.SetActive(false);
         }
 
-        // 2. Nếu danh sách weapons đang hoàn toàn rỗng, nạp vũ khí đầu tiên vào weapons
-        if (weapons.Count == 0 && templateWeapons.Count > 0)
+        // 2. Chỉ tự động nạp vũ khí mặc định 1 lần duy nhất lúc khởi tạo scene nếu chưa có vũ khí nào
+        if (!hasInitializedOnce)
         {
-            WeaponController first = templateWeapons[0];
-            templateWeapons.RemoveAt(0);
-            weapons.Add(first);
-            first.ResolveAnimator();
-        }
-
-        // 3. Đảm bảo số vũ khí trang bị không vượt quá maxWeaponSlots
-        while (weapons.Count > maxWeaponSlots)
-        {
-            int lastIndex = weapons.Count - 1;
-            WeaponController excessWc = weapons[lastIndex];
-            weapons.RemoveAt(lastIndex);
-            if (excessWc != null)
+            hasInitializedOnce = true;
+            bool hasAnyEquipped = weapons[SLOT_GUN_1] != null || weapons[SLOT_GUN_2] != null || weapons[SLOT_MELEE] != null;
+            if (!hasAnyEquipped && templateWeapons.Count > 0)
             {
-                if (!templateWeapons.Contains(excessWc))
-                {
-                    templateWeapons.Add(excessWc);
-                }
-                excessWc.gameObject.SetActive(false);
+                WeaponController first = templateWeapons[0];
+                templateWeapons.RemoveAt(0);
+                PlaceInAppropriateSlot(first);
+                first.ResolveAnimator();
             }
         }
+    }
+
+    private void PlaceInAppropriateSlot(WeaponController wc)
+    {
+        if (wc == null) return;
+
+        if (IsMeleeWeaponController(wc))
+        {
+            if (weapons[SLOT_MELEE] == null)
+            {
+                weapons[SLOT_MELEE] = wc;
+                return;
+            }
+        }
+        else
+        {
+            if (weapons[SLOT_GUN_1] == null)
+            {
+                weapons[SLOT_GUN_1] = wc;
+                return;
+            }
+            if (weapons[SLOT_GUN_2] == null)
+            {
+                weapons[SLOT_GUN_2] = wc;
+                return;
+            }
+        }
+
+        // Dư thì đưa về template và ẩn đi
+        if (!templateWeapons.Contains(wc))
+        {
+            templateWeapons.Add(wc);
+        }
+        wc.gameObject.SetActive(false);
     }
 
     public bool IsTemplate(WeaponController wc)
@@ -179,12 +283,11 @@ public class WeaponSwitcher : MonoBehaviour
 
     private void Update()
     {
-        if (weapons == null || weapons.Count <= 1) return;
+        if (!allowDirectGameplaySwitch) return;
+        if (weapons == null || weapons.Count == 0) return;
 
         // Chặn đổi vũ khí khi gameplay input bị khoá hoặc cursor tự do
         if (IsSwitchBlocked()) return;
-
-        int previousSelected = selectedWeapon;
 
         // 1. Kiểm tra cuộn chuột (Mouse ScrollWheel)
         if (Mouse.current != null)
@@ -216,7 +319,7 @@ public class WeaponSwitcher : MonoBehaviour
             }
         }
 
-        // 3. Kiểm tra phím số trực tiếp (1, 2, 3...)
+        // 3. Kiểm tra phím số trực tiếp (1, 2, 3, 4)
         CheckNumberKeysInput();
     }
 
@@ -288,17 +391,43 @@ public class WeaponSwitcher : MonoBehaviour
     }
 
     /// <summary>
-    /// Kiểm tra người chơi có đủ cấp độ để sử dụng vũ khí ở slot index không
+    /// Kiểm tra người chơi có đủ cấp độ để sử dụng vũ khí ở slot index không (slot trống/tay không luôn cho phép)
     /// </summary>
     public bool CanUseWeapon(int index)
     {
         if (weapons == null || index < 0 || index >= weapons.Count) return false;
         WeaponController wc = weapons[index];
-        if (wc == null) return false;
+        if (wc == null) return true; // Slot trống / Tay không luôn sử dụng được
         if (wc.weaponData == null) return true; // Fallback: không có cấu hình WeaponData -> luôn cho phép
 
         int playerLevel = GetPlayerCurrentLevel();
         return playerLevel >= wc.weaponData.requiredLevel;
+    }
+
+    public WeaponController GetSlotWeapon(int slotIndex)
+    {
+        if (weapons == null || slotIndex < 0 || slotIndex >= weapons.Count) return null;
+        return weapons[slotIndex];
+    }
+
+    /// <summary>
+    /// Đổi vũ khí theo ô được chọn từ bảng Slot UI (cho phép chọn cả ô trống/tay không)
+    /// </summary>
+    public void SelectSlotFromWheel(int slotIndex)
+    {
+        EnsureFourSlots();
+        if (slotIndex < 0 || slotIndex >= TOTAL_SLOTS) return;
+
+        if (!CanUseWeapon(slotIndex))
+        {
+            WeaponController target = weapons[slotIndex];
+            string wName = (target != null && target.weaponData != null) ? target.weaponData.weaponName : $"Slot {slotIndex + 1}";
+            int reqLevel = (target != null && target.weaponData != null) ? target.weaponData.requiredLevel : 1;
+            Debug.LogWarning($"[WeaponSwitcher] Cần Level {reqLevel} để sử dụng {wName}! (Level hiện tại: {GetPlayerCurrentLevel()})");
+            return;
+        }
+
+        ForceSelectWeapon(slotIndex);
     }
 
     public void SelectNextWeapon()
@@ -548,55 +677,69 @@ public class WeaponSwitcher : MonoBehaviour
         newWc.SetupWeapon(wData, weaponItem);
 
         int targetSlotIndex = -1;
+        bool isMelee = IsMeleeItem(weaponItem) || (wData != null && wData.isMelee);
 
-        // 2. Nếu còn slot trống: thêm vào slot tiếp theo (Slot 2, Slot 3...)
-        if (weapons.Count < maxWeaponSlots)
+        if (isMelee)
         {
-            weapons.Add(newWc);
-            targetSlotIndex = weapons.Count - 1;
-            Debug.Log($"<color=cyan><b>[WeaponSwitcher] Đã trang bị thành công {weaponItem.itemName} vào Slot {targetSlotIndex + 1}! Tổng số súng đang mang: {weapons.Count}/{maxWeaponSlots}</b></color>");
+            // Slot 2 cố định cho vũ khí cận chiến
+            targetSlotIndex = SLOT_MELEE;
         }
         else
         {
-            // 3. Nếu các slot đã đầy: Hoán đổi với vũ khí đang cầm trên tay
-            targetSlotIndex = Mathf.Clamp(selectedWeapon, 0, weapons.Count - 1);
-            WeaponController oldWc = weapons[targetSlotIndex];
-            if (oldWc != null)
+            // Slot 0 & 1 cố định cho 2 khẩu súng
+            if (weapons[SLOT_GUN_1] == null)
             {
-                ItemData oldItemData = oldWc.GetSourceItemData();
-                if (oldItemData != null && InventoryManager.Instance != null)
-                {
-                    InventoryManager.Instance.AddItem(oldItemData, 1);
-                    Debug.Log($"<color=yellow>[WeaponSwitcher] Đã cất vũ khí cũ ở Slot {targetSlotIndex + 1} ({oldItemData.itemName}) về lại túi đồ!</color>");
-                }
-
-                // Không bao giờ hủy template gốc trong scene
-                if (IsTemplate(oldWc))
-                {
-                    oldWc.gameObject.SetActive(false);
-                }
-                else
-                {
-                    Destroy(oldWc.gameObject);
-                }
+                targetSlotIndex = SLOT_GUN_1;
             }
-
-            weapons[targetSlotIndex] = newWc;
-            Debug.Log($"<color=cyan><b>[WeaponSwitcher] Các slot đã đầy ({maxWeaponSlots}/{maxWeaponSlots}), đã hoán đổi Slot {targetSlotIndex + 1} với {weaponItem.itemName}!</b></color>");
+            else if (weapons[SLOT_GUN_2] == null)
+            {
+                targetSlotIndex = SLOT_GUN_2;
+            }
+            else
+            {
+                // Cả 2 slot súng đã đầy: hoán đổi với súng đang cầm (nếu đang cầm súng) hoặc mặc định Slot 0
+                targetSlotIndex = (selectedWeapon == SLOT_GUN_1 || selectedWeapon == SLOT_GUN_2)
+                    ? selectedWeapon
+                    : SLOT_GUN_1;
+            }
         }
 
-        // 4. Kích hoạt vũ khí vừa trang bị
+        WeaponController oldWc = weapons[targetSlotIndex];
+        if (oldWc != null)
+        {
+            ItemData oldItemData = oldWc.GetSourceItemData();
+            if (oldItemData != null && InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.AddItem(oldItemData, 1);
+                Debug.Log($"<color=yellow>[WeaponSwitcher] Đã cất vũ khí cũ ở Slot {targetSlotIndex + 1} ({oldItemData.itemName}) về lại túi đồ!</color>");
+            }
+
+            if (IsTemplate(oldWc))
+            {
+                oldWc.gameObject.SetActive(false);
+            }
+            else
+            {
+                Destroy(oldWc.gameObject);
+            }
+        }
+
+        weapons[targetSlotIndex] = newWc;
+        Debug.Log($"<color=cyan><b>[WeaponSwitcher] Đã trang bị {weaponItem.itemName} vào Slot {targetSlotIndex + 1}!</b></color>");
+
+        // 4. Kích hoạt vũ khí vừa trang bị và báo cập nhật UI 4 slot
         ForceSelectWeapon(targetSlotIndex);
+        onSlotsUpdated?.Invoke();
         return true;
     }
 
     /// <summary>
-    /// Tháo vũ khí tại slotIndex về lại túi đồ Inventory
-    /// (Sẵn sàng phục vụ cho việc kéo thả/tháo trang bị UI sau này)
+    /// Tháo vũ khí tại slotIndex về lại túi đồ Inventory (giữ nguyên vị trí 4 slot cố định)
     /// </summary>
     public bool UnequipWeapon(int slotIndex)
     {
-        if (weapons == null || slotIndex < 0 || slotIndex >= weapons.Count) return false;
+        EnsureFourSlots();
+        if (slotIndex < 0 || slotIndex >= TOTAL_SLOTS) return false;
 
         WeaponController wc = weapons[slotIndex];
         if (wc == null) return false;
@@ -604,10 +747,14 @@ public class WeaponSwitcher : MonoBehaviour
         ItemData itemData = wc.GetSourceItemData();
         if (itemData != null && InventoryManager.Instance != null)
         {
-            InventoryManager.Instance.AddItem(itemData, 1);
+            if (!InventoryManager.Instance.AddItem(itemData, 1))
+            {
+                Debug.LogWarning("[WeaponSwitcher] Túi đồ đã đầy, không thể cất vũ khí về túi!");
+                return false;
+            }
         }
 
-        weapons.RemoveAt(slotIndex);
+        weapons[slotIndex] = null;
 
         if (IsTemplate(wc))
         {
@@ -618,21 +765,18 @@ public class WeaponSwitcher : MonoBehaviour
             Destroy(wc.gameObject);
         }
 
-        if (weapons.Count > 0)
+        if (selectedWeapon == slotIndex)
         {
-            int newSelected = Mathf.Clamp(selectedWeapon, 0, weapons.Count - 1);
-            ForceSelectWeapon(newSelected);
+            // Đang cầm chính món vừa cất -> chuyển về trạng thái tay không ở slot đó (hoặc Slot 3)
+            ForceSelectWeapon(SLOT_UNARMED);
         }
         else
         {
-            selectedWeapon = 0;
-            if (onWeaponChanged != null)
-            {
-                onWeaponChanged.Invoke(null);
-            }
+            ForceSelectWeapon(selectedWeapon);
         }
 
-        Debug.Log($"<color=yellow>[WeaponSwitcher] Đã tháo vũ khí ở Slot {slotIndex + 1} về túi đồ. Số vũ khí còn lại: {weapons.Count}</color>");
+        onSlotsUpdated?.Invoke();
+        Debug.Log($"<color=yellow>[WeaponSwitcher] Đã tháo vũ khí ở Slot {slotIndex + 1} về túi đồ.</color>");
         return true;
     }
 

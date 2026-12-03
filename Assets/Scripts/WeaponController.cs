@@ -300,7 +300,12 @@ public class WeaponController : MonoBehaviour
 
         bool aimHeld = false;
         bool shootHeld = false;
-        if (!gameplayInputBlocked && InputManager.Instance != null && InputManager.Instance.playerInput != null)
+        if (gameplayInputBlocked)
+        {
+            aimRequiresRelease = false;
+            SetAiming(false);
+        }
+        else if (InputManager.Instance != null && InputManager.Instance.playerInput != null)
         {
             aimHeld = Mouse.current != null && Mouse.current.rightButton.isPressed;
             shootHeld = InputManager.Instance.playerInput.Player.Fire.IsPressed();
