@@ -11,4 +11,35 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map01_Outskirts.unity
+    guid: 2270f6342fff2b349a210aeb7690f47d
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map02_GasStation.unity
+    guid: 55f9df5ef0ee52d4fb073b932b39121b
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map03_Police.unity
+    guid: bbf358b9af883024bb8eb26e9dd98a56
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map04_Suburbs.unity
+    guid: 8c2a56521ba88704ab76a8c7c7aac152
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map05_Hospital.unity
+    guid: 9857941fb36d57748983891924b7a30d
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map06_Military.unity
+    guid: d5f35b1ad4c836e49832167201bfd576
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map07_PowerPlant.unity
+    guid: b0ae1476796975049a7cee103c65ba06
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map08_Industrial.unity
+    guid: 7245fb9477b23954180c97b6c661d7b2
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map09_Border.unity
+    guid: 45562417865ad7943a49fdc9935743f8
+  - enabled: 1
+    path: Assets/Scenes/Maps/Map10_Helipad.unity
+    guid: 2df71cb0b0aabaa41a4727f15d716055
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
