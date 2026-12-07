@@ -17,7 +17,8 @@ public static class MapSceneGenerator
 {
     private const string TemplateScenePath = "Assets/Scenes/SampleScene.unity";
     private const string OutputFolder = "Assets/Scenes/Maps";
-    private const float MapSize = 120f;
+    private const string TerrainDataFolder = "Assets/TerrainData/Maps";
+    private const float MapSize = 150f;
 
     private struct MapSpec
     {
@@ -132,10 +133,10 @@ public static class MapSceneGenerator
             Object.DestroyImmediate(wi.gameObject);
         }
 
-        // 2. Tạo mặt đất 120m x 120m (~1/4 Terrain)
+        // 2. Tạo Terrain thật 150m x 150m (~1/4 Terrain chuẩn) có sẵn TerrainData & TerrainLayers để tô đất/cọ cây
         GameObject mapRoot = new GameObject($"Map_{spec.sceneName}");
-        GameObject ground = CreateBox("Ground", mapRoot.transform, new Vector3(0f, -0.5f, 0f), new Vector3(MapSize, 1f, MapSize), spec.groundColor);
-        ground.isStatic = true;
+        GameObject terrainObj = CreateThemedTerrain(spec);
+        terrainObj.transform.SetParent(mapRoot.transform, true);
 
         // Tường rào bao quanh map nhỏ để Player không rơi khỏi bản đồ
         float half = MapSize * 0.5f;
@@ -176,8 +177,8 @@ public static class MapSceneGenerator
         envRoot.transform.SetParent(mapRoot.transform);
         BuildThemedEnvironment(envRoot.transform, spec);
 
-        // 6. Bake NavMesh cho ground + công trình
-        NavMeshSurface surface = ground.AddComponent<NavMeshSurface>();
+        // 6. Bake NavMesh cho Terrain + công trình
+        NavMeshSurface surface = terrainObj.AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.All;
         surface.BuildNavMesh();
 
@@ -434,6 +435,89 @@ public static class MapSceneGenerator
         }
 
         return box;
+    }
+
+    private static GameObject CreateThemedTerrain(MapSpec spec)
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/TerrainData"))
+        {
+            AssetDatabase.CreateFolder("Assets", "TerrainData");
+        }
+        if (!AssetDatabase.IsValidFolder(TerrainDataFolder))
+        {
+            AssetDatabase.CreateFolder("Assets/TerrainData", "Maps");
+        }
+
+        string tdPath = $"{TerrainDataFolder}/TerrainData_{spec.sceneName}.asset";
+        if (File.Exists(tdPath))
+        {
+            AssetDatabase.DeleteAsset(tdPath);
+        }
+
+        TerrainData terrainData = new TerrainData();
+        terrainData.heightmapResolution = 257;
+        terrainData.alphamapResolution = 256;
+        terrainData.baseMapResolution = 256;
+        terrainData.size = new Vector3(MapSize, 80f, MapSize);
+        terrainData.terrainLayers = GetOrderedTerrainLayersForTheme(spec.theme);
+
+        AssetDatabase.CreateAsset(terrainData, tdPath);
+
+        GameObject terrainObj = Terrain.CreateTerrainGameObject(terrainData);
+        terrainObj.name = $"Terrain_{spec.sceneName}";
+        terrainObj.transform.position = new Vector3(-MapSize * 0.5f, 0f, -MapSize * 0.5f);
+        terrainObj.isStatic = true;
+        return terrainObj;
+    }
+
+    private static TerrainLayer[] GetOrderedTerrainLayersForTheme(string theme)
+    {
+        string primaryPath = "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_GreenGround.terrainlayer";
+        switch (theme)
+        {
+            case "gas":
+            case "border":
+                primaryPath = "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_Ground.terrainlayer";
+                break;
+            case "police":
+            case "hospital":
+            case "power":
+            case "helipad":
+                primaryPath = "Assets/TerrainSampleAssets/TerrainLayers/Rock_TerrainLayer.terrainlayer";
+                break;
+            case "industrial":
+                primaryPath = "Assets/TerrainSampleAssets/TerrainLayers/Muddy_TerrainLayer.terrainlayer";
+                break;
+            case "military":
+                primaryPath = "Assets/TerrainSampleAssets/TerrainLayers/Grass_Dry_TerrainLayer.terrainlayer";
+                break;
+        }
+
+        string[] candidatePaths = new string[]
+        {
+            primaryPath,
+            "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_GreenGround.terrainlayer",
+            "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_Road.terrainlayer",
+            "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_Ground.terrainlayer",
+            "Assets/Polyeler/EssentialNaturePack/Terrain/Forest_Leaves.terrainlayer",
+            "Assets/TerrainSampleAssets/TerrainLayers/Rock_TerrainLayer.terrainlayer",
+            "Assets/TerrainSampleAssets/TerrainLayers/Muddy_TerrainLayer.terrainlayer",
+            "Assets/TerrainSampleAssets/TerrainLayers/Grass_Dry_TerrainLayer.terrainlayer"
+        };
+
+        List<TerrainLayer> layers = new List<TerrainLayer>();
+        HashSet<TerrainLayer> added = new HashSet<TerrainLayer>();
+
+        foreach (string path in candidatePaths)
+        {
+            TerrainLayer layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
+            if (layer != null && added.Add(layer))
+            {
+                layers.Add(layer);
+            }
+        }
+
+        return layers.ToArray();
     }
 
     private static Material GetOrCreateMaterial(Color color)
