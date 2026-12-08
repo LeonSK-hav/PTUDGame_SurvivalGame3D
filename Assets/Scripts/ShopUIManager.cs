@@ -9,6 +9,8 @@ public class ShopUIManager : MonoBehaviour
     public GameObject shopMainCanvas;   // Cửa sổ tổng của Shop (Panel bọc ngoài cùng)
     public GameObject buyPanel;         // Panel giao diện Mua
     public GameObject sellPanel;        // Panel giao diện Bán
+    public GameObject detailBuyPanel;         // Panel giao diện Mua
+    public GameObject detailSellPanel;        // Panel giao diện Bán
 
     [Header("References")]
     public ShopManager buyShopManager;  // Script ShopManager nằm ở Panel Mua
@@ -26,14 +28,18 @@ public class ShopUIManager : MonoBehaviour
     // --- HÀM GỌI KHI MỞ SHOP (Gắn vào nút Mở Shop ngoài game) ---
     public void OpenShop()
     {
+        HideAllDetailPanels();
         if (shopMainCanvas != null)
         {
             shopMainCanvas.SetActive(true);
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetUIOpen(shopMainCanvas, true);
+
+
             }
         }
+        
 
         // Mặc định hiển thị giao diện Mua trước tiên
        ShowBuyPanel();
@@ -42,6 +48,7 @@ public class ShopUIManager : MonoBehaviour
     // --- HÀM GỌI KHI ĐÓNG SHOP (Gắn vào nút Close/Exit Shop) ---
     public void CloseShop()
     {
+       HideAllDetailPanels();
         if (shopMainCanvas != null)
         {
             shopMainCanvas.SetActive(false);
@@ -55,9 +62,10 @@ public class ShopUIManager : MonoBehaviour
     // --- CHUYỂN SANG GIAO DIỆN MUA ---
     public void ShowBuyPanel()
     {
+        HideAllDetailPanels();
         if (buyPanel != null) buyPanel.SetActive(true);
         if (sellPanel != null) sellPanel.SetActive(false);
-
+        
         // Kích hoạt dữ liệu shop mua nếu cần
         if (buyShopManager != null)
         {
@@ -68,14 +76,35 @@ public class ShopUIManager : MonoBehaviour
     // --- CHUYỂN SANG GIAO DIỆN BÁN ---
     public void ShowSellPanel()
     {
+      
         if (buyPanel != null) buyPanel.SetActive(false);
         if (sellPanel != null) sellPanel.SetActive(true);
+        HideAllDetailPanels();
 
         // Bật script Shop Bán và ÉP buộc đồng bộ ngay lập tức dữ liệu từ Inventory qua
         if (sellShopManager != null)
         {
             sellShopManager.enabled = true;
             sellShopManager.SyncShopItemsFromInventory(); // Quét sạch balo đưa vào shop bán
+        }
+    }
+    public void HideAllDetailPanels()
+    {
+        if (detailBuyPanel != null) detailBuyPanel.SetActive(false);
+        if (detailSellPanel != null) detailSellPanel.SetActive(false);
+    }
+
+    public void ShowDetailForMode(bool isBuyMode)
+    {
+        if (isBuyMode)
+        {
+            if (detailBuyPanel != null) detailBuyPanel.SetActive(true);
+            if (detailSellPanel != null) detailSellPanel.SetActive(false);
+        }
+        else
+        {
+            if (detailBuyPanel != null) detailBuyPanel.SetActive(false);
+            if (detailSellPanel != null) detailSellPanel.SetActive(true);
         }
     }
 }

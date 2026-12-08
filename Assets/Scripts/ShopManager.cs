@@ -38,6 +38,7 @@ public class ShopManager : MonoBehaviour
     public Slider quantitySlider;             // Slider điều chỉnh số lượng
     public Button btnBuy;                     // Nút Mua
     public Button btnSell;                    // Nút Bán
+    
 
     [Header("Shop Mode")]
     public bool isBuyMode = true;             // True = Shop Mua, False = Shop Bán
@@ -47,8 +48,109 @@ public class ShopManager : MonoBehaviour
 
     private int selectedIndex = -1;             
     private int currentQuantity = 1;            
-    private int maxQuantity = 1;                
+    private int maxQuantity = 1;    
+    private int lastGeneratedDay = -1; // Lưu ngày đã tạo danh sách shop mua để cố định trong ngày            
+    public ShopUIManager shopUIManager;
+    private int GetCurrentGameDay()
+    {
+        if (DayAndNightCycle.Instance != null)
+        {
+            return DayAndNightCycle.Instance.CurrentDay;
+        }
 
+        DayAndNightCycle cycle = FindObjectOfType<DayAndNightCycle>();
+        return cycle != null ? cycle.CurrentDay : 1;
+    }
+    private void EnsureDailyBuyShopItems(bool forceRefresh = false)
+    {
+        if (!isBuyMode) return;
+
+        int today = GetCurrentGameDay();
+        bool isNewDay = (lastGeneratedDay != today);
+        bool isEmptyOnFirstInit = (lastGeneratedDay == -1 && (shopItems == null || shopItems.Count == 0));
+
+        if (forceRefresh || isNewDay || isEmptyOnFirstInit)
+        {
+            LoadRandomItemsForBuyShop();
+            lastGeneratedDay = today;
+        }
+    }
+    private void GetBuySortOrder(ItemData item, out int group, out int subOrder)
+    {
+        group = 4;
+        subOrder = int.MaxValue;
+
+        if (item == null) return;
+
+        // 1. Consumable thuần (không phải trang bị và không phải đạn) -> Xếp đầu tiên
+        if (item.itemType == ItemType.Consumable &&
+            item.equipmentType == EquipmentType.None &&
+            item.ammoType == AmmoType.None)
+        {
+            group = 1;
+            subOrder = 0;
+            return;
+        }
+
+        // 2. Equipment (có equipmentType != None) -> Xếp thứ 2 theo thứ tự chỉ định
+        if (item.itemType == ItemType.Equipment &&
+            item.equipmentType != EquipmentType.None)
+        {
+            group = 2;
+            switch (item.equipmentType)
+            {
+                case EquipmentType.Weapon:      subOrder = 0; break;
+                case EquipmentType.Helmet:      subOrder = 1; break;
+                case EquipmentType.Armor:       subOrder = 2; break;
+                case EquipmentType.Pants:       subOrder = 3; break;
+                case EquipmentType.Boots:       subOrder = 4; break;
+                case EquipmentType.Accessories: subOrder = 5; break;
+                default:                        subOrder = 99; break;
+            }
+            return;
+        }
+
+        // 3. Consumable là đạn (ammoType != None) -> Xếp thứ 3 theo loại đạn
+        if (item.itemType == ItemType.Consumable &&
+            item.ammoType != AmmoType.None)
+        {
+            group = 3;
+            switch (item.ammoType)
+            {
+                case AmmoType.PistolAmmo:  subOrder = 0; break;
+                case AmmoType.RifleAmmo:   subOrder = 1; break;
+                case AmmoType.ShotgunAmmo: subOrder = 2; break;
+                case AmmoType.SniperAmmo:  subOrder = 3; break;
+                default:                   subOrder = 99; break;
+            }
+            return;
+        }
+
+        // 4. Các item còn lại (ví dụ Permanent hoặc chưa phân loại) -> Xếp sau cùng
+        group = 4;
+        subOrder = 0;
+    }
+
+    public void CleanAndSortShopList()
+    {
+        shopItems.RemoveAll(item => item == null || item.itemData == null || item.stock <= 0);
+
+        if (!isBuyMode) return;
+
+        shopItems.Sort((a, b) =>
+        {
+            GetBuySortOrder(a.itemData, out int groupA, out int subA);
+            GetBuySortOrder(b.itemData, out int groupB, out int subB);
+
+            if (groupA != groupB)
+                return groupA.CompareTo(groupB);
+
+            if (subA != subB)
+                return subA.CompareTo(subB);
+
+            return string.Compare(a.itemData.itemName, b.itemData.itemName, System.StringComparison.Ordinal);
+        });
+    }
     // Thuộc tính phụ trợ giúp lấy và gán tiền trực tiếp từ PlayerStats một cách an toàn
     private int PlayerCoins
     {
@@ -95,14 +197,11 @@ public class ShopManager : MonoBehaviour
         if (btnBuy != null) btnBuy.onClick.AddListener(OnBuyItem);
         if (btnSell != null) btnSell.onClick.AddListener(OnSellItem);
 
-        // Nếu là Shop Mua và danh sách trống, tự động load ngẫu nhiên các Item từ thư mục Assets/Items
-        if (isBuyMode && (shopItems == null || shopItems.Count == 0))
+        if (isBuyMode)
         {
-            LoadRandomItemsForBuyShop();
+            EnsureDailyBuyShopItems();
         }
-
-        // Nếu là Shop Bán, tự động đồng bộ danh sách từ Inventory khi bắt đầu
-        if (!isBuyMode && inventoryManager != null)
+        else if (inventoryManager != null)
         {
             SyncShopItemsFromInventory();
         }
@@ -167,10 +266,7 @@ public class ShopManager : MonoBehaviour
 #endif
     }
 
-    public void CleanAndSortShopList()
-    {
-        shopItems.RemoveAll(item => item == null || item.itemData == null || item.stock <= 0);
-    }
+    
 
     public void SyncShopItemsFromInventory()
     {
@@ -255,6 +351,8 @@ public class ShopManager : MonoBehaviour
 
     public void OnSelectShopSlot(int index)
     {
+       
+
         if (index < 0 || index >= shopItems.Count || shopItems[index].itemData == null || shopItems[index].stock <= 0)
         {
             ClearDetails();
@@ -263,7 +361,10 @@ public class ShopManager : MonoBehaviour
 
         selectedIndex = index;
         var shopItem = shopItems[selectedIndex];
-
+        if (shopUIManager != null)
+        {
+            shopUIManager.ShowDetailForMode(isBuyMode);
+        }
         if (isBuyMode)
         {
             int affordableCount = shopItem.price > 0 ? PlayerCoins / shopItem.price : 99;
@@ -360,12 +461,13 @@ public class ShopManager : MonoBehaviour
         {
             SyncShopItemsFromInventory();
         }
-        else
+        else if (isBuyMode)
         {
-            LoadRandomItemsForBuyShop();
+            EnsureDailyBuyShopItems();
             CleanAndSortShopList();
             UpdateShopUI();
         }
+
         UpdateCoinUI();
         ClearDetails();
     }
@@ -494,5 +596,9 @@ public class ShopManager : MonoBehaviour
         if (quantitySlider != null) { quantitySlider.minValue = 1; quantitySlider.maxValue = 1; quantitySlider.value = 1; }
         if (btnBuy != null) btnBuy.gameObject.SetActive(false);
         if (btnSell != null) btnSell.gameObject.SetActive(false);
+        if (shopUIManager != null)
+        {
+            shopUIManager.HideAllDetailPanels();
+        }
     }
 }

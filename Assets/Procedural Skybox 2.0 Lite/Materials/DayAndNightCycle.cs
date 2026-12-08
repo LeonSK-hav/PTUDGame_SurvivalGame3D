@@ -44,7 +44,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     private int dayCount = 1; // Lưu số thứ tự ngày trong game.
     private int lastProcessedGameHour; // Lưu giờ nguyên gần nhất đã kiểm tra cảnh báo.
     private Coroutine warningCoroutine; // Lưu coroutine cảnh báo để có thể dừng hiệu ứng cũ.
-
+    public int CurrentDay => dayCount;
     private void Awake() // Chạy một lần khi GameObject được khởi tạo.
     { // Bắt đầu kiểm tra và đăng ký Singleton.
         if (Instance != null && Instance != this) // Kiểm tra đã có một bộ điều khiển khác tồn tại hay chưa.
