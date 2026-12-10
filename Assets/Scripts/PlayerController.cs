@@ -58,7 +58,38 @@ public class PlayerController : MonoBehaviour
 
     public bool IsGrounded => isGrounded;
     public float VerticalVelocity => verticalVelocity;
+    [Header("Door Push Settings")]
+public float pushPower = 3f;
+public float maxPushSpeed = 4f;
 
+private void OnControllerColliderHit(ControllerColliderHit hit)
+{
+    Rigidbody body = hit.collider.attachedRigidbody;
+
+    // Bỏ qua nếu không có Rigidbody hoặc đang Kinematic
+    if (body == null || body.isKinematic)
+        return;
+
+    // Không đẩy vật thể nằm ngay dưới chân
+    if (hit.moveDirection.y < -0.3f)
+        return;
+
+    // Chỉ đẩy theo mặt phẳng ngang (X, Z)
+    Vector3 pushDir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+    if (pushDir.sqrMagnitude < 0.0001f)
+        return;
+
+    pushDir.Normalize();
+
+    // Hạn chế đẩy quá mạnh làm cửa văng giật
+    float speedFactor = Mathf.Clamp(moveSpeed / Mathf.Max(0.1f, runSpeed), 0.3f, 1f);
+    Vector3 force = pushDir * (pushPower * speedFactor);
+
+    if (body.velocity.magnitude < maxPushSpeed)
+    {
+        body.AddForceAtPosition(force, hit.point, ForceMode.Impulse);
+    }
+}
     private void Awake()
     {
         if (controller == null)
