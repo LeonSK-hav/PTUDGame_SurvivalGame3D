@@ -117,7 +117,7 @@ public class ZombieAI : MonoBehaviour
 
     private void Awake()
     {
-        anim = GetComponent<Animator>();
+        anim = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
         agent = GetComponent<NavMeshAgent>();
         col = GetComponent<CapsuleCollider>();
 
@@ -139,16 +139,37 @@ public class ZombieAI : MonoBehaviour
         initialPosition = transform.position;
         wanderTimer = Random.Range(0.5f, minWanderWaitTime);
 
+        // Tự động tìm Player / PlayerHealth nếu chưa gán trong Inspector
+        if (playerHealth == null)
+        {
+            if (target != null)
+            {
+                playerHealth = target.GetComponentInParent<PlayerHealth>();
+            }
+            if (playerHealth == null)
+            {
+                playerHealth = FindFirstObjectByType<PlayerHealth>();
+            }
+        }
+
+        if (target == null)
+        {
+            if (playerHealth != null)
+            {
+                target = playerHealth.transform;
+            }
+            else
+            {
+                GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+                if (playerObj != null) target = playerObj.transform;
+            }
+        }
+
         if (target == null)
         {
             Debug.LogError($"{name} requires a target Transform.", this);
             enabled = false;
             return;
-        }
-
-        if (playerHealth == null)
-        {
-            playerHealth = target.GetComponentInParent<PlayerHealth>();
         }
 
         if (playerHealth == null)
@@ -863,9 +884,19 @@ public class ZombieAI : MonoBehaviour
 
         if (Time.time >= nextAttackTime)
         {
-            // Kích hoạt animation cắn/chém (gọi cả "attack" thường và "Attack" hoa để tương thích controller)
-            anim.SetTrigger("attack");
-            anim.SetTrigger("Attack");
+            // Kích hoạt animation cắn/chém (kiểm tra tham số tránh cảnh báo nếu controller chỉ dùng 1 tên)
+            if (anim != null)
+            {
+                anim.SetTrigger("attack");
+                for (int i = 0; i < anim.parameterCount; i++)
+                {
+                    if (anim.parameters[i].name == "Attack")
+                    {
+                        anim.SetTrigger("Attack");
+                        break;
+                    }
+                }
+            }
 
             if (playerHealth != null)
             {
