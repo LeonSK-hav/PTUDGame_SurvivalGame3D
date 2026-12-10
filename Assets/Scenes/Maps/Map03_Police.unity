@@ -40518,7 +40518,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1933799819}
+    m_TransformParent: {fileID: 1396606545}
     m_Modifications:
     - target: {fileID: 292496204031021019, guid: 40fbdf7c393fdbb48b63f13b8c591483,
         type: 3}
@@ -40673,6 +40673,11 @@ PrefabInstance:
     - target: {fileID: 5456443509984127232, guid: 40fbdf7c393fdbb48b63f13b8c591483,
         type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5592793020226183980, guid: 40fbdf7c393fdbb48b63f13b8c591483,
+        type: 3}
+      propertyPath: m_Convex
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6410677250952362271, guid: 40fbdf7c393fdbb48b63f13b8c591483,
@@ -40867,6 +40872,10 @@ PrefabInstance:
     - {fileID: 3546750184548276007, guid: 40fbdf7c393fdbb48b63f13b8c591483, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8404618562479055910, guid: 40fbdf7c393fdbb48b63f13b8c591483,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1060566738}
     - targetCorrespondingSourceObject: {fileID: 3766656503946976019, guid: 40fbdf7c393fdbb48b63f13b8c591483,
         type: 3}
       insertIndex: -1
@@ -41714,6 +41723,34 @@ Transform:
   - {fileID: 1185698263}
   m_Father: {fileID: 74517813}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1060566737 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8404618562479055910, guid: 40fbdf7c393fdbb48b63f13b8c591483,
+    type: 3}
+  m_PrefabInstance: {fileID: 1029819213}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1060566738
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1060566737}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}
 --- !u!1 &1060907596
 GameObject:
   m_ObjectHideFlags: 0
@@ -48157,7 +48194,7 @@ PrefabInstance:
     - target: {fileID: 7900039045078536113, guid: 61de46e247bf20d4281e8076872a5bf2,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -10.244225
+      value: -43.6
       objectReference: {fileID: 0}
     - target: {fileID: 7900039045078536113, guid: 61de46e247bf20d4281e8076872a5bf2,
         type: 3}
@@ -54208,6 +54245,7 @@ Transform:
   - {fileID: 375938055}
   - {fileID: 1766228851}
   - {fileID: 2113295618}
+  - {fileID: 123183248}
   m_Father: {fileID: 1933799819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1396840772
@@ -56469,7 +56507,7 @@ Transform:
   m_GameObject: {fileID: 1467111951}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0.2, z: 32}
+  m_LocalPosition: {x: -57, y: 1.31, z: 0.1}
   m_LocalScale: {x: 1.7, y: 1.7, z: 1.7}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -61375,17 +61413,17 @@ PrefabInstance:
     - target: {fileID: 2072224995588254278, guid: 2de876d40120fbe4bb599853bf5fcb08,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.0216293
+      value: -54.8
       objectReference: {fileID: 0}
     - target: {fileID: 2072224995588254278, guid: 2de876d40120fbe4bb599853bf5fcb08,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5
+      value: 1.712
       objectReference: {fileID: 0}
     - target: {fileID: 2072224995588254278, guid: 2de876d40120fbe4bb599853bf5fcb08,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -15.304913
+      value: -2.7
       objectReference: {fileID: 0}
     - target: {fileID: 2072224995588254278, guid: 2de876d40120fbe4bb599853bf5fcb08,
         type: 3}
@@ -74079,7 +74117,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 123183248}
   - {fileID: 819112111}
   - {fileID: 255849128}
   - {fileID: 1325750418}
