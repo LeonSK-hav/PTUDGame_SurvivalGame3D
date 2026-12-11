@@ -58,6 +58,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -95,6 +97,7 @@ GameObject:
   - component: {fileID: 3230039609450005759}
   - component: {fileID: 7431078332369870463}
   - component: {fileID: 2042902334575224273}
+  - component: {fileID: 3879921378270862137}
   m_Layer: 0
   m_Name: PlaneTree
   m_TagString: Untagged
@@ -163,6 +166,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.42, y: 8.261887, z: 0.41}
   m_Center: {x: 0, y: 3.6309435, z: -0.15}
+--- !u!208 &3879921378270862137
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4750640771319214790}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.21, y: 4.1309433, z: 0.205}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 3.6309435, z: -0.15}
+  m_TimeToStationary: 0.2
 --- !u!1 &8744919815183262907
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,6 +240,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:

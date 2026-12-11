@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2739533012705390725}
   - component: {fileID: 173151601170883108}
   - component: {fileID: 4622485638495442987}
+  - component: {fileID: 8632896646455173840}
   m_Layer: 0
   m_Name: QuarterWall_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.20000023, y: 1, z: 1.0000001}
   m_Center: {x: -0.09999864, y: 0.5, z: 0.49999997}
+--- !u!208 &8632896646455173840
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1477767676877984445}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.10000011, y: 0.5, z: 0.50000006}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.09999864, y: 0.5, z: 0.49999997}
+  m_TimeToStationary: 0.2

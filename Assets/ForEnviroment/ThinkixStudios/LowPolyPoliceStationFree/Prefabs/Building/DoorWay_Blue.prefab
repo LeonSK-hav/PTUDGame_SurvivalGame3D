@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3149686045793602042}
   - component: {fileID: 2192967737028377828}
   - component: {fileID: 4409286582904600332}
+  - component: {fileID: 3127187758161670841}
   m_Layer: 0
   m_Name: DoorWay_Blue
   m_TagString: Untagged
@@ -62,7 +63,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,6 +109,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.39891458, y: 2, z: 2}
   m_Center: {x: -0.09667405, y: 1, z: 0.9999981}
+--- !u!208 &3127187758161670841
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4629652443832176036}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.19945729, y: 1, z: 1}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.09667405, y: 1, z: 0.9999981}
+  m_TimeToStationary: 0.2
 --- !u!1 &5696928099633580085
 GameObject:
   m_ObjectHideFlags: 0

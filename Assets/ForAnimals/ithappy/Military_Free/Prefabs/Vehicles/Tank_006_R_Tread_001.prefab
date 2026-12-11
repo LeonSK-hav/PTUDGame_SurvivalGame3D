@@ -5,6 +5,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 1c098f417b1c57f4085dbcb3145d4bcf,
@@ -68,4 +69,58 @@ PrefabInstance:
       value: Tank_006_R_Tread_001
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c098f417b1c57f4085dbcb3145d4bcf,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2011779371044825261}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c098f417b1c57f4085dbcb3145d4bcf,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4995418194139677616}
   m_SourcePrefab: {fileID: 100100000, guid: 1c098f417b1c57f4085dbcb3145d4bcf, type: 3}
+--- !u!1 &5445758555873568790 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 1c098f417b1c57f4085dbcb3145d4bcf,
+    type: 3}
+  m_PrefabInstance: {fileID: 5139259581895955783}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &2011779371044825261
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5445758555873568790}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7101854, y: 1.4127357, z: 8.429956}
+  m_Center: {x: 1.6245568, y: 0.7063494, z: -0.009713888}
+--- !u!208 &4995418194139677616
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5445758555873568790}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.3550927, y: 0.70636785, z: 4.214978}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 1.6245568, y: 0.7063494, z: -0.009713888}
+  m_TimeToStationary: 0.2

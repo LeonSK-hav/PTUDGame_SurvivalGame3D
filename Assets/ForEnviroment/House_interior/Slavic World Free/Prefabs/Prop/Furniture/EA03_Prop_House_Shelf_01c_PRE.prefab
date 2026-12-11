@@ -58,6 +58,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -190,6 +192,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8063252358529691111}
   - component: {fileID: 4331226728806059706}
+  - component: {fileID: 6191498778747570184}
   m_Layer: 0
   m_Name: collider (5)
   m_TagString: Untagged
@@ -233,6 +236,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.059518714, y: 2.3830717, z: 0.67201996}
   m_Center: {x: -0.000030040741, y: -0.00000011920929, z: -0.0000061392784}
+--- !u!208 &6191498778747570184
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1695597848283416674}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.029759357, y: 1.1915358, z: 0.33600998}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.000030040741, y: -0.00000011920929, z: -0.0000061392784}
+  m_TimeToStationary: 0.2
 --- !u!1 &2230899276515923928
 GameObject:
   m_ObjectHideFlags: 0
@@ -349,6 +368,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5523229667582067789}
   - component: {fileID: 2353010972151023873}
+  - component: {fileID: 5801915768694442313}
   m_Layer: 0
   m_Name: collider (6)
   m_TagString: Untagged
@@ -392,6 +412,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.059518714, y: 2.3830717, z: 0.67201996}
   m_Center: {x: -0.000030040741, y: -0.00000011920929, z: -0.0000061392784}
+--- !u!208 &5801915768694442313
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6903557012233419276}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.029759357, y: 1.1915358, z: 0.33600998}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.000030040741, y: -0.00000011920929, z: -0.0000061392784}
+  m_TimeToStationary: 0.2
 --- !u!1 &7165717806595649468
 GameObject:
   m_ObjectHideFlags: 0
@@ -403,6 +439,8 @@ GameObject:
   - component: {fileID: 2077803451554417395}
   - component: {fileID: 7824861945726894746}
   - component: {fileID: 7050503820990486980}
+  - component: {fileID: 7521630487084479967}
+  - component: {fileID: 6252759414776305503}
   m_Layer: 0
   m_Name: EA03_Prop_House_Shelf_01c_PRE LOD0
   m_TagString: Untagged
@@ -450,6 +488,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -475,6 +515,44 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &7521630487084479967
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7165717806595649468}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300004, guid: fefb188aa51cd2247ac69d79ad42b63d, type: 3}
+--- !u!208 &6252759414776305503
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7165717806595649468}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.6983435, y: 1.1954391, z: 0.36744195}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.019815326, y: 1.1954391, z: 0.012631342}
+  m_TimeToStationary: 0.2
 --- !u!1 &7340377538585281548
 GameObject:
   m_ObjectHideFlags: 0
@@ -566,6 +644,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:

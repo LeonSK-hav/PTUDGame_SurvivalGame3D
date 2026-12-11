@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5010599804512096420}
   - component: {fileID: 6556146827928798296}
   - component: {fileID: 6506199051512795789}
+  - component: {fileID: 153109251142252436}
   m_Layer: 0
   m_Name: WallWindowWide_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,3 +109,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8759049805814645214, guid: 1f24bc83e09591147b3e7aca58d6a8a9, type: 3}
+--- !u!208 &153109251142252436
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4581272424981730247}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.099998474, y: 1, z: 0.99999994}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.099998474, y: 1, z: 0.9999998}
+  m_TimeToStationary: 0.2

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2005593447591422642}
   - component: {fileID: 6523947565714080245}
   - component: {fileID: 5956442311674520676}
+  - component: {fileID: 132409187070356121}
   m_Layer: 0
   m_Name: JapaneseCypress
   m_TagString: Untagged
@@ -79,6 +80,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.59, y: 16.888157, z: 0.46}
   m_Center: {x: 0, y: 7.9440804, z: 0}
+--- !u!208 &132409187070356121
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4763368029876409534}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.295, y: 8.444078, z: 0.23}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 7.9440804, z: 0}
+  m_TimeToStationary: 0.2
 --- !u!1 &5139765595832425125
 GameObject:
   m_ObjectHideFlags: 0
@@ -137,6 +154,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -221,6 +240,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:

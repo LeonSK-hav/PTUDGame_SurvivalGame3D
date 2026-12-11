@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7431301273462649826}
   - component: {fileID: 8532014251273605674}
   - component: {fileID: 2611800153045722144}
+  - component: {fileID: 9150150188246575263}
   m_Layer: 0
   m_Name: Wall_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2000014, y: 2, z: 2}
   m_Center: {x: -0.099998794, y: 1, z: 0.99999994}
+--- !u!208 &9150150188246575263
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1008634390445801869}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.1000007, y: 1, z: 1}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.099998794, y: 1, z: 0.99999994}
+  m_TimeToStationary: 0.2

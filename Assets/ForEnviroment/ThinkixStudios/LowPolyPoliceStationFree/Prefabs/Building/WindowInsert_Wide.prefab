@@ -61,7 +61,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -120,6 +119,7 @@ GameObject:
   - component: {fileID: 6112538041015307257}
   - component: {fileID: 6867301862910157080}
   - component: {fileID: 2073000816155959136}
+  - component: {fileID: 1403648426643976592}
   m_Layer: 0
   m_Name: WindowInsert_Wide
   m_TagString: Untagged
@@ -170,7 +170,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -217,3 +216,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.12350864, y: 1.0062722, z: 1.2018334}
   m_Center: {x: 0, y: 0.5031361, z: 0.000002861023}
+--- !u!208 &1403648426643976592
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7436169626768401465}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.06175432, y: 0.5031361, z: 0.6009167}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 0.5031361, z: 0.000002861023}
+  m_TimeToStationary: 0.2

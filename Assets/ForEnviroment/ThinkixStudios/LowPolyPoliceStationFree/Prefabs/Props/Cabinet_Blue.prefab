@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2449844114486210220}
   - component: {fileID: 5031147926985805714}
   - component: {fileID: 8434640433840578954}
+  - component: {fileID: 3176404791468829023}
   m_Layer: 0
   m_Name: Cabinet_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5528973, y: 1.9999999, z: 1.5000001}
   m_Center: {x: 0.27351972, y: 0.99707097, z: 0.000000059604645}
+--- !u!208 &3176404791468829023
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7909561912009622366}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.27644864, y: 0.99999994, z: 0.75000006}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.27351972, y: 0.99707097, z: 0.000000059604645}
+  m_TimeToStationary: 0.2

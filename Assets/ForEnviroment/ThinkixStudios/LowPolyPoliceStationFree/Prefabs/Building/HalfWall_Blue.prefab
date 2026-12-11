@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7197666920396730884}
   - component: {fileID: 3692595724172905464}
   - component: {fileID: 5482436058055073432}
+  - component: {fileID: 6091188043840427413}
   m_Layer: 0
   m_Name: HalfWall_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.20000108, y: 2, z: 1.0000001}
   m_Center: {x: -0.100002445, y: 1, z: 0.49999997}
+--- !u!208 &6091188043840427413
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6748517258385884070}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.10000054, y: 1, z: 0.50000006}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.100002445, y: 1, z: 0.49999997}
+  m_TimeToStationary: 0.2

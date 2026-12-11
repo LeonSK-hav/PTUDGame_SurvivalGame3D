@@ -652,7 +652,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4983062230905511571, guid: 70be6eeb08c5ae845948539c7779666e,
         type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ef5e905a15eabc43b2856545daa8513, type: 2}
     - target: {fileID: 6340105778240313793, guid: 70be6eeb08c5ae845948539c7779666e,
@@ -792,7 +792,11 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2441656786293621146, guid: 57589b00c237bc04281e5cd0bc0bb28c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6491846450543840141}
   m_SourcePrefab: {fileID: 100100000, guid: 57589b00c237bc04281e5cd0bc0bb28c, type: 3}
 --- !u!4 &5660137161797351675 stripped
 Transform:
@@ -800,6 +804,33 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 5089088022932573932}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7440671707500859254 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2441656786293621146, guid: 57589b00c237bc04281e5cd0bc0bb28c,
+    type: 3}
+  m_PrefabInstance: {fileID: 5089088022932573932}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &6491846450543840141
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7440671707500859254}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4014723, y: 0.18517369, z: 1.3573166}
+  m_Center: {x: 0.020015597, y: 0.015624274, z: 0.011822164}
 --- !u!1001 &5111138812441509812
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1275,12 +1306,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2522466312268945987, guid: 70be6eeb08c5ae845948539c7779666e,
         type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ef5e905a15eabc43b2856545daa8513, type: 2}
     - target: {fileID: 4983062230905511571, guid: 70be6eeb08c5ae845948539c7779666e,
         type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8ef5e905a15eabc43b2856545daa8513, type: 2}
     m_RemovedComponents: []
@@ -1449,8 +1480,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8916473429092289014, guid: 061212a3f10dff94aa04101489475a9d,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2373289853230806072}
   m_SourcePrefab: {fileID: 100100000, guid: 061212a3f10dff94aa04101489475a9d, type: 3}
+--- !u!1 &117633764113144667 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8916473429092289014, guid: 061212a3f10dff94aa04101489475a9d,
+    type: 3}
+  m_PrefabInstance: {fileID: 8798984869285663405}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &2373289853230806072
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 117633764113144667}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.49519652, y: 0.18145087, z: 0.42584354}
+  m_Center: {x: -0.009048589, y: 0.09072544, z: -0.000010758638}
 --- !u!4 &4578980221167915642 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5014626650387628247, guid: 061212a3f10dff94aa04101489475a9d,

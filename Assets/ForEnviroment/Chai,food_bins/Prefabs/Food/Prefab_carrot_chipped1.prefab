@@ -107,7 +107,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: f79cbf2a3ff2a0d4180269b8bf841c70,
         type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 943a29eed56bfde48baff70a4d9fc446, type: 2}
     - target: {fileID: 919132149155446097, guid: f79cbf2a3ff2a0d4180269b8bf841c70,
@@ -118,8 +118,59 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f79cbf2a3ff2a0d4180269b8bf841c70,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8003971624998237700}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f79cbf2a3ff2a0d4180269b8bf841c70,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8019728787728807277}
   m_SourcePrefab: {fileID: 100100000, guid: f79cbf2a3ff2a0d4180269b8bf841c70, type: 3}
+--- !u!1 &2733918699016620495 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f79cbf2a3ff2a0d4180269b8bf841c70,
+    type: 3}
+  m_PrefabInstance: {fileID: 2968361727149880478}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &8003971624998237700
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2733918699016620495}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 1.7690451, z: 1.9803979}
+  m_Center: {x: 0, y: 0.21785584, z: -0.00980106}
+--- !u!208 &8019728787728807277
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2733918699016620495}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 1, y: 0.88452256, z: 0.99019897}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 0.21785584, z: -0.00980106}
+  m_TimeToStationary: 0.2
 --- !u!4 &3367289814903640949 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f79cbf2a3ff2a0d4180269b8bf841c70,

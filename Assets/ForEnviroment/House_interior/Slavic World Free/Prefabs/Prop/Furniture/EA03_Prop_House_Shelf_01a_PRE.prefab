@@ -45,6 +45,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4359528335578390}
   - component: {fileID: 65715020178637932}
+  - component: {fileID: 6307390707311580971}
   m_Layer: 0
   m_Name: Coll (9)
   m_TagString: Untagged
@@ -88,6 +89,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 0.7460172, z: 0.6580676}
   m_Center: {x: -3.8677675e-10, y: 1.9451843e-13, z: -0.00000035281022}
+--- !u!208 &6307390707311580971
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1389680721173980}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.3730086, z: 0.3290338}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -3.8677675e-10, y: 1.9451843e-13, z: -0.00000035281022}
+  m_TimeToStationary: 0.2
 --- !u!1 &1814632769013450
 GameObject:
   m_ObjectHideFlags: 0
@@ -131,6 +148,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4633587544022296}
   - component: {fileID: 65187396026640160}
+  - component: {fileID: 8377523414834414242}
   m_Layer: 0
   m_Name: Coll (12)
   m_TagString: Untagged
@@ -174,6 +192,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 9.607879, z: 0.9732816}
   m_Center: {x: 0, y: 1.5174172e-12, z: -0.00000001517399}
+--- !u!208 &8377523414834414242
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874387367182120}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 4.8039393, z: 0.4866408}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 1.5174172e-12, z: -0.00000001517399}
+  m_TimeToStationary: 0.2
 --- !u!1 &1564383232639657825
 GameObject:
   m_ObjectHideFlags: 0
@@ -246,6 +280,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5378634053681498008}
   - component: {fileID: 5535511301822632993}
+  - component: {fileID: 5458477853047967591}
   m_Layer: 0
   m_Name: Coll (10)
   m_TagString: Untagged
@@ -289,6 +324,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 0.76494664, z: 0.6580676}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!208 &5458477853047967591
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3547115295726338778}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 0.38247332, z: 0.3290338}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 0, z: 0}
+  m_TimeToStationary: 0.2
 --- !u!1 &3818733329503220027
 GameObject:
   m_ObjectHideFlags: 0
@@ -299,6 +350,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5819808613443610236}
   - component: {fileID: 3116981191062905754}
+  - component: {fileID: 8110035747286135550}
   m_Layer: 0
   m_Name: Coll (13)
   m_TagString: Untagged
@@ -342,6 +394,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 9.051789, z: 0.9840449}
   m_Center: {x: 0, y: 1.5174172e-12, z: -0.00000001517399}
+--- !u!208 &8110035747286135550
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3818733329503220027}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.5, y: 4.5258946, z: 0.49202245}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 1.5174172e-12, z: -0.00000001517399}
+  m_TimeToStationary: 0.2
 --- !u!1 &4916068498847218132
 GameObject:
   m_ObjectHideFlags: 0
@@ -400,6 +468,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -483,6 +553,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -519,6 +591,8 @@ GameObject:
   - component: {fileID: 4528373586560152333}
   - component: {fileID: 8026850695445782266}
   - component: {fileID: 1268896432628906544}
+  - component: {fileID: 5834453273929773272}
+  - component: {fileID: 3945037616602738852}
   m_Layer: 0
   m_Name: EA03_Prop_House_Shelf_01a_PRE LOD0
   m_TagString: Untagged
@@ -566,6 +640,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -591,3 +667,41 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &5834453273929773272
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7312403292339224803}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300004, guid: fb814a59022e8554e86bcd2ce8087540, type: 3}
+--- !u!208 &3945037616602738852
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7312403292339224803}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 1.1454794, y: 1.1954392, z: 0.36744195}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.0000035762787, y: 1.1954406, z: -0.0000010281801}
+  m_TimeToStationary: 0.2

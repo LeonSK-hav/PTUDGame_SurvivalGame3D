@@ -145,8 +145,34 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4013390003034171155}
   m_SourcePrefab: {fileID: 100100000, guid: 3a02fc76e8556b04683abc2885631638, type: 3}
+--- !u!1 &1288963519924584389 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+    type: 3}
+  m_PrefabInstance: {fileID: 16896405166269067}
+  m_PrefabAsset: {fileID: 0}
+--- !u!208 &4013390003034171155
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1288963519924584389}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.2475449, y: 0.22087839, z: 4.2595115}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.032740816, y: 0.22034827, z: -0.0603981}
+  m_TimeToStationary: 0.2
 --- !u!4 &1920927977453577599 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1915304044693309428, guid: 3a02fc76e8556b04683abc2885631638,
@@ -239,8 +265,34 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5632406512472615156}
   m_SourcePrefab: {fileID: 100100000, guid: 3a02fc76e8556b04683abc2885631638, type: 3}
+--- !u!1 &555320971078113699 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+    type: 3}
+  m_PrefabInstance: {fileID: 1615581936910042349}
+  m_PrefabAsset: {fileID: 0}
+--- !u!208 &5632406512472615156
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555320971078113699}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.2475449, y: 0.22087839, z: 4.2595115}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.032740816, y: 0.22034827, z: -0.0603981}
+  m_TimeToStationary: 0.2
 --- !u!4 &936526448202597145 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1915304044693309428, guid: 3a02fc76e8556b04683abc2885631638,
@@ -479,7 +531,11 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 66898544040619662}
   m_SourcePrefab: {fileID: 100100000, guid: 3a02fc76e8556b04683abc2885631638, type: 3}
 --- !u!4 &6134546738937378776 stripped
 Transform:
@@ -487,3 +543,25 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 5744006112256258092}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6803137407074233698 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1287842907673337166, guid: 3a02fc76e8556b04683abc2885631638,
+    type: 3}
+  m_PrefabInstance: {fileID: 5744006112256258092}
+  m_PrefabAsset: {fileID: 0}
+--- !u!208 &66898544040619662
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6803137407074233698}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.2475449, y: 0.22087839, z: 4.2595115}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.032740816, y: 0.22034827, z: -0.0603981}
+  m_TimeToStationary: 0.2

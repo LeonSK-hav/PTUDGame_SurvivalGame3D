@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3282726240988897900}
   - component: {fileID: 7947177521110876736}
   - component: {fileID: 2427401890059417395}
+  - component: {fileID: 8434284003369389421}
   m_Layer: 0
   m_Name: Bin
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5053406, y: 0.54917556, z: 0.5053406}
   m_Center: {x: -0.0000031143427, y: 0.27458778, z: 0.000000461936}
+--- !u!208 &8434284003369389421
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5772314120498984335}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.2526703, y: 0.27458778, z: 0.2526703}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.0000031143427, y: 0.27458778, z: 0.000000461936}
+  m_TimeToStationary: 0.2

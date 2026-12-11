@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 4479867101631066776}
   - component: {fileID: 7709187533179774225}
   - component: {fileID: 378080523599904118}
+  - component: {fileID: 1217937310998963961}
   m_Layer: 0
   m_Name: Decayed_wood_C
   m_TagString: Untagged
@@ -91,6 +92,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -138,3 +141,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 8718508136877017597, guid: 837b7a468446c644b890b8efae8cbfe5, type: 3}
+--- !u!208 &1217937310998963961
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6326184211713864538}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 1.4976835, y: 0.39282957, z: 0.5185957}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.25778103, y: 0.38300154, z: 0.054675102}
+  m_TimeToStationary: 0.2

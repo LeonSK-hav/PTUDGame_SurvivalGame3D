@@ -60,7 +60,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -98,6 +97,7 @@ GameObject:
   - component: {fileID: 1439637486433696815}
   - component: {fileID: 6611321572383245426}
   - component: {fileID: 6813671557978316756}
+  - component: {fileID: 2767625471559165201}
   m_Layer: 0
   m_Name: DoubleGlassDoor
   m_TagString: Untagged
@@ -148,7 +148,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -195,3 +194,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.30151492, y: 1.8881965, z: 0.9}
   m_Center: {x: -0.00000036507845, y: 0.95237327, z: 0.5499981}
+--- !u!208 &2767625471559165201
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4005951621743793868}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.15075746, y: 0.94409823, z: 0.45}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.00000036507845, y: 0.95237327, z: 0.5499981}
+  m_TimeToStationary: 0.2

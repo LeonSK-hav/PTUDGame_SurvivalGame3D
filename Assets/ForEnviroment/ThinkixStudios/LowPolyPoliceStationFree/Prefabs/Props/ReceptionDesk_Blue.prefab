@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5110822760230775053}
   - component: {fileID: 6755618875913167553}
   - component: {fileID: 300141817569841645}
+  - component: {fileID: 5368078737699412296}
   m_Layer: 0
   m_Name: ReceptionDesk_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,3 +109,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -496146487294614127, guid: a5ffc6b9114c24641936d9197310e973, type: 3}
+--- !u!208 &5368078737699412296
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744182333744755772}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 1.3477082, y: 0.36641952, z: 1.9954119}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.03659141, y: 0.36471966, z: -0.0040236115}
+  m_TimeToStationary: 0.2

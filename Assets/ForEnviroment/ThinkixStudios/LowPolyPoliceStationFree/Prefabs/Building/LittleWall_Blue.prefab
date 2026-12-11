@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6156050847953948888}
   - component: {fileID: 470027976480131277}
   - component: {fileID: 7794522973601527637}
+  - component: {fileID: 1595706367783922550}
   m_Layer: 0
   m_Name: LittleWall_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.20000055, y: 1, z: 2}
   m_Center: {x: -0.0999988, y: 0.5, z: 0.99999994}
+--- !u!208 &1595706367783922550
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8497590198670793864}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.10000028, y: 0.5, z: 1}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.0999988, y: 0.5, z: 0.99999994}
+  m_TimeToStationary: 0.2

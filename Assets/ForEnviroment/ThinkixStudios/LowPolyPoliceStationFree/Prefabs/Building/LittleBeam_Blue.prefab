@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7342674816406027056}
   - component: {fileID: 8869455359611620824}
   - component: {fileID: 7690918114919352538}
+  - component: {fileID: 2157372074910985712}
   m_Layer: 0
   m_Name: LittleBeam_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.48000014, y: 1.0000002, z: 0.48000014}
   m_Center: {x: 0.0000038072467, y: 0.5, z: 0}
+--- !u!208 &2157372074910985712
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2924535990197912807}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.24000007, y: 0.5000001, z: 0.24000007}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.0000038072467, y: 0.5, z: 0}
+  m_TimeToStationary: 0.2

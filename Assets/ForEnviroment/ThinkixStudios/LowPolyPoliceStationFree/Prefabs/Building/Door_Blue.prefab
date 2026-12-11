@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8620214027897911326}
   - component: {fileID: 5636671950093848612}
   - component: {fileID: 5379768037141964421}
+  - component: {fileID: 4551593330036320137}
   m_Layer: 0
   m_Name: Door_Blue
   m_TagString: EditorOnly
@@ -62,7 +63,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,6 +109,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.18, y: 1.8022603, z: 0.808596}
   m_Center: {x: 0.049999468, y: 0.90113014, z: -0.4042967}
+--- !u!208 &4551593330036320137
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358599138382709757}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.09, y: 0.90113014, z: 0.404298}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.049999468, y: 0.90113014, z: -0.4042967}
+  m_TimeToStationary: 0.2
 --- !u!1 &5638040488969748384
 GameObject:
   m_ObjectHideFlags: 0

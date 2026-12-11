@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8351786704107747701}
   - component: {fileID: 406259728114373443}
   - component: {fileID: 3741273661355056139}
+  - component: {fileID: 6726551595319609415}
   m_Layer: 0
   m_Name: BulletinBoard
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.1000005, y: 1.1973066, z: 1.79596}
   m_Center: {x: 0.050000854, y: 0.000000029802322, z: -0.0000006556511}
+--- !u!208 &6726551595319609415
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6658079902486955180}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.05000025, y: 0.5986533, z: 0.89798}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.050000854, y: 0.000000029802322, z: -0.0000006556511}
+  m_TimeToStationary: 0.2

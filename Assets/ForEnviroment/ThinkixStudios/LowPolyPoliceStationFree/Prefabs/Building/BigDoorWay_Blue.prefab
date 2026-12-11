@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3303186967841063620}
   - component: {fileID: 2856607183870444816}
   - component: {fileID: 6815560497059110621}
+  - component: {fileID: 4258552364251222667}
   m_Layer: 0
   m_Name: BigDoorWay_Blue
   m_TagString: Untagged
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -109,3 +109,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2670407224725143854, guid: 97ce7a13504fbeb47b5f8c6e5fb3ee29, type: 3}
+--- !u!208 &4258552364251222667
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8374685872165966742}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.09999788, y: 1.5, z: 2}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.09999788, y: 1.5, z: 2}
+  m_TimeToStationary: 0.2

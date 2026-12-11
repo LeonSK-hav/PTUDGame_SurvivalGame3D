@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 6911498462559029303}
   - component: {fileID: 6961232069994129444}
   - component: {fileID: 8103839630488919548}
+  - component: {fileID: 2910247864589355067}
+  - component: {fileID: 5610844157273938468}
   m_Layer: 0
   m_Name: ViolaGrypoceras
   m_TagString: Untagged
@@ -58,6 +60,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -83,6 +87,43 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2910247864589355067
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2151453331996926449}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.87916946, y: 0.5700653, z: 0.80574703}
+  m_Center: {x: 0.02598381, y: 0.3037608, z: 0.022049427}
+--- !u!208 &5610844157273938468
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2151453331996926449}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.43958473, y: 0.28503266, z: 0.40287352}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.02598381, y: 0.3037608, z: 0.022049427}
+  m_TimeToStationary: 0.2
 --- !u!1 &6321549689827405548
 GameObject:
   m_ObjectHideFlags: 0

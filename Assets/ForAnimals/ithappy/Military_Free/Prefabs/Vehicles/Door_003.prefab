@@ -5,6 +5,7 @@ PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Modification:
+    serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: faa43d994503c2844b48eb28f25a6bb4,
@@ -68,4 +69,38 @@ PrefabInstance:
       value: Door_003
       objectReference: {fileID: 0}
     m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: faa43d994503c2844b48eb28f25a6bb4,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 322848616613806532}
   m_SourcePrefab: {fileID: 100100000, guid: faa43d994503c2844b48eb28f25a6bb4, type: 3}
+--- !u!1 &5694552044415386059 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: faa43d994503c2844b48eb28f25a6bb4,
+    type: 3}
+  m_PrefabInstance: {fileID: 4883719730220219546}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &322848616613806532
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5694552044415386059}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0999042, y: 0.18158714, z: 0.6622993}
+  m_Center: {x: 0.00000047683716, y: 0.09079572, z: -0.03086166}

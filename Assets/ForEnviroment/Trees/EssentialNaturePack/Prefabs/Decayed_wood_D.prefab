@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 2119213579822375957}
   - component: {fileID: 8666170790609564231}
   - component: {fileID: 7762003690387076053}
+  - component: {fileID: 7899114847505986923}
   m_Layer: 0
   m_Name: Decayed_wood_D
   m_TagString: Untagged
@@ -140,3 +141,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 4454492434184994971, guid: 837b7a468446c644b890b8efae8cbfe5, type: 3}
+--- !u!208 &7899114847505986923
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8833905923777856561}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.8080824, y: 0.28551647, z: 0.56498337}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0.014186561, y: 0.28466693, z: 0.23088723}
+  m_TimeToStationary: 0.2

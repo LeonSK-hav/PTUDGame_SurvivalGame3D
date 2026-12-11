@@ -64,6 +64,7 @@ GameObject:
   - component: {fileID: 1784911433050315406}
   - component: {fileID: 6706069357889494739}
   - component: {fileID: 5687712652930664700}
+  - component: {fileID: 1211005019743522462}
   m_Layer: 0
   m_Name: Rock_C
   m_TagString: Untagged
@@ -111,6 +112,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -158,3 +161,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -101496668972229048, guid: 837b7a468446c644b890b8efae8cbfe5, type: 3}
+--- !u!208 &1211005019743522462
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6888637821624796805}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 1.2807631, y: 0.89125204, z: 0.97870827}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.047640383, y: 0.29820812, z: 0.04307607}
+  m_TimeToStationary: 0.2

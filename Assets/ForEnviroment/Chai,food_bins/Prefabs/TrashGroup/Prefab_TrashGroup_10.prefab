@@ -383,7 +383,15 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4992081982860199658, guid: aa7a5e6f5619e454cbf84bede35b40f5,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 269165295443255886}
+    - targetCorrespondingSourceObject: {fileID: 3492590386159398914, guid: aa7a5e6f5619e454cbf84bede35b40f5,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5231156050527650215}
   m_SourcePrefab: {fileID: 100100000, guid: aa7a5e6f5619e454cbf84bede35b40f5, type: 3}
 --- !u!4 &1000062252863481627 stripped
 Transform:
@@ -391,6 +399,60 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 886406616088715043}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &4338385280760262433 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3492590386159398914, guid: aa7a5e6f5619e454cbf84bede35b40f5,
+    type: 3}
+  m_PrefabInstance: {fileID: 886406616088715043}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &5231156050527650215
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4338385280760262433}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.18006316, y: 0.063949525, z: 0.20422523}
+  m_Center: {x: 0.000000014901161, y: 0.030938536, z: 0.10211261}
+--- !u!1 &5263113688784869833 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4992081982860199658, guid: aa7a5e6f5619e454cbf84bede35b40f5,
+    type: 3}
+  m_PrefabInstance: {fileID: 886406616088715043}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &269165295443255886
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5263113688784869833}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.18006316, y: 0.073917344, z: 0.20422521}
+  m_Center: {x: 0.000000014901161, y: 0.004386695, z: 0.00048502162}
 --- !u!1001 &1302377709557288977
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1005,8 +1067,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2997274570361771907, guid: c63954e080b8e4c4c9d9b9a977e03d90,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3290041438407300328}
   m_SourcePrefab: {fileID: 100100000, guid: c63954e080b8e4c4c9d9b9a977e03d90, type: 3}
+--- !u!1 &1902537661051546749 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2997274570361771907, guid: c63954e080b8e4c4c9d9b9a977e03d90,
+    type: 3}
+  m_PrefabInstance: {fileID: 3746817573832768510}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &3290041438407300328
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1902537661051546749}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.26467967, y: 0.05, z: 0.25995293}
+  m_Center: {x: 0.0036774874, y: 0.0035417755, z: 0.035907168}
 --- !u!4 &4697312502937345242 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8272948064921773860, guid: c63954e080b8e4c4c9d9b9a977e03d90,

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6658855374438047740}
   - component: {fileID: 4195264019484176693}
   - component: {fileID: 6927937419454935783}
+  - component: {fileID: 7678060283301844771}
   m_Layer: 0
   m_Name: WaterCooler
   m_TagString: EditorOnly
@@ -61,7 +62,6 @@ MeshRenderer:
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -108,3 +108,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.48370764, y: 1.6264672, z: 0.5206981}
   m_Center: {x: -0.0034335703, y: 0.81323373, z: -0.00000013411045}
+--- !u!208 &7678060283301844771
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2148708615827003583}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.24185382, y: 0.8132336, z: 0.26034904}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: -0.0034335703, y: 0.81323373, z: -0.00000013411045}
+  m_TimeToStationary: 0.2

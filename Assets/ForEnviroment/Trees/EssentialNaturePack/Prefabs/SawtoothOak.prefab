@@ -58,6 +58,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -95,6 +97,7 @@ GameObject:
   - component: {fileID: 6435759738199131807}
   - component: {fileID: 1688173627997800541}
   - component: {fileID: 4412585050376218047}
+  - component: {fileID: 8992334833398308677}
   m_Layer: 0
   m_Name: SawtoothOak
   m_TagString: Untagged
@@ -163,6 +166,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.56, y: 4.140177, z: 0.44}
   m_Center: {x: 0, y: 1.5700884, z: 0}
+--- !u!208 &8992334833398308677
+NavMeshObstacle:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5894985991780262650}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Shape: 1
+  m_Extents: {x: 0.28, y: 2.0700884, z: 0.22}
+  m_MoveThreshold: 0.1
+  m_Carve: 1
+  m_CarveOnlyStationary: 0
+  m_Center: {x: 0, y: 1.5700884, z: 0}
+  m_TimeToStationary: 0.2
 --- !u!1 &8728193229216922382
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,6 +240,8 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
