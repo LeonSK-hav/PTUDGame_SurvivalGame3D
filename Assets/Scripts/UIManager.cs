@@ -2,7 +2,9 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro; // Sử dụng TextMeshPro (nếu dùng Text thường thì đổi thành UnityEngine.UI.Text)
 using System.Collections.Generic;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class UIManager : MonoBehaviour
 {
@@ -16,6 +18,78 @@ public class UIManager : MonoBehaviour
     public bool IsGameplayInputBlocked =>
         IsUIOpen || cursorOverride || Cursor.visible || Cursor.lockState != CursorLockMode.Locked;
 
+    public static GameObject FindSceneObject(Scene scene, params string[] objectPath)
+    {
+        if (!scene.IsValid() || objectPath == null || objectPath.Length == 0)
+        {
+            return null;
+        }
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+            foreach (Transform candidate in transforms)
+            {
+                if (candidate.name != objectPath[0])
+                {
+                    continue;
+                }
+
+                Transform current = candidate;
+                bool pathMatches = true;
+                for (int i = 1; i < objectPath.Length; i++)
+                {
+                    current = current.Find(objectPath[i]);
+                    if (current == null)
+                    {
+                        pathMatches = false;
+                        break;
+                    }
+                }
+
+                if (pathMatches)
+                {
+                    return current.gameObject;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static T FindSceneComponent<T>(Scene scene, params string[] objectPath) where T : Component
+    {
+        GameObject target = FindSceneObject(scene, objectPath);
+        return target != null ? target.GetComponent<T>() : null;
+    }
+
+    public static GameObject FindSceneObjectByName(Scene scene, string objectName)
+    {
+        if (!scene.IsValid() || string.IsNullOrEmpty(objectName))
+        {
+            return null;
+        }
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == objectName)
+                {
+                    return child.gameObject;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static T FindSceneComponentByName<T>(Scene scene, string objectName) where T : Component
+    {
+        GameObject target = FindSceneObjectByName(scene, objectName);
+        return target != null ? target.GetComponent<T>() : null;
+    }
+
     private void Awake()
     {
         if (Instance == null)
@@ -23,11 +97,52 @@ public class UIManager : MonoBehaviour
             Instance = this;
             hasGameplayPlayer = FindFirstObjectByType<PlayerController>() != null;
             SetCursorState(true);
+            BindInventoryButtons();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    private void BindInventoryButtons()
+    {
+        InventoryManager inventory = FindFirstObjectByType<InventoryManager>(FindObjectsInactive.Include);
+        if (inventory == null)
+        {
+            return;
+        }
+
+        Button openButton = FindSceneComponentByName<Button>(gameObject.scene, "btnInventory");
+        BindButtonIfMissing(openButton, nameof(ShowGameObject), () => ShowGameObject(inventory.gameObject));
+
+        foreach (Button button in inventory.GetComponentsInChildren<Button>(true))
+        {
+            if (button.gameObject.name == "btnExit")
+            {
+                BindButtonIfMissing(button, nameof(HideGameObject), () => HideGameObject(inventory.gameObject));
+                break;
+            }
+        }
+    }
+
+    private static void BindButtonIfMissing(Button button, string methodName, UnityAction action)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+        {
+            if (button.onClick.GetPersistentTarget(i) != null &&
+                button.onClick.GetPersistentMethodName(i) == methodName)
+            {
+                return;
+            }
+        }
+
+        button.onClick.AddListener(action);
     }
 
     private void Update()

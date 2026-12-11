@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class GameOverManager : MonoBehaviour
 {
@@ -27,9 +29,52 @@ public class GameOverManager : MonoBehaviour
         }
 
         Instance = this;
+        if (gameOverPanel == null)
+        {
+            gameOverPanel = UIManager.FindSceneObject(gameObject.scene, "Canvas", "GameOverPanel");
+        }
+
+        if (quoteText == null && gameOverPanel != null)
+        {
+            foreach (TextMeshProUGUI text in gameOverPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (text.gameObject.name == "QuoteText")
+                {
+                    quoteText = text;
+                    break;
+                }
+            }
+        }
+
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(false);
+            BindGameOverButton("RestartBtn", nameof(RestartGame), RestartGame);
+            BindGameOverButton("MainMenuBtn", nameof(ReturnToMainMenu), ReturnToMainMenu);
+            BindGameOverButton("QuitBtn", nameof(QuitGame), QuitGame);
+        }
+    }
+
+    private void BindGameOverButton(string buttonName, string methodName, UnityAction action)
+    {
+        foreach (Button button in gameOverPanel.GetComponentsInChildren<Button>(true))
+        {
+            if (button.gameObject.name != buttonName)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+            {
+                if (button.onClick.GetPersistentTarget(i) != null &&
+                    button.onClick.GetPersistentMethodName(i) == methodName)
+                {
+                    return;
+                }
+            }
+
+            button.onClick.AddListener(action);
+            return;
         }
     }
 

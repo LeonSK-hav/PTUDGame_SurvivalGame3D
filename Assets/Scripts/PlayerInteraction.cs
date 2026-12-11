@@ -33,7 +33,22 @@ public class PlayerInteraction : MonoBehaviour
 
         if (inventoryManager == null)
         {
-            inventoryManager = FindFirstObjectByType<InventoryManager>();
+            inventoryManager = InventoryManager.Instance;
+        }
+
+        if (interactionPrompt == null)
+        {
+            interactionPrompt = UIManager.FindSceneObjectByName(gameObject.scene, "InteractionPrompt");
+        }
+
+        if (handIcon == null)
+        {
+            handIcon = UIManager.FindSceneComponentByName<Image>(gameObject.scene, "HandIcon");
+        }
+
+        if (promptText == null)
+        {
+            promptText = UIManager.FindSceneComponentByName<TextMeshProUGUI>(gameObject.scene, "PromptText");
         }
 
         SetPromptVisible(false);
@@ -130,7 +145,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         if (inventoryManager == null)
         {
-            inventoryManager = FindFirstObjectByType<InventoryManager>();
+            inventoryManager = InventoryManager.Instance;
         }
 
         if (inventoryManager == null)

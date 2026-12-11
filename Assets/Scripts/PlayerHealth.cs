@@ -23,6 +23,18 @@ public class PlayerHealth : MonoBehaviour
     private void Awake()
     {
         playerStats = GetComponent<PlayerStats>();
+
+        if (hpSlider == null)
+        {
+            hpSlider = UIManager.FindSceneComponent<Slider>(
+                gameObject.scene, "Canvas", "Panel", "HP_Bar");
+        }
+
+        if (hpText == null)
+        {
+            hpText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "HP_Bar", "txtHPText");
+        }
     }
 
     void Start()

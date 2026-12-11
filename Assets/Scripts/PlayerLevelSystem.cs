@@ -36,6 +36,24 @@ public class PlayerLevelSystem : MonoBehaviour
         expToNextLevel = Mathf.Max(1f, expToNextLevel);
         playerStats = GetComponent<PlayerStats>();
         playerHealth = GetComponent<PlayerHealth>();
+
+        if (expSlider == null)
+        {
+            expSlider = UIManager.FindSceneComponent<Slider>(
+                gameObject.scene, "Canvas", "Panel", "Level_Bar");
+        }
+
+        if (expText == null)
+        {
+            expText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "Level_Bar", "txtexp");
+        }
+
+        if (levelText == null)
+        {
+            levelText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "txtLevel");
+        }
     }
 
     private void Start()

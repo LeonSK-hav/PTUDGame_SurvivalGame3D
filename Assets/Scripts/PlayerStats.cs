@@ -36,6 +36,21 @@ public class PlayerStats : MonoBehaviour
 
     public event System.Action<ItemData> OnItemEquipped;
 
+    private void Awake()
+    {
+        if (nameText == null)
+        {
+            nameText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "txtName");
+        }
+
+        if (coinText == null)
+        {
+            coinText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "txtCoin");
+        }
+    }
+
     private void Start()
     {
         RecalculateStats();

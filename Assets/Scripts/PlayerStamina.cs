@@ -20,6 +20,18 @@ public class PlayerStamina : MonoBehaviour
 
     private void Awake()
     {
+        if (staminaSlider == null)
+        {
+            staminaSlider = UIManager.FindSceneComponent<Slider>(
+                gameObject.scene, "Canvas", "Panel", "Stamina_Bar");
+        }
+
+        if (staminaText == null)
+        {
+            staminaText = UIManager.FindSceneComponent<TextMeshProUGUI>(
+                gameObject.scene, "Canvas", "Panel", "Stamina_Bar", "txtStaminaText");
+        }
+
         maxStamina = Mathf.Max(0f, maxStamina);
         currentStamina = Mathf.Clamp(currentStamina, 0f, maxStamina);
         drainRate = Mathf.Max(0f, drainRate);

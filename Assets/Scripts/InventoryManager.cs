@@ -132,6 +132,15 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             canvasTransform = FindObjectOfType<Canvas>()?.transform;
         }
 
+        if (playerTransform == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null)
+            {
+                playerTransform = playerObject.transform;
+            }
+        }
+
         if (playerHealth == null && playerTransform != null)
         {
             playerHealth = playerTransform.GetComponentInParent<PlayerHealth>();
