@@ -128,6 +128,33 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
+    bool IsAgentReady()
+    {
+        return agent != null && agent.enabled && agent.isOnNavMesh;
+    }
+
+    void SetAgentStopped(bool stopped)
+    {
+        if (IsAgentReady())
+        {
+            agent.isStopped = stopped;
+        }
+    }
+
+    bool TryPlaceOnNavMesh()
+    {
+        if (agent == null || !agent.enabled) return false;
+        if (agent.isOnNavMesh) return true;
+
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit navHit, 5f, NavMesh.AllAreas))
+        {
+            agent.Warp(navHit.position);
+            return agent.isOnNavMesh;
+        }
+
+        return false;
+    }
+
     private void Start()
     {
         currentHealth = maxHealth;
@@ -265,8 +292,11 @@ public class ZombieAI : MonoBehaviour
         if (initialDistance <= detectionRange)
         {
             TriggerAggro();
-            agent.speed = Runner ? runSpeed : walkSpeed;
-            agent.SetDestination(target.position);
+            if (TryPlaceOnNavMesh())
+            {
+                agent.speed = Runner ? runSpeed : walkSpeed;
+                agent.SetDestination(target.position);
+            }
         }
         else if (enableWander)
         {
@@ -275,7 +305,7 @@ public class ZombieAI : MonoBehaviour
         }
         else
         {
-            agent.isStopped = true;
+            SetAgentStopped(true);
         }
     }
 
@@ -402,9 +432,9 @@ public class ZombieAI : MonoBehaviour
         {
             isAggroed = true;
             if (target == null && playerTarget != null) target = playerTarget;
-            if (agent != null && agent.enabled && target != null)
+            if (TryPlaceOnNavMesh() && target != null)
             {
-                agent.isStopped = false;
+                SetAgentStopped(false);
                 agent.speed = Runner ? runSpeed : walkSpeed;
                 agent.SetDestination(target.position);
                 anim.SetBool("Run", Runner);
@@ -542,7 +572,17 @@ public class ZombieAI : MonoBehaviour
 
     void Update()
     {
-        if (dead) return;
+        if (dead || target == null) return;
+        if (!TryPlaceOnNavMesh())
+        {
+            if (anim != null)
+            {
+                anim.SetBool("Run", false);
+                anim.SetFloat("Speed", 0f);
+            }
+            return;
+        }
+
         float distance = Vector3.Distance(transform.position, target.position);
 
         // Vùng phát hiện player giới hạn trong khoảng nhỏ (detectionRange) hoặc đã bị kích động (isAggroed)
@@ -555,7 +595,7 @@ public class ZombieAI : MonoBehaviour
             {
                 isAggroed = false;
                 hasCalledHorde = false;
-                agent.ResetPath();
+                if (IsAgentReady()) agent.ResetPath();
                 isWaitingAtPoint = true;
                 wanderTimer = Random.Range(minWanderWaitTime, maxWanderWaitTime);
             }
@@ -563,17 +603,14 @@ public class ZombieAI : MonoBehaviour
             {
                 if (TryAttackBlockingDestructible())
                 {
-                    if (agent.isOnNavMesh)
-                    {
-                        agent.isStopped = true;
-                        agent.velocity = Vector3.zero;
-                    }
+                    SetAgentStopped(true);
+                    agent.velocity = Vector3.zero;
                     anim.SetBool("Run", false);
                     anim.SetFloat("Speed", 0f);
                 }
                 else
                 {
-                    agent.isStopped = false;
+                    SetAgentStopped(false);
                     agent.SetDestination(ClampToTerrainBounds(target.position));
                     agent.speed = Runner ? runSpeed : walkSpeed;
                     anim.SetBool("Run", Runner);
@@ -581,7 +618,7 @@ public class ZombieAI : MonoBehaviour
             }
             else
             {
-                agent.isStopped = true;
+                SetAgentStopped(true);
                 agent.velocity = Vector3.zero;
                 anim.SetBool("Run", false);
                 anim.SetFloat("Speed", 0f);
@@ -599,8 +636,8 @@ public class ZombieAI : MonoBehaviour
             }
             else
             {
-                agent.isStopped = true;
-                agent.ResetPath();
+                SetAgentStopped(true);
+                if (IsAgentReady()) agent.ResetPath();
             }
         }
         
@@ -627,9 +664,11 @@ public class ZombieAI : MonoBehaviour
     // Logic di chuyển ngẫu nhiên (Wander / Roam) khi player chưa vào tầm
     void UpdateWanderState()
     {
+        if (!TryPlaceOnNavMesh()) return;
+
         if (isWaitingAtPoint)
         {
-            agent.isStopped = true;
+            SetAgentStopped(true);
             wanderTimer -= Time.deltaTime;
             if (wanderTimer <= 0f)
             {
@@ -644,12 +683,12 @@ public class ZombieAI : MonoBehaviour
             if ((!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.3f) || wanderMoveTimeout <= 0f)
             {
                 isWaitingAtPoint = true;
-                agent.isStopped = true;
+                SetAgentStopped(true);
                 wanderTimer = Random.Range(minWanderWaitTime, maxWanderWaitTime);
             }
             else
             {
-                agent.isStopped = false;
+                SetAgentStopped(false);
                 agent.speed = wanderSpeed;
             }
         }
@@ -662,9 +701,9 @@ public class ZombieAI : MonoBehaviour
         {
             isWaitingAtPoint = false;
             wanderMoveTimeout = 10f; // Tối đa 10s cho một hành trình đi dạo
-            agent.isStopped = false;
+            SetAgentStopped(false);
             agent.speed = wanderSpeed;
-            agent.SetDestination(newPoint);
+            if (IsAgentReady()) agent.SetDestination(newPoint);
         }
         else
         {
@@ -742,9 +781,15 @@ public class ZombieAI : MonoBehaviour
         // KÍCH HOẠT HỆ THỐNG RƠI ĐỒ KHI ZOMBIE CHẾT
         DropLoot();
 
-        agent.ResetPath();
-        agent.speed = 0;
-        anim.SetBool("Death", true);
+        if (agent != null)
+        {
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
+            agent.speed = 0;
+        }
+        if (anim != null) anim.SetBool("Death", true);
 
         // Khi chết (máu về 0), xóa luôn thanh máu riêng của zombie này
         if (instantiatedHealthUI != null)
@@ -956,11 +1001,11 @@ public class ZombieAI : MonoBehaviour
     IEnumerator HitDuration()
     {
         hit = true;
-        agent.isStopped = true;
+        SetAgentStopped(true);
         yield return new WaitForSeconds(hitDuration);
         if (!dead && isAggroed)
         {
-            agent.isStopped = false;
+            SetAgentStopped(false);
         }
         hit = false;
     }
