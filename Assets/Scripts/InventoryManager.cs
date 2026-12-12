@@ -129,7 +129,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         if (canvasTransform == null)
         {
-            canvasTransform = FindObjectOfType<Canvas>()?.transform;
+            canvasTransform = Object.FindFirstObjectByType<Canvas>()?.transform;
         }
 
         if (playerTransform == null)

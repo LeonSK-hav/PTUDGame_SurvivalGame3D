@@ -10,7 +10,6 @@ public class ItemGenerator
     [MenuItem("Tools/Tạo Item Tự Động Từ Tên Icon")]
     public static void GenerateItemsFromIcons()
     {
-        string iconFolderPath = "Assets/GeneratedIcons"; 
         string itemOutputFolder = "Assets/Items";
         // Thư mục chứa các Prefab 3D của bạn (hãy đổi đường dẫn nếu cần)
         string prefabFolderPath = "Assets/Prefab"; // Hoặc thư mục chứa prefab của bạn
