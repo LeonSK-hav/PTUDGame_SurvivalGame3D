@@ -561,10 +561,23 @@ public class ZombieAI : MonoBehaviour
             }
             else if (distance > attackDistance)
             {
-                agent.isStopped = false;
-                agent.SetDestination(ClampToTerrainBounds(target.position));
-                agent.speed = Runner ? runSpeed : walkSpeed;
-                anim.SetBool("Run", Runner);
+                if (TryAttackBlockingDestructible())
+                {
+                    if (agent.isOnNavMesh)
+                    {
+                        agent.isStopped = true;
+                        agent.velocity = Vector3.zero;
+                    }
+                    anim.SetBool("Run", false);
+                    anim.SetFloat("Speed", 0f);
+                }
+                else
+                {
+                    agent.isStopped = false;
+                    agent.SetDestination(ClampToTerrainBounds(target.position));
+                    agent.speed = Runner ? runSpeed : walkSpeed;
+                    anim.SetBool("Run", Runner);
+                }
             }
             else
             {
@@ -865,6 +878,35 @@ public class ZombieAI : MonoBehaviour
                 healthText.text = $"<b>{currentHealth}/{maxHealth}</b>";
             }
         }
+    }
+
+    private bool TryAttackBlockingDestructible()
+    {
+        if (hit || dead || target == null) return false;
+
+        Vector3 origin = transform.position + Vector3.up * 0.9f;
+        Vector3 toTarget = target.position - transform.position;
+        toTarget.y = 0f;
+        if (toTarget.sqrMagnitude < 0.001f) return false;
+
+        if (Physics.Raycast(origin, toTarget.normalized, out RaycastHit rayHit, attackDistance + 0.5f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            DestructibleObject destructible = rayHit.collider.GetComponentInParent<DestructibleObject>();
+            if (destructible != null && !destructible.IsDead)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toTarget.normalized), Time.deltaTime * 15f);
+                if (Time.time >= nextAttackTime)
+                {
+                    anim.SetTrigger("attack");
+                    anim.SetTrigger("Attack");
+                    destructible.TakeDamage(damageAmount);
+                    nextAttackTime = Time.time + Mathf.Max(0.5f, attackCooldown);
+                }
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void TryAttack()

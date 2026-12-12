@@ -88,6 +88,11 @@ public class GameOverManager : MonoBehaviour
 
     public void ShowGameOver()
     {
+        ShowGameOver(null);
+    }
+
+    public void ShowGameOver(string customReason)
+    {
         if (isGameOver) return;
 
         if (gameOverPanel == null)
@@ -97,9 +102,16 @@ public class GameOverManager : MonoBehaviour
         }
 
         isGameOver = true;
-        if (quoteText != null && quotes != null && quotes.Length > 0)
+        if (quoteText != null)
         {
-            quoteText.text = quotes[Random.Range(0, quotes.Length)];
+            if (!string.IsNullOrEmpty(customReason))
+            {
+                quoteText.text = customReason;
+            }
+            else if (quotes != null && quotes.Length > 0)
+            {
+                quoteText.text = quotes[Random.Range(0, quotes.Length)];
+            }
         }
 
         gameOverPanel.SetActive(true);

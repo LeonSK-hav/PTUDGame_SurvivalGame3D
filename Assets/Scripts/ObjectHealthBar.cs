@@ -16,6 +16,7 @@ public class ObjectHealthBar : MonoBehaviour
     [SerializeField] private TextMeshProUGUI valueText; // "350 / 500" (tùy chọn)
 
     [Header("Màu sắc theo % máu")]
+    [SerializeField] private bool tintFillByHealth = false;
     [SerializeField] private Color colorFull = new Color(0.2f, 0.8f, 0.3f);   // xanh lá (máu đầy)
     [SerializeField] private Color colorHalf = new Color(0.9f, 0.8f, 0.2f);   // vàng (máu trung bình)
     [SerializeField] private Color colorLow = new Color(0.9f, 0.3f, 0.3f);    // đỏ (máu ít)
@@ -102,7 +103,7 @@ public class ObjectHealthBar : MonoBehaviour
             healthSlider.value = target.CurrentHealth;
         }
 
-        if (fillImage != null)
+        if (fillImage != null && tintFillByHealth)
             fillImage.color = GetHealthColor(target.HealthPercent);
 
         if (valueText != null)
