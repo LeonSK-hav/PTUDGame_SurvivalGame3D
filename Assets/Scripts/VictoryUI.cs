@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Video;
 using TMPro;
 
 /// <summary>
 /// Màn hình Chiến Thắng (Endgame Victory) khi người chơi đạt Lv.50+ và thu thập đủ 5 Chìa Khóa tại Map 10.
+/// Hỗ trợ phát Video kết thúc toàn màn hình trước khi hiện bảng tổng kết.
 /// </summary>
 public class VictoryUI : MonoBehaviour
 {
@@ -12,6 +14,11 @@ public class VictoryUI : MonoBehaviour
 
     private GameObject victoryPanel;
     private TextMeshProUGUI statsSummaryText;
+
+    private GameObject videoPanel;
+    private RawImage videoRawImage;
+    private VideoPlayer videoPlayer;
+    private RenderTexture videoRenderTex;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
@@ -35,6 +42,56 @@ public class VictoryUI : MonoBehaviour
 
         BuildUI();
         victoryPanel.SetActive(false);
+        videoPanel.SetActive(false);
+    }
+
+    public void ShowVictoryWithVideo(VideoClip clip)
+    {
+        if (clip == null)
+        {
+            ShowVictory();
+            return;
+        }
+
+        Time.timeScale = 0f;
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIOpen(videoPanel, true);
+        }
+
+        if (videoRenderTex == null)
+        {
+            videoRenderTex = new RenderTexture(1920, 1080, 0);
+        }
+
+        videoRawImage.texture = videoRenderTex;
+        videoPlayer.targetTexture = videoRenderTex;
+        videoPlayer.clip = clip;
+        videoPlayer.loopPointReached -= OnVideoFinished;
+        videoPlayer.loopPointReached += OnVideoFinished;
+
+        videoPanel.SetActive(true);
+        videoPlayer.Play();
+    }
+
+    private void OnVideoFinished(VideoPlayer source)
+    {
+        StopVideoAndShowVictory();
+    }
+
+    private void StopVideoAndShowVictory()
+    {
+        if (videoPlayer != null)
+        {
+            videoPlayer.loopPointReached -= OnVideoFinished;
+            videoPlayer.Stop();
+        }
+        if (videoPanel != null)
+        {
+            videoPanel.SetActive(false);
+            if (UIManager.Instance != null) UIManager.Instance.SetUIOpen(videoPanel, false);
+        }
+        ShowVictory();
     }
 
     public void ShowVictory()
@@ -129,6 +186,17 @@ public class VictoryUI : MonoBehaviour
 
         CreateBtn("BtnAgain", inner.transform, new Vector2(-120f, -145f), "CHƠI LẠI", new Color(0.22f, 0.68f, 0.35f, 1f), OnPlayAgainClicked);
         CreateBtn("BtnMenu", inner.transform, new Vector2(120f, -145f), "MENU CHÍNH", new Color(0.25f, 0.45f, 0.72f, 1f), OnMainMenuClicked);
+
+        // Panel phát Video Ending
+        videoPanel = CreateRect("EndingVideoPanel", canvasObj.transform, Vector2.zero, Vector2.zero, true);
+        videoPanel.AddComponent<Image>().color = Color.black;
+        GameObject rawObj = CreateRect("VideoRawImage", videoPanel.transform, Vector2.zero, Vector2.zero, true);
+        videoRawImage = rawObj.AddComponent<RawImage>();
+        videoPlayer = videoPanel.AddComponent<VideoPlayer>();
+        videoPlayer.playOnAwake = false;
+        videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+
+        CreateBtn("BtnSkipVideo", videoPanel.transform, new Vector2(800f, -470f), "BỎ QUA >>", new Color(0.2f, 0.2f, 0.25f, 0.85f), StopVideoAndShowVictory);
     }
 
     private void CreateBtn(string name, Transform parent, Vector2 pos, string label, Color col, UnityEngine.Events.UnityAction onClick)

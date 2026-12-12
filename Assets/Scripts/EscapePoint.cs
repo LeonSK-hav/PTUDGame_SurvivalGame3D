@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Video;
 
 /// <summary>
 /// Điểm Thoát Hiểm cuối game (Trực thăng / Cổng Di Tản ở Map 10).
-/// Yêu cầu Level 50+ và đủ 5 Chìa Khóa để kích hoạt VictoryUI.
+/// Yêu cầu Level 50+ và đủ 5 Chìa Khóa trong túi đồ để phát Video kết thúc (nếu có) và kích hoạt VictoryUI.
 /// </summary>
 public class EscapePoint : MonoBehaviour
 {
@@ -11,6 +12,10 @@ public class EscapePoint : MonoBehaviour
     public int requiredKeys = 5;
     public float interactRange = 4f;
     public Key interactKey = Key.E;
+
+    [Header("Ending Cutscene (Tùy chọn)")]
+    [Tooltip("Kéo file Video .mp4 cảnh trực thăng cất cánh / cái kết vào đây")]
+    public VideoClip endingVideo;
 
     private Transform playerTransform;
 
@@ -36,7 +41,13 @@ public class EscapePoint : MonoBehaviour
     public void TryEscape()
     {
         int lvl = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance.CurrentLevel : 1;
-        int keys = GameProgressManager.Instance != null ? GameProgressManager.Instance.CollectedKeyCount : 0;
+
+        InventoryManager inv = InventoryManager.Instance != null
+            ? InventoryManager.Instance
+            : FindFirstObjectByType<InventoryManager>();
+        int keysInBag = inv != null ? inv.CountEscapeKeysInInventory() : 0;
+        int keysTracked = GameProgressManager.Instance != null ? GameProgressManager.Instance.CollectedKeyCount : 0;
+        int keys = Mathf.Max(keysInBag, keysTracked);
 
         if (lvl < requiredLevel || keys < requiredKeys)
         {
@@ -44,14 +55,14 @@ public class EscapePoint : MonoBehaviour
             {
                 MapUI.Instance.ShowDiscoveryBanner(
                     "CHƯA ĐỦ ĐIỀU KIỆN THOÁT HIỂM!",
-                    $"Cần Lv.{requiredLevel} (hiện tại Lv.{lvl}) và {requiredKeys} Chìa Khóa (hiện có {keys}/{requiredKeys}).");
+                    $"Cần Lv.{requiredLevel} (hiện tại Lv.{lvl}) và {requiredKeys} Chìa Khóa trong túi (hiện có {keysInBag}/{requiredKeys}).");
             }
             return;
         }
 
         if (VictoryUI.Instance != null)
         {
-            VictoryUI.Instance.ShowVictory();
+            VictoryUI.Instance.ShowVictoryWithVideo(endingVideo);
         }
     }
 }

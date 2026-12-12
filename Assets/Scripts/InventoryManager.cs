@@ -276,8 +276,35 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             remaining -= slot.count;
         }
 
+        if (newItem.isKeyItem && !string.IsNullOrEmpty(newItem.keyId) && GameProgressManager.Instance != null)
+        {
+            GameProgressManager.Instance.CollectKey(newItem.keyId);
+        }
+
         RefreshUI();
         return true;
+    }
+
+    /// <summary>
+    /// Đếm số lượng Chìa Khóa thoát hiểm khác nhau đang có trong túi đồ (không tính card_security)
+    /// </summary>
+    public int CountEscapeKeysInInventory()
+    {
+        if (slots == null) return 0;
+        HashSet<string> uniqueKeys = new HashSet<string>();
+        for (int i = 0; i < slots.Count; i++)
+        {
+            var slot = slots[i];
+            if (slot != null && slot.itemData != null && slot.count > 0 && slot.itemData.isKeyItem)
+            {
+                string id = string.IsNullOrEmpty(slot.itemData.keyId) ? slot.itemData.itemName : slot.itemData.keyId;
+                if (!id.Equals("card_security", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    uniqueKeys.Add(id);
+                }
+            }
+        }
+        return uniqueKeys.Count;
     }
 
     /// <summary>

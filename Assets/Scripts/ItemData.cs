@@ -67,6 +67,12 @@ public class ItemData : ScriptableObject
                 desc += $"+{defenseBonus} Defense\n";//phòng ngự
             if (agilityBonus > 0)
                 desc += $"+{agilityBonus} Agility\n";//nhanh nhẹn
+            if (!string.IsNullOrEmpty(customDescription))
+                desc += $"{customDescription}\n";
+            if (isKeyItem)
+                desc += "Vật phẩm nhiệm vụ / Thẻ mở khóa\n";
+            if (!isTradeable)
+                desc += "Không thể mua bán\n";
 
             // Xóa ký tự xuống dòng thừa ở cuối nếu có
             return desc.TrimEnd('\n');
@@ -75,6 +81,12 @@ public class ItemData : ScriptableObject
 
     [Header("Stack Settings")]
     public int maxStack = 99;   // Giới hạn tối đa trong kho là 99
+
+    [Header("Key & Trade Settings")]
+    public bool isKeyItem = false;      // True nếu là Thẻ từ / Chìa khóa nhiệm vụ
+    public string keyId = "";           // ID định danh (VD: card_security, key_alpha, key_beta...)
+    public bool isTradeable = true;     // False = Không thể mua hoặc bán trong Shop
+    [TextArea] public string customDescription; // Mô tả riêng hiển thị trong Inventory
 
     // Hàm hỗ trợ chuyển tên Enum EquipmentType sang tiếng Việt hiển thị trên UI mô tả
     private string GetEquipmentTypeName(EquipmentType eqType)

@@ -24,6 +24,8 @@ public class ZombieAI : MonoBehaviour
     [Header("Tier Special Features")]
     public float callHordeRadius = 0f;     // Bán kính gọi bầy đàn hỗ trợ khi phát hiện player hoặc trúng đạn
     public bool isEnraged = false;         // Trạng thái Cuồng Nộ (dành cho Boss khi máu < 50%)
+    [Tooltip("Vật phẩm Thẻ / Chìa khóa chắc chắn rơi ra khi Boss này chết (vẫn rớt dù Drop Pool trống)")]
+    public ItemData guaranteedBossDropItem;
     private bool hasCalledHorde = false;
 
     [Header("Target & Movement")]
@@ -1172,7 +1174,7 @@ public class ZombieAI : MonoBehaviour
             {
                 string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
                 ItemData item = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>(path);
-                if (item != null && !loadedList.Contains(item))
+                if (item != null && !item.isKeyItem && item.isTradeable && !loadedList.Contains(item))
                 {
                     loadedList.Add(item);
                 }
@@ -1232,8 +1234,16 @@ public class ZombieAI : MonoBehaviour
 
     public void DropLoot()
     {
-        if (!enableItemDrop || hasDroppedLoot) return;
+        if (hasDroppedLoot) return;
         hasDroppedLoot = true;
+
+        if (guaranteedBossDropItem != null)
+        {
+            SpawnDroppedWorldItem(guaranteedBossDropItem, 1, 0);
+            Debug.Log($"<color=yellow><b>[Boss Drop] {GetZombieDisplayName()} đã rơi vật phẩm đặc biệt: {guaranteedBossDropItem.itemName}!</b></color>");
+        }
+
+        if (!enableItemDrop) return;
 
         EnsureDropPoolLoaded();
 
@@ -1280,39 +1290,9 @@ public class ZombieAI : MonoBehaviour
             }
 
             // Tính vị trí spawn rơi đồ xung quanh zombie (có độ lệch ngẫu nhiên)
-            Vector3 randomOffset = new Vector3(Random.Range(-0.6f, 0.6f), 0.5f + (i * 0.15f), Random.Range(-0.6f, 0.6f));
-            Vector3 spawnPos = transform.position + randomOffset;
-
-            // Ưu tiên prefab riêng của itemData, nếu không có thì lấy defaultWorldItemPrefab hoặc từ InventoryManager
-            GameObject prefabToSpawn = selectedItem.worldItemPrefab != null ? selectedItem.worldItemPrefab : defaultWorldItemPrefab;
-            if (prefabToSpawn == null)
+            if (SpawnDroppedWorldItem(selectedItem, amount, i))
             {
-                var invMgr = FindFirstObjectByType<InventoryManager>();
-                if (invMgr != null) prefabToSpawn = invMgr.worldItemPrefab;
-            }
-
-            if (prefabToSpawn != null)
-            {
-                GameObject droppedObj = Instantiate(prefabToSpawn, spawnPos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
-                WorldItem worldItemComp = droppedObj.GetComponent<WorldItem>();
-                if (worldItemComp != null)
-                {
-                    worldItemComp.Init(selectedItem, amount);
-                }
-
-                // Tạo lực nảy nhẹ tung ra xung quanh cho vật phẩm trông sinh động
-                Rigidbody rb = droppedObj.GetComponent<Rigidbody>();
-                if (rb != null)
-                {
-                    Vector3 burstDir = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(2.5f, 4.5f), Random.Range(-1.5f, 1.5f));
-                    rb.AddForce(burstDir, ForceMode.Impulse);
-                }
-
                 droppedNames.Add($"{selectedItem.itemName} x{amount} (Giá: {selectedItem.Price})");
-            }
-            else
-            {
-                Debug.LogWarning($"[Zombie Drop] Không tìm thấy Prefab WorldItem hợp lệ để rơi {selectedItem.itemName}.", this);
             }
         }
 
@@ -1320,6 +1300,43 @@ public class ZombieAI : MonoBehaviour
         {
             Debug.Log($"<color=green><b>[Zombie Drop] {GetZombieDisplayName()} rơi ra {droppedNames.Count} món đồ:</b> {string.Join(", ", droppedNames)}</color>");
         }
+    }
+
+    private bool SpawnDroppedWorldItem(ItemData item, int amount, int offsetIndex)
+    {
+        if (item == null) return false;
+
+        Vector3 randomOffset = new Vector3(Random.Range(-0.6f, 0.6f), 0.5f + (offsetIndex * 0.15f), Random.Range(-0.6f, 0.6f));
+        Vector3 spawnPos = transform.position + randomOffset;
+
+        GameObject prefabToSpawn = item.worldItemPrefab != null ? item.worldItemPrefab : defaultWorldItemPrefab;
+        if (prefabToSpawn == null)
+        {
+            var invMgr = FindFirstObjectByType<InventoryManager>();
+            if (invMgr != null) prefabToSpawn = invMgr.worldItemPrefab;
+        }
+
+        if (prefabToSpawn == null)
+        {
+            Debug.LogWarning($"[Zombie Drop] Không tìm thấy Prefab WorldItem hợp lệ để rơi {item.itemName}.", this);
+            return false;
+        }
+
+        GameObject droppedObj = Instantiate(prefabToSpawn, spawnPos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        WorldItem worldItemComp = droppedObj.GetComponent<WorldItem>();
+        if (worldItemComp != null)
+        {
+            worldItemComp.Init(item, amount);
+        }
+
+        Rigidbody rb = droppedObj.GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            Vector3 burstDir = new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(2.5f, 4.5f), Random.Range(-1.5f, 1.5f));
+            rb.AddForce(burstDir, ForceMode.Impulse);
+        }
+
+        return true;
     }
 
     int CalculateDropCount(ZombieType type)

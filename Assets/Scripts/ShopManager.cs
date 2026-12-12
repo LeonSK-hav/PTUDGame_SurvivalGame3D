@@ -223,7 +223,7 @@ public class ShopManager : MonoBehaviour
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
-            if (item != null)
+            if (item != null && item.isTradeable && !item.isKeyItem)
             {
                 allLoadedItems.Add(item);
             }
@@ -275,7 +275,7 @@ public class ShopManager : MonoBehaviour
 
         foreach (var slot in inventoryManager.slots)
         {
-            if (slot.itemData != null && slot.count > 0)
+            if (slot.itemData != null && slot.count > 0 && slot.itemData.isTradeable && !slot.itemData.isKeyItem)
             {
                 var existingItem = shopItems.Find(x => x.itemData == slot.itemData);
                 if (existingItem != null)

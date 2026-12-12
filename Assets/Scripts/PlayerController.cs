@@ -17,6 +17,8 @@ public class PlayerController : MonoBehaviour
     [Header("Movement States")]
     public bool IsWalking;
     public bool IsRunning;
+    public bool IsClimbing;
+    public float climbSpeed = 4.5f;
     public PlayerStamina stamina;
 
     [Header("Gravity & Jump Settings")]
@@ -217,7 +219,29 @@ private void OnControllerColliderHit(ControllerColliderHit hit)
             }
         }
 
-        // 3. Xử lý trọng lực và Nhảy (Jumping)
+        // 3. Xử lý leo cầu thang (nếu đang bám thang)
+        if (IsClimbing)
+        {
+            verticalVelocity = 0f;
+            if (jumpRequested)
+            {
+                jumpRequested = false;
+                IsClimbing = false;
+                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            }
+            else
+            {
+                Vector3 climbMove = (Vector3.up * effectiveMoveInput.y * climbSpeed) +
+                                    (transform.right * effectiveMoveInput.x * walkSpeed * 0.45f);
+                controller.Move(climbMove * Time.deltaTime);
+                IsWalking = false;
+                IsRunning = false;
+                wasGrounded = isGrounded;
+                return;
+            }
+        }
+
+        // 4. Xử lý trọng lực và Nhảy (Jumping)
         if (isGrounded && verticalVelocity < 0f)
         {
             // Lực hút bám đất khi di chuyển trên địa hình gồ ghề/dốc
