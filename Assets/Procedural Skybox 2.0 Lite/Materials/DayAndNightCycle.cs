@@ -45,6 +45,18 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     private int lastProcessedGameHour; // Lưu giờ nguyên gần nhất đã kiểm tra cảnh báo.
     private Coroutine warningCoroutine; // Lưu coroutine cảnh báo để có thể dừng hiệu ứng cũ.
     public int CurrentDay => dayCount;
+    public event System.Action OnSleptUntilMorning;
+
+    public bool IsNight()
+    {
+        int currentHour = Mathf.FloorToInt(GetHourOfDay());
+        return IsNightTime(currentHour);
+    }
+
+    public void SkipToNextMorning()
+    {
+        SleepUntilMorning();
+    }
     private void Awake() // Chạy một lần khi GameObject được khởi tạo.
     { // Bắt đầu kiểm tra và đăng ký Singleton.
         if (Instance != null && Instance != this) // Kiểm tra đã có một bộ điều khiển khác tồn tại hay chưa.
@@ -292,6 +304,9 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
         { // Bắt đầu ẩn cảnh báo sau khi ngủ.
             warningTextUI.gameObject.SetActive(false); // Đảm bảo cảnh báo không còn hiện sau khi ngủ dậy.
         } // Kết thúc ẩn cảnh báo.
+
+        UpdateTimeUI();
+        OnSleptUntilMorning?.Invoke();
     } // Kết thúc hàm ngủ đến sáng.
 
     private void OnDestroy() // Chạy khi đối tượng điều khiển bị hủy.

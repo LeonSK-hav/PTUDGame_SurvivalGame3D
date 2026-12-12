@@ -296,7 +296,8 @@ public class WeaponController : MonoBehaviour
 
         bool gameplayInputBlocked =
             (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) ||
-            Cursor.visible || CursorLockMode.Locked != Cursor.lockState;
+            Cursor.visible || CursorLockMode.Locked != Cursor.lockState ||
+            BedInteraction.IsAimingAtAnyBed;
 
         bool aimHeld = false;
         bool shootHeld = false;

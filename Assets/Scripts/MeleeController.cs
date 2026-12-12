@@ -175,7 +175,8 @@ public class MeleeController : WeaponController
         // 2. Kiểm tra trạng thái UI / Cursor
         bool gameplayInputBlocked =
             (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) ||
-            Cursor.visible || CursorLockMode.Locked != Cursor.lockState;
+            Cursor.visible || CursorLockMode.Locked != Cursor.lockState ||
+            BedInteraction.IsAimingAtAnyBed;
 
         // 3. Đồng bộ chuyển động Walk/Run cho Animator riêng của vũ khí cận chiến
         if (animator != null && player != null)
