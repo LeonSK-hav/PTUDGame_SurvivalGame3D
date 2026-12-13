@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "SurvivalGame.slnx",
+    "dotnet.defaultSolution": "PTUDGame_SurvivalGame3D.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
