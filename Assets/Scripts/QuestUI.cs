@@ -83,7 +83,8 @@ public class QuestUI : MonoBehaviour
     {
         SubscribeEvents();
 
-        bool hasPlayer = FindFirstObjectByType<PlayerController>() != null;
+        bool isCutsceneScene = IsCutsceneScene();
+        bool hasPlayer = !isCutsceneScene && FindFirstObjectByType<PlayerController>() != null;
         if (hudButtonObj != null)
         {
             hudButtonObj.SetActive(hasPlayer);
@@ -99,6 +100,14 @@ public class QuestUI : MonoBehaviour
         {
             CloseQuestPanel();
         }
+    }
+
+    private bool IsCutsceneScene()
+    {
+        string s = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (string.IsNullOrEmpty(s)) return false;
+        string lower = s.ToLower();
+        return lower.Contains("ending") || lower.Contains("cutscene") || lower.Contains("record");
     }
 
     public void ToggleQuestPanel()

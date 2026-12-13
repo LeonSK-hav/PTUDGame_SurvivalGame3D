@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
 /// <summary>
@@ -21,6 +22,13 @@ public class EscapePoint : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (TryStartEndingTest())
+        {
+            return;
+        }
+#endif
+
         if (Time.timeScale <= 0f) return;
         if (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) return;
 
@@ -37,6 +45,28 @@ public class EscapePoint : MonoBehaviour
             TryEscape();
         }
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private bool TryStartEndingTest()
+    {
+        if (SceneManager.GetActiveScene().name != "Map10_Helipad_Ending" ||
+            Keyboard.current == null ||
+            !Keyboard.current.semicolonKey.wasPressedThisFrame)
+        {
+            return false;
+        }
+
+        if (VictoryUI.Instance == null)
+        {
+            Debug.LogError("Cannot test the Map 10 ending because VictoryUI is not available.", this);
+            return true;
+        }
+
+        VictoryUI.Instance.ShowVictoryWithVideo(endingVideo);
+        Debug.Log("Map 10 ending test triggered with ;.", this);
+        return true;
+    }
+#endif
 
     public void TryEscape()
     {
