@@ -70298,3 +70298,79 @@ SceneRoots:
   - {fileID: 237503024}
   - {fileID: 4119838716170453653}
   - {fileID: 4705393868320234317}
+  - {fileID: 1994000002}
+--- !u!1 &1994000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1994000002}
+  - component: {fileID: 1994000003}
+  m_Layer: 0
+  m_Name: RandomItemSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1994000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1994000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1994000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1994000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7b8c9d0e1f24345a607080707070707, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  targetTerrain: {fileID: 0}
+  edgeMargin: 20
+  maxSlopeAngle: 30
+  obstacleCheckRadius: 1.5
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  maxAttemptsPerItem: 25
+  proximityTriggerRadius: 2.5
+  spawnOnStart: 1
+  itemsToSpawn:
+  - itemName: Apple
+    prefab: {fileID: 8539938368684323500, guid: 48898cf16cf31fb42b6e072e0622c9de, type: 3}
+    spawnCount: 10
+    itemScale: {x: 4, y: 4, z: 4}
+  - itemName: Avocado
+    prefab: {fileID: 8968167441008568475, guid: 21d21cf47585eed4ebf77ddf78fd9efd, type: 3}
+    spawnCount: 10
+    itemScale: {x: 4, y: 4, z: 4}
+  - itemName: Banana
+    prefab: {fileID: 487061019096378355, guid: 7b005356e32b0d441a113365581a9209, type: 3}
+    spawnCount: 10
+    itemScale: {x: 4, y: 4, z: 4}
+  - itemName: Watermelon
+    prefab: {fileID: 1732643018725500877, guid: c1a49b5866da85142bede2fcab5e2365, type: 3}
+    spawnCount: 10
+    itemScale: {x: 4, y: 4, z: 4}
+  - itemName: Wood Log
+    prefab: {fileID: 160110, guid: 8c2e6346d98f50c4bb2c3d8be6b3b48c, type: 3}
+    spawnCount: 10
+    itemScale: {x: 4, y: 4, z: 4}

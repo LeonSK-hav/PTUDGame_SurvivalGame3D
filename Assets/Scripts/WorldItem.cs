@@ -11,7 +11,6 @@ public class WorldItem : MonoBehaviour
     public float pickupRange = 1.5f; // Khoảng cách đủ gần để cộng vào kho
 
     private bool canBePickedUp = false;
-    private bool isBeingPulled = false;
     private Transform playerTransform;
     
     private Rigidbody rb;
@@ -54,7 +53,6 @@ public class WorldItem : MonoBehaviour
         // Nếu người chơi đến gần trong phạm vi hút (ví dụ: 5 mét)
         if (distanceToPlayer <= 5f)
         {
-            isBeingPulled = true;
         }
        /*
         // Nếu đang trong trạng thái bị hút, bay thẳng về phía người chơi

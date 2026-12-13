@@ -297,6 +297,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8508701727336085493}
   - component: {fileID: 1178041319980965881}
+  - component: {fileID: 1993000051}
+  - component: {fileID: 1993000052}
   m_Layer: 0
   m_Name: Gold Chest
   m_TagString: Untagged
@@ -2356,3 +2358,40 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1993000051
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534066118601383972}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.1, y: 0.85, z: 0.85}
+  m_Center: {x: 0, y: 0.42, z: 0}
+--- !u!114 &1993000052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1534066118601383972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a7b8c9d0e14234f506090606060606, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  treasureChestScreenUI: {fileID: 0}
+  openInventoryWithChest: 1
+  chestPromptText: "Treasure Chest\nClick 'T' to open Treasure Chest"
+  proximityTriggerRadius: 2

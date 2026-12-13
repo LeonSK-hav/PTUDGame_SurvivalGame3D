@@ -177,6 +177,7 @@ public class MeleeController : WeaponController
             (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) ||
             Cursor.visible || CursorLockMode.Locked != Cursor.lockState ||
             BedInteraction.IsAimingAtAnyBed ||
+            RepairableStructure.IsAimingAtAnyRepairable ||
             (SelectionManager.Instance != null && SelectionManager.Instance.IsAimingAtPickupItem);
 
         // 3. Đồng bộ chuyển động Walk/Run cho Animator riêng của vũ khí cận chiến

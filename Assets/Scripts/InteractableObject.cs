@@ -33,6 +33,14 @@ public class InteractableObject : MonoBehaviour
         proximityTriggerRadius = triggerRadius;
     }
 
+    public void ConfigureAsPromptOnly(string promptText, float triggerRadius = 2.0f)
+    {
+        itemName = promptText;
+        isPickupItem = false;
+        requirePlayerInRange = true;
+        proximityTriggerRadius = triggerRadius;
+    }
+
     private void EnsureSolidCollider()
     {
         Collider[] colliders = GetComponentsInChildren<Collider>(true);

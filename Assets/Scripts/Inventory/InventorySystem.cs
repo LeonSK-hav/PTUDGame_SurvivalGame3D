@@ -76,19 +76,49 @@ public class InventorySystem : MonoBehaviour
 
     public void ToggleInventory()
     {
-        if (inventoryScreenUI == null) return;
-
-        isOpen = !isOpen;
-        inventoryScreenUI.SetActive(isOpen);
-
-        if (UIManager.Instance != null)
+        if (isOpen)
         {
-            UIManager.Instance.SetUIOpen(inventoryScreenUI, isOpen);
+            CloseInventory();
         }
         else
         {
-            Cursor.lockState = isOpen ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = isOpen;
+            OpenInventory();
+        }
+    }
+
+    public void OpenInventory()
+    {
+        if (inventoryScreenUI == null || isOpen) return;
+
+        isOpen = true;
+        inventoryScreenUI.SetActive(true);
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIOpen(inventoryScreenUI, true);
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    public void CloseInventory()
+    {
+        if (inventoryScreenUI == null || !isOpen) return;
+
+        isOpen = false;
+        inventoryScreenUI.SetActive(false);
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIOpen(inventoryScreenUI, false);
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
     }
 
@@ -151,6 +181,44 @@ public class InventorySystem : MonoBehaviour
         }
 
         return true;
+    }
+
+    public int GetItemCount(string itemName)
+    {
+        if (string.IsNullOrEmpty(itemName)) return 0;
+        if (slots.Count == 0) CollectSlots();
+
+        int total = 0;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            if (slots[i] != null && !slots[i].IsEmpty &&
+                string.Equals(slots[i].ItemName, itemName, StringComparison.OrdinalIgnoreCase))
+            {
+                total += slots[i].Quantity;
+            }
+        }
+        return total;
+    }
+
+    public bool ConsumeItem(string itemName, int amount = 1)
+    {
+        if (string.IsNullOrEmpty(itemName) || amount <= 0) return false;
+        if (GetItemCount(itemName) < amount) return false;
+
+        int remaining = amount;
+        for (int i = slots.Count - 1; i >= 0 && remaining > 0; i--)
+        {
+            ItemSlot slot = slots[i];
+            if (slot != null && !slot.IsEmpty &&
+                string.Equals(slot.ItemName, itemName, StringComparison.OrdinalIgnoreCase))
+            {
+                int take = Mathf.Min(remaining, slot.Quantity);
+                slot.SetQuantity(slot.Quantity - take);
+                remaining -= take;
+            }
+        }
+
+        return remaining == 0;
     }
 
     public void CompactSlots()
@@ -217,6 +285,11 @@ public class InventorySystem : MonoBehaviour
                 slots.Add(found[i]);
             }
         }
+    }
+
+    public Sprite GetIconForItem(string itemName)
+    {
+        return GetSpriteForItem(itemName);
     }
 
     private Sprite GetSpriteForItem(string itemName)

@@ -58,7 +58,7 @@ public class ShopManager : MonoBehaviour
             return DayAndNightCycle.Instance.CurrentDay;
         }
 
-        DayAndNightCycle cycle = FindObjectOfType<DayAndNightCycle>();
+        DayAndNightCycle cycle = FindFirstObjectByType<DayAndNightCycle>();
         return cycle != null ? cycle.CurrentDay : 1;
     }
     private void EnsureDailyBuyShopItems(bool forceRefresh = false)

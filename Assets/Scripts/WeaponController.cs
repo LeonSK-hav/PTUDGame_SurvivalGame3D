@@ -298,6 +298,7 @@ public class WeaponController : MonoBehaviour
             (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) ||
             Cursor.visible || CursorLockMode.Locked != Cursor.lockState ||
             BedInteraction.IsAimingAtAnyBed ||
+            RepairableStructure.IsAimingAtAnyRepairable ||
             (SelectionManager.Instance != null && SelectionManager.Instance.IsAimingAtPickupItem);
 
         bool aimHeld = false;
