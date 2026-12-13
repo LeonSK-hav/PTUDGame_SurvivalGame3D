@@ -74,18 +74,6 @@ public class PlayerStamina : MonoBehaviour
         return canSprint;
     }
 
-    public void RestoreStamina(float amount)
-    {
-        if (amount <= 0f) return;
-
-        currentStamina = Mathf.Min(maxStamina, currentStamina + amount);
-        if (currentStamina > maxStamina * 0.1f)
-        {
-            isExhausted = false;
-        }
-        UpdateUI();
-    }
-
     private void UpdateUI()
     {
         if (staminaSlider != null)
