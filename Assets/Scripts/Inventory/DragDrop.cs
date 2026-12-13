@@ -5,7 +5,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(RectTransform))]
 [RequireComponent(typeof(CanvasGroup))]
 [RequireComponent(typeof(Image))]
-public class DragDrop : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class DragDrop : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     private RectTransform rectTransform;
     private CanvasGroup canvasGroup;
@@ -55,6 +55,15 @@ public class DragDrop : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     public void MarkDroppedOnValidSlot()
     {
         wasDroppedOnValidSlot = true;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Right &&
+            OriginalSlot != null && !OriginalSlot.IsEmpty)
+        {
+            ItemContextMenu.Instance?.Show(OriginalSlot, eventData.position);
+        }
     }
 
     public void OnBeginDrag(PointerEventData eventData)

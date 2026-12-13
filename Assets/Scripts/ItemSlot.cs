@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class ItemSlot : MonoBehaviour, IDropHandler
+public class ItemSlot : MonoBehaviour, IDropHandler, IPointerClickHandler
 {
     [Header("Slot Settings")]
     [SerializeField, Min(1)] private int maxStack = 5;
@@ -110,6 +110,14 @@ public class ItemSlot : MonoBehaviour, IDropHandler
         if (quantityText != null)
         {
             quantityText.transform.SetAsLastSibling();
+        }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Right && !IsEmpty)
+        {
+            ItemContextMenu.Instance?.Show(this, eventData.position);
         }
     }
 

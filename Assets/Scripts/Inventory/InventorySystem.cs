@@ -153,6 +153,33 @@ public class InventorySystem : MonoBehaviour
         return true;
     }
 
+    public void CompactSlots()
+    {
+        if (slots.Count == 0)
+        {
+            CollectSlots();
+        }
+
+        int writeIndex = 0;
+        for (int readIndex = 0; readIndex < slots.Count; readIndex++)
+        {
+            ItemSlot readSlot = slots[readIndex];
+            if (readSlot == null || readSlot.IsEmpty) continue;
+
+            if (readIndex != writeIndex)
+            {
+                ItemSlot writeSlot = slots[writeIndex];
+                string itemName = readSlot.ItemName;
+                int qty = readSlot.Quantity;
+                DragDrop dragItem = readSlot.CurrentDragItem;
+
+                readSlot.DetachDragItem();
+                writeSlot.AttachExistingDragItem(dragItem, itemName, qty);
+            }
+            writeIndex++;
+        }
+    }
+
     public void ShowInventoryMessage(string message)
     {
         if (statusMessageText == null)
