@@ -755,13 +755,13 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
             if (!playerHealth.CanHeal)
             {
-                UIManager.Instance.ShowNotification(notificationPanel, "Health is full!", 3f);
+                UIManager.Instance.ShowNotification(notificationPanel, "Máu của bạn đã đầy!", 3f);
                 Debug.Log("Máu của Player đã đầy, không thể sử dụng vật phẩm hồi máu.");
                 return false;
             }
 
             playerHealth.Heal(item.healAmount);
-            UIManager.Instance.ShowNotification(notificationPanel, $"Health restored to {playerHealth.CurrentHealth}!", 3f);
+            UIManager.Instance.ShowNotification(notificationPanel, $"Đã hồi {playerHealth.CurrentHealth} HP!", 3f);
 
         }
 

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class PlayerStats : MonoBehaviour
 {
@@ -10,7 +12,10 @@ public class PlayerStats : MonoBehaviour
     [Header("UI References")]
     public TextMeshProUGUI nameText;  
     public TextMeshProUGUI coinText;  
-
+    public Button btnChangeName;
+    public GameObject nameInputPanel;
+    public TMP_InputField nameInputField;
+    public GameObject notificationPanel;
     [Header("Vàng")]
     public int coins = 1000;
 
@@ -35,8 +40,97 @@ public class PlayerStats : MonoBehaviour
     private readonly Dictionary<EquipmentType, ItemData> equippedItems = new Dictionary<EquipmentType, ItemData>();
 
     public event System.Action<ItemData> OnItemEquipped;
+    public bool setPlayerName(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            return false;
+        }
 
-    private void Awake()
+        playerName = newName.Trim();
+        UpdateUI();
+        return true;
+    }
+
+    public void OpenNamePanel()
+    {
+        ResolveUIReferences();
+
+        if (nameInputPanel == null)
+        {
+            Debug.LogWarning("[PlayerStats] Không tìm thấy panel nhập tên!", this);
+            return;
+        }
+
+        nameInputPanel.SetActive(true);
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetUIOpen(nameInputPanel, true);
+        }
+
+        if (nameInputField == null)
+        {
+            Debug.LogWarning("[PlayerStats] Không tìm thấy ô nhập tên!", this);
+            return;
+        }
+
+        nameInputField.text = playerName == "PlayerName" ? string.Empty : playerName;
+        nameInputField.Select();
+        nameInputField.ActivateInputField();
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(nameInputField.gameObject);
+        }
+    }
+
+    public void CloseNamePanel()
+    {
+        ResolveUIReferences();
+
+        if (nameInputField != null)
+        {
+            nameInputField.DeactivateInputField();
+        }
+
+        if (nameInputPanel != null)
+        {
+            nameInputPanel.SetActive(false);
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.SetUIOpen(nameInputPanel, false);
+            }
+        }
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SetGameplayCursor();
+        }
+    }
+
+    public void btnChangeNameClicked()
+    {
+        ResolveUIReferences();
+
+        if (nameInputField != null)
+        {
+            string newName = nameInputField.text;
+            if (setPlayerName(newName))
+            {
+                CloseNamePanel();
+            }
+            else
+            {
+                if (UIManager.Instance != null)
+                {
+                    UIManager.Instance.ShowNotification(notificationPanel, "Tên người chơi không hợp lệ!", 3f);
+                }
+            }
+        }
+    }
+
+    private void ResolveUIReferences()
     {
         if (nameText == null)
         {
@@ -49,12 +143,41 @@ public class PlayerStats : MonoBehaviour
             coinText = UIManager.FindSceneComponent<TextMeshProUGUI>(
                 gameObject.scene, "Canvas", "Panel", "txtCoin");
         }
+
+        if (nameInputPanel == null)
+        {
+            nameInputPanel = UIManager.FindSceneObjectByName(gameObject.scene, "InputName panel");
+        }
+
+        if (nameInputField == null)
+        {
+            nameInputField = UIManager.FindSceneComponentByName<TMP_InputField>(
+                gameObject.scene, "InputName");
+        }
+
+        if (btnChangeName == null)
+        {
+            btnChangeName = UIManager.FindSceneComponentByName<Button>(
+                gameObject.scene, "btnChangeName");
+        }
+    }
+
+    private void Awake()
+    {
+        ResolveUIReferences();
     }
 
     private void Start()
     {
         RecalculateStats();
-        UpdateUI(); 
+        UpdateUI();
+
+        ResolveUIReferences();
+
+        if (nameInputPanel != null && nameInputPanel.activeSelf)
+        {
+            OpenNamePanel();
+        }
     }
 
     public void UpdateUI()

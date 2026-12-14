@@ -5,6 +5,10 @@ using System.Collections.Generic;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 public class UIManager : MonoBehaviour
 {
@@ -96,6 +100,14 @@ public class UIManager : MonoBehaviour
         {
             Instance = this;
             hasGameplayPlayer = FindFirstObjectByType<PlayerController>() != null;
+            EnsureInputSystemUI();
+
+            GameObject nameInputPanel = FindSceneObjectByName(gameObject.scene, "InputName panel");
+            if (nameInputPanel != null && nameInputPanel.activeSelf)
+            {
+                SetUIOpen(nameInputPanel, true);
+            }
+
             SetCursorState(true);
             BindInventoryButtons();
             BindTopBarButtons();
@@ -104,6 +116,30 @@ public class UIManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+    }
+
+    private void EnsureInputSystemUI()
+    {
+        EventSystem eventSystem = FindFirstObjectByType<EventSystem>();
+        if (eventSystem == null)
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem");
+            eventSystem = eventSystemObject.AddComponent<EventSystem>();
+        }
+
+#if ENABLE_INPUT_SYSTEM
+        StandaloneInputModule standaloneModule =
+            eventSystem.GetComponent<StandaloneInputModule>();
+        if (standaloneModule != null)
+        {
+            Destroy(standaloneModule);
+        }
+
+        if (eventSystem.GetComponent<InputSystemUIInputModule>() == null)
+        {
+            eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+        }
+#endif
     }
 
     private void BindTopBarButtons()
