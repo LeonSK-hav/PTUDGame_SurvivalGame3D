@@ -98,11 +98,90 @@ public class UIManager : MonoBehaviour
             hasGameplayPlayer = FindFirstObjectByType<PlayerController>() != null;
             SetCursorState(true);
             BindInventoryButtons();
+            BindTopBarButtons();
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    private void BindTopBarButtons()
+    {
+        GameObject profilePanel = FindSceneObjectByName(gameObject.scene, "ProfilePlayer");
+        Button profileButton = FindSceneComponentByName<Button>(gameObject.scene, "btnProfileUI");
+        BindButtonIfMissing(profileButton, nameof(ShowGameObject),
+            () => ShowGameObject(profilePanel));
+
+        if (profilePanel != null)
+        {
+            foreach (Button button in profilePanel.GetComponentsInChildren<Button>(true))
+            {
+                if (button.gameObject.name == "btnExit")
+                {
+                    BindButtonIfMissing(button, nameof(HideGameObject),
+                        () => HideGameObject(profilePanel));
+                    break;
+                }
+            }
+        }
+
+        GameObject pausePanel = FindSceneObjectByName(gameObject.scene, "Resume");
+        if (pausePanel == null)
+        {
+            pausePanel = FindSceneObjectByName(gameObject.scene, "Pause");
+        }
+
+        Button pauseButton = FindSceneComponentByName<Button>(gameObject.scene, "btnPause");
+        BindButtonIfMissing(pauseButton, nameof(ShowGameObject),
+            () => OpenPauseMenu(pausePanel));
+
+        Button resumeButton = FindSceneComponentByName<Button>(gameObject.scene, "btnResume");
+        BindButtonIfMissing(resumeButton, nameof(HideGameObject),
+            () => ClosePauseMenu(pausePanel));
+
+        VolumeSettings volumeSettings =
+            FindFirstObjectByType<VolumeSettings>(FindObjectsInactive.Include);
+        if (volumeSettings != null)
+        {
+            GameObject settingsPanel = volumeSettings.gameObject;
+            Button settingsButton = FindSceneComponentByName<Button>(gameObject.scene, "btnSettings");
+            BindButtonIfMissing(settingsButton, nameof(ShowGameObject),
+                () => ShowGameObject(settingsPanel));
+
+            foreach (Button button in settingsPanel.GetComponentsInChildren<Button>(true))
+            {
+                if (button.gameObject.name == "btnExit")
+                {
+                    BindButtonIfMissing(button, nameof(HideGameObject),
+                        () => HideGameObject(settingsPanel));
+                }
+            }
+        }
+    }
+
+    public void OpenPauseMenu(GameObject pausePanel)
+    {
+        if (pausePanel == null)
+        {
+            return;
+        }
+
+        pausePanel.SetActive(true);
+        SetUIOpen(pausePanel, true);
+        Time.timeScale = 0f;
+    }
+
+    public void ClosePauseMenu(GameObject pausePanel)
+    {
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+            SetUIOpen(pausePanel, false);
+        }
+
+        Time.timeScale = 1f;
+        SetGameplayCursor();
     }
 
     private void BindInventoryButtons()
