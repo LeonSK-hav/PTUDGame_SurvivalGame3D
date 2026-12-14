@@ -416,7 +416,8 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
-                if (slot != null && slot.itemData != null && slot.itemData.ammoType == ammoType && slot.count > 0)
+                if (slot != null && slot.itemData != null && slot.itemData.itemType==ItemType.Consumable&&slot.itemData.equipmentType==EquipmentType.None
+                 && slot.itemData.ammoType == ammoType && slot.count > 0)
                 {
                     int take = Mathf.Min(remaining, slot.count);
                     slot.count -= take;
