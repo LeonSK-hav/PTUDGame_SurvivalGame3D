@@ -62,14 +62,14 @@ public class TestAddItem : MonoBehaviour
             }
         }
 
-        // Bấm phím 'L' để cộng 5000 EXP (test cấp độ)
+        // Bấm phím 'L' để cộng 50 EXP (test cấp độ)
         if (Input.GetKeyDown(KeyCode.L))
         {
             PlayerLevelSystem pls = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance : FindFirstObjectByType<PlayerLevelSystem>();
             if (pls != null)
             {
-                pls.AddExp(5000f);
-                Debug.Log($"<color=magenta>[TestAddItem] Đã cộng 5000 EXP! Level hiện tại: {pls.CurrentLevel}</color>");
+                pls.AddExp(50f);
+                Debug.Log($"<color=magenta>[TestAddItem] Đã cộng 50 EXP! Level hiện tại: {pls.CurrentLevel}</color>");
             }
         }
     }

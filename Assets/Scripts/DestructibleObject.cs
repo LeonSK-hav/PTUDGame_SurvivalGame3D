@@ -26,6 +26,11 @@ public class DestructibleObject : MonoBehaviour
     [Header("Cách hiển thị thanh máu")]
     [Tooltip("Khoảng cách tối đa người chơi mới thấy thanh máu (mét)")]
     [SerializeField] private float showRange = 12f;
+    [Tooltip("Chỉ hiển thị khi đang nhìn trực tiếp vào vật thể (tương tự tương tác)")]
+    [SerializeField] private bool showOnlyWhenLooking = true;
+    [Tooltip("Hiện thanh máu ngay cả khi máu đầy")]
+    [SerializeField] private bool showWhenFull = true;
+
     /// <summary> Tên hiển thị </summary>
     public string ObjectName => objectName;
     /// <summary> Máu tối đa </summary>

@@ -106,8 +106,7 @@ public class MapUI : MonoBehaviour
     {
         SubscribeEvents();
 
-        bool isCutsceneScene = IsCutsceneScene();
-        bool hasPlayer = !isCutsceneScene && FindFirstObjectByType<PlayerController>() != null;
+        bool hasPlayer = FindFirstObjectByType<PlayerController>() != null;
         if (hudButtonObj != null)
         {
             hudButtonObj.SetActive(hasPlayer);
@@ -124,14 +123,6 @@ public class MapUI : MonoBehaviour
             if (travelPopup.activeSelf) travelPopup.SetActive(false);
             else CloseMap();
         }
-    }
-
-    private bool IsCutsceneScene()
-    {
-        string s = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        if (string.IsNullOrEmpty(s)) return false;
-        string lower = s.ToLower();
-        return lower.Contains("ending") || lower.Contains("cutscene") || lower.Contains("record");
     }
 
     public void ToggleMap()

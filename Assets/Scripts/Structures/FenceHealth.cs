@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class FenceHealth : MonoBehaviour
@@ -30,11 +29,6 @@ public class FenceHealth : MonoBehaviour
     [SerializeField] private Button confirmSleepButton;
     [SerializeField] private Button cancelSleepButton;
     [SerializeField] private string collapseGameOverMessage = "Hàng rào đã bị phá hủy trong đêm! You Died!";
-
-    [Header("Repair Settings (Wood Log)")]
-    [SerializeField] private string repairItemName = "Wood Log";
-    [SerializeField, Range(0.01f, 1f)] private float repairPercentPerItem = 0.1f;
-    [SerializeField] private Key repairKey = Key.R;
 
     private DestructibleObject destructible;
     private float fallbackCurrentHealth;
@@ -114,53 +108,6 @@ public class FenceHealth : MonoBehaviour
     private void Update()
     {
         UpdateDamageWarningState();
-        HandleFenceRepairInput();
-    }
-
-    private void HandleFenceRepairInput()
-    {
-        if (IsDestroyed || CurrentHealth >= MaxHealth) return;
-        if (Time.timeScale <= 0f) return;
-        if (UIManager.Instance != null && UIManager.Instance.IsGameplayInputBlocked) return;
-
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || repairKey == Key.None || !keyboard[repairKey].wasPressedThisFrame)
-        {
-            return;
-        }
-
-        bool isAimingAtFence = SelectionManager.Instance != null &&
-                               SelectionManager.Instance.selectedObject != null &&
-                               SelectionManager.Instance.selectedObject.transform.IsChildOf(transform);
-
-        if (!isAimingAtFence && Camera.main != null)
-        {
-            Ray ray = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, 15f, ~0, QueryTriggerInteraction.Ignore))
-            {
-                isAimingAtFence = hit.collider.transform == transform || hit.collider.transform.IsChildOf(transform);
-            }
-        }
-
-        if (!isAimingAtFence) return;
-
-        TryRepairWithWoodLog();
-    }
-
-    public bool TryRepairWithWoodLog()
-    {
-        if (IsDestroyed || CurrentHealth >= MaxHealth) return false;
-
-        if (InventorySystem.Instance == null || !InventorySystem.Instance.ConsumeItem(repairItemName, 1))
-        {
-            InventorySystem.Instance?.ShowInventoryMessage($"Cần {repairItemName} để gia cố hàng rào!");
-            return false;
-        }
-
-        float healAmount = MaxHealth * repairPercentPerItem;
-        Repair(healAmount);
-        InventorySystem.Instance?.ShowInventoryMessage($"Đã gia cố hàng rào (+{Mathf.RoundToInt(repairPercentPerItem * 100f)}% máu)");
-        return true;
     }
 
     public void TakeDamage(float amount)

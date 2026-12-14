@@ -1,32 +1,34 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class InteractableObject : MonoBehaviour
 {
     [Header("Interaction Settings")]
     [SerializeField] private string itemName = "Interactable Object";
+    [SerializeField] private bool isPickupItem = false;
+    [SerializeField] private bool requirePlayerInRange = true;
+    [SerializeField, Min(0.5f)] private float proximityTriggerRadius = 2.0f;
+
+    public bool playerInRange { get; private set; }
 
     public string ItemName => itemName;
+    public bool IsPickupItem => isPickupItem;
+    public bool RequirePlayerInRange => requirePlayerInRange;
+
+    private void Awake()
+    {
+        EnsureSolidCollider();
+        EnsureProximityTrigger();
+    }
 
     public string GetItemName()
     {
         return itemName;
     }
-<<<<<<< HEAD
 
     public void ConfigureAsPickup(string newItemName, float triggerRadius = 2.0f)
     {
         itemName = newItemName;
         isPickupItem = true;
-        requirePlayerInRange = true;
-        proximityTriggerRadius = triggerRadius;
-    }
-
-    public void ConfigureAsPromptOnly(string promptText, float triggerRadius = 2.0f)
-    {
-        itemName = promptText;
-        isPickupItem = false;
         requirePlayerInRange = true;
         proximityTriggerRadius = triggerRadius;
     }
@@ -95,6 +97,4 @@ public class InteractableObject : MonoBehaviour
             playerInRange = false;
         }
     }
-=======
->>>>>>> origin/main
 }

@@ -1,12 +1,9 @@
 using UnityEngine;
 using UnityEngine.Audio;
-using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance;
-
-    private const string HelicopterRecordingScene = "Map10_Helipad_Ending";
 
     [Header("Audio Mixer")]
     [SerializeField] private AudioMixer myAudioMixer;
@@ -15,20 +12,8 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource effectSource;
 
-    private bool musicWasPlayingBeforeHelicopterScene;
-
     private const string MasterVolumeKey = "MasterVolume";
     private const string EffectVolumeKey = "EffectVolume";
-
-    private void OnEnable()
-    {
-        SceneManager.activeSceneChanged += HandleActiveSceneChanged;
-    }
-
-    private void OnDisable()
-    {
-        SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
-    }
 
     private void Awake()
     {
@@ -48,55 +33,7 @@ public class AudioManager : MonoBehaviour
     private void Start()
     {
         LoadVolumeSettings();
-        if (IsHelicopterRecordingScene(SceneManager.GetActiveScene()))
-        {
-            PauseMusicForHelicopterScene();
-            return;
-        }
-
         PlayMusic(musicSource.clip, true); // Phát nhạc nền khi bắt đầu
-    }
-
-    private void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
-    {
-        if (IsHelicopterRecordingScene(nextScene))
-        {
-            PauseMusicForHelicopterScene();
-            return;
-        }
-
-        if (IsHelicopterRecordingScene(previousScene))
-        {
-            if (musicWasPlayingBeforeHelicopterScene)
-            {
-                musicSource.UnPause();
-            }
-            else
-            {
-                PlayMusic(musicSource.clip, true);
-            }
-
-            musicWasPlayingBeforeHelicopterScene = false;
-        }
-    }
-
-    private void PauseMusicForHelicopterScene()
-    {
-        if (musicSource == null)
-        {
-            return;
-        }
-
-        musicWasPlayingBeforeHelicopterScene = musicSource.isPlaying;
-        if (musicWasPlayingBeforeHelicopterScene)
-        {
-            musicSource.Pause();
-        }
-    }
-
-    private static bool IsHelicopterRecordingScene(Scene scene)
-    {
-        return scene.name == HelicopterRecordingScene;
     }
 
     // Phát âm thanh hiệu ứng 2D (như nhặt đồ, click button, tiếng súng)
@@ -127,10 +64,7 @@ public class AudioManager : MonoBehaviour
         {
             musicSource.clip = clip;
             musicSource.loop = loop;
-            if (!IsHelicopterRecordingScene(SceneManager.GetActiveScene()))
-            {
-                musicSource.Play();
-            }
+            musicSource.Play();
         }
     }
 
