@@ -544,15 +544,20 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
     public bool IsWeaponItem(ItemData item)
     {
-        if (item == null || item.itemType == ItemType.Consumable) return false;
-        return item.equipmentType == EquipmentType.Weapon ||
-               item.itemName == "M1911" ||
-               item.itemName.ToLower().Contains("gun") ||
-               item.itemName.ToLower().Contains("pistol") ||
-               item.itemName.ToLower().Contains("rifle") ||
-               item.itemName.ToLower().Contains("shotgun") ||
-               item.itemName.ToLower().Contains("knife") ||
-               item.itemName.ToLower().Contains("axe");
+        if (item == null) return false;
+        if (item.equipmentType == EquipmentType.Weapon) return true;
+        if (item.itemType == ItemType.Consumable) return false;
+        string lower = item.itemName != null ? item.itemName.ToLower() : "";
+        return item.itemName == "M1911" ||
+               lower.Contains("gun") ||
+               lower.Contains("pistol") ||
+               lower.Contains("rifle") ||
+               lower.Contains("shotgun") ||
+               lower.Contains("knife") ||
+               lower.Contains("axe") ||
+               lower.Contains("pan") ||
+               lower.Contains("hammer") ||
+               lower.Contains("chainsaw");
     }
 
     // Nút Sử dụng / Trang bị vật phẩm

@@ -300,7 +300,7 @@ public class GameProgressManager : MonoBehaviour
                         WeaponController equippedWc = switcher.GetSlotWeapon(i);
                         if (equippedWc != null && !equippedWc.IsMeleeWeapon)
                         {
-                            equippedWc.currentBullets = Mathf.Clamp(savedSlot.currentBullets, 0, equippedWc.BulletsInMag);
+                            equippedWc.SetSavedBullets(savedSlot.currentBullets);
                         }
                     }
                 }

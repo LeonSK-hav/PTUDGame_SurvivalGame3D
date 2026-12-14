@@ -80,6 +80,22 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    public void PauseMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Pause();
+        }
+    }
+
+    public void ResumeMusic()
+    {
+        if (musicSource != null && !musicSource.isPlaying)
+        {
+            musicSource.UnPause();
+        }
+    }
+
     private void PauseMusicForHelicopterScene()
     {
         if (musicSource == null)

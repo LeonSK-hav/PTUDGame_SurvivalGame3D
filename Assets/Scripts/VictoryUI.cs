@@ -18,6 +18,7 @@ public class VictoryUI : MonoBehaviour
     private GameObject videoPanel;
     private RawImage videoRawImage;
     private VideoPlayer videoPlayer;
+    private AudioSource videoAudioSource;
     private RenderTexture videoRenderTex;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -64,9 +65,23 @@ public class VictoryUI : MonoBehaviour
             videoRenderTex = new RenderTexture(1920, 1080, 0);
         }
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PauseMusic();
+            AudioManager.Instance.StopEffectSound();
+        }
+
         videoRawImage.texture = videoRenderTex;
         videoPlayer.targetTexture = videoRenderTex;
         videoPlayer.clip = clip;
+        if (videoAudioSource != null)
+        {
+            videoAudioSource.volume = 1f;
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            videoPlayer.EnableAudioTrack(0, true);
+            videoPlayer.SetTargetAudioSource(0, videoAudioSource);
+            videoPlayer.SetDirectAudioVolume(0, 1f);
+        }
         videoPlayer.loopPointReached -= OnVideoFinished;
         videoPlayer.loopPointReached += OnVideoFinished;
 
@@ -85,6 +100,10 @@ public class VictoryUI : MonoBehaviour
         {
             videoPlayer.loopPointReached -= OnVideoFinished;
             videoPlayer.Stop();
+        }
+        if (videoAudioSource != null)
+        {
+            videoAudioSource.Stop();
         }
         if (videoPanel != null)
         {
@@ -123,6 +142,10 @@ public class VictoryUI : MonoBehaviour
         if (UIManager.Instance != null) UIManager.Instance.SetUIOpen(victoryPanel, false);
 
         string homeScene = "SampleScene";
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ResumeMusic();
+        }
         if (GameProgressManager.Instance != null)
         {
             homeScene = GameProgressManager.Instance.homeSceneName;
@@ -140,6 +163,10 @@ public class VictoryUI : MonoBehaviour
         if (GameProgressManager.Instance != null)
         {
             GameProgressManager.Instance.ResetAllProgress();
+        }
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ResumeMusic();
         }
         SceneManager.LoadScene("StartScene");
     }
@@ -195,6 +222,12 @@ public class VictoryUI : MonoBehaviour
         videoPlayer = videoPanel.AddComponent<VideoPlayer>();
         videoPlayer.playOnAwake = false;
         videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+
+        videoAudioSource = videoPanel.AddComponent<AudioSource>();
+        videoAudioSource.playOnAwake = false;
+        videoAudioSource.spatialBlend = 0f;
+        videoAudioSource.volume = 1f;
+        videoAudioSource.ignoreListenerPause = true;
 
         CreateBtn("BtnSkipVideo", videoPanel.transform, new Vector2(800f, -470f), "BỎ QUA >>", new Color(0.2f, 0.2f, 0.25f, 0.85f), StopVideoAndShowVictory);
     }

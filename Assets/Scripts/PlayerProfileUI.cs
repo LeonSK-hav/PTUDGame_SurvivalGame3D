@@ -23,12 +23,36 @@ public class PlayerProfileUI : MonoBehaviour
     public Slider hpSlider;
     public Slider expSlider;
 
+    private void Awake()
+    {
+        ResolvePlayerReferences();
+    }
+
+    private void OnEnable()
+    {
+        ResolvePlayerReferences();
+        UpdateProfileUI();
+    }
+
     private void Start()
     {
-        // Automatically find components on the same GameObject if they are not assigned in the Inspector
-        if (playerStats == null) playerStats = GetComponent<PlayerStats>();
-        if (playerLevelSystem == null) playerLevelSystem = GetComponent<PlayerLevelSystem>();
-        if (playerHealth == null) playerHealth = GetComponent<PlayerHealth>();
+        ResolvePlayerReferences();
+    }
+
+    private void ResolvePlayerReferences()
+    {
+        if (playerStats == null)
+        {
+            playerStats = FindFirstObjectByType<PlayerStats>();
+        }
+        if (playerLevelSystem == null)
+        {
+            playerLevelSystem = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance : FindFirstObjectByType<PlayerLevelSystem>();
+        }
+        if (playerHealth == null)
+        {
+            playerHealth = FindFirstObjectByType<PlayerHealth>();
+        }
     }
 
     private void Update()
@@ -39,6 +63,10 @@ public class PlayerProfileUI : MonoBehaviour
 
     public void UpdateProfileUI()
     {
+        if (playerStats == null || playerLevelSystem == null || playerHealth == null)
+        {
+            ResolvePlayerReferences();
+        }
         // 1. Display Player Name
         if (txtName != null && playerStats != null)
         {

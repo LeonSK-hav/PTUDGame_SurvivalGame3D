@@ -40,6 +40,7 @@ public class WeaponController : MonoBehaviour
     private bool isAiming;
     private bool isPlayingAimShoot;
     private bool aimRequiresRelease;
+    private bool hasInitialized;
 
     public int CurrentBullets
     {
@@ -82,6 +83,8 @@ public class WeaponController : MonoBehaviour
 
     protected virtual void Start()
     {
+        if (hasInitialized) return;
+
         if (weaponData != null)
         {
             SetupWeapon(weaponData);
@@ -89,6 +92,7 @@ public class WeaponController : MonoBehaviour
         else
         {
             currentBullets = BulletsInMag;
+            hasInitialized = true;
         }
     }
 
@@ -124,6 +128,7 @@ public class WeaponController : MonoBehaviour
     /// </summary>
     public virtual void SetupWeapon(WeaponData data, ItemData item = null)
     {
+        hasInitialized = true;
         weaponData = data;
         if (item != null)
         {
@@ -157,6 +162,15 @@ public class WeaponController : MonoBehaviour
         {
             muzzleFlash = Instantiate(weaponData.muzzleFlashPrefab, transform);
         }
+    }
+
+    /// <summary>
+    /// Khôi phục số đạn đã lưu khi chuyển cảnh để Start() không ghi đè lại bằng băng đạn đầy.
+    /// </summary>
+    public void SetSavedBullets(int bullets)
+    {
+        currentBullets = Mathf.Clamp(bullets, 0, BulletsInMag);
+        hasInitialized = true;
     }
 
     /// <summary>

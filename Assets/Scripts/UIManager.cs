@@ -158,6 +158,54 @@ public class UIManager : MonoBehaviour
                 }
             }
         }
+
+        ConfigureTopBarForCurrentScene();
+    }
+
+    private void ConfigureTopBarForCurrentScene()
+    {
+        Scene scene = gameObject.scene;
+        GameObject btnCamera = FindSceneObjectByName(scene, "btnCamera");
+        GameObject btnChangeWeapon = FindSceneObjectByName(scene, "btnChangeWeapon");
+
+        if (btnCamera != null) btnCamera.SetActive(false);
+        if (btnChangeWeapon != null) btnChangeWeapon.SetActive(false);
+
+        string homeScene = GameProgressManager.Instance != null
+            ? GameProgressManager.Instance.homeSceneName
+            : "SampleScene";
+
+        bool isExplorationMap = scene.name != homeScene && scene.name != "StartScene";
+        if (!isExplorationMap) return;
+
+        GameObject btnShop = FindSceneObjectByName(scene, "btnShop");
+        GameObject imgCoin = FindSceneObjectByName(scene, "imgCoin");
+        GameObject txtCoin = FindSceneObjectByName(scene, "txtCoin");
+        GameObject btnInventory = FindSceneObjectByName(scene, "btnInventory");
+
+        if (btnShop != null) btnShop.SetActive(false);
+        if (imgCoin != null) imgCoin.SetActive(false);
+        if (txtCoin != null) txtCoin.SetActive(false);
+
+        if (btnInventory != null)
+        {
+            RectTransform invRt = btnInventory.GetComponent<RectTransform>();
+            RectTransform weaponRt = btnChangeWeapon != null ? btnChangeWeapon.GetComponent<RectTransform>() : null;
+            if (invRt != null)
+            {
+                if (weaponRt != null)
+                {
+                    invRt.anchorMin = weaponRt.anchorMin;
+                    invRt.anchorMax = weaponRt.anchorMax;
+                    invRt.pivot = weaponRt.pivot;
+                    invRt.anchoredPosition = weaponRt.anchoredPosition;
+                }
+                else
+                {
+                    invRt.anchoredPosition = new Vector2(896f, 466f);
+                }
+            }
+        }
     }
 
     public void OpenPauseMenu(GameObject pausePanel)
