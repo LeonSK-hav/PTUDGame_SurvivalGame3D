@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b271de1a9df48945bc7db77a59575c0, type: 3}
+  m_Name: ZombieSkinDatabase
+  m_EditorClassIdentifier: 
+  skins:
+  - skinId: SuitMan_1
+    category: city
+    skinPrefab: {fileID: 6660184903045082040, guid: 970a0e0414fa8be4695cbe8c3d95afd7,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: ddf78aa27c81a7742af7ba6caf5e8ff0,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Pacient_04
+    category: hospital
+    skinPrefab: {fileID: 5921367157248738129, guid: f94c577fdd00e594abc50fdff8f3ff17,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: ddf78aa27c81a7742af7ba6caf5e8ff0,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Classic_Zombie
+    category: classic
+    skinPrefab: {fileID: 1776966266084158026, guid: f99bbd0754201f448b27f0c455b92b76,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: ddf78aa27c81a7742af7ba6caf5e8ff0,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_Set1
+    category: clown
+    skinPrefab: {fileID: 5410585509396520684, guid: 89f8fb91fa11b844481189a6e9bd0645,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_Set2
+    category: clown
+    skinPrefab: {fileID: 161724728192128693, guid: 9d67b926db6cfc94ea15c1f452042c17,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_Set3
+    category: clown
+    skinPrefab: {fileID: 4671482308488673756, guid: 4b21abba529f15f44bb3595057b3672c,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_B_Set1
+    category: clown
+    skinPrefab: {fileID: 1902209068911429542, guid: 1a711a29bc4b40749a8711049f6378cc,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_B_Set2
+    category: clown
+    skinPrefab: {fileID: 880151641629310737, guid: c4bebbf7802ba68469e16704c9c5ede1,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Clown_B_Set3
+    category: clown
+    skinPrefab: {fileID: 4717778016187927186, guid: 458874ebc04356444830ff29adccb309,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: 8e5b01158ba13db4ca5dfddae7f44581,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Monster_X_Black
+    category: monster
+    skinPrefab: {fileID: 100066, guid: 3de438e70702ebf428d028c739828f43, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Monster_X_Brown
+    category: monster
+    skinPrefab: {fileID: 100066, guid: 466da1a3966b8d04fa7b380a6a520a6b, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Monster_X_Green
+    category: monster
+    skinPrefab: {fileID: 100066, guid: 98976c6360cf0ef42bc60d4aa956e765, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Monster_X_Purple
+    category: monster
+    skinPrefab: {fileID: 100066, guid: d9b4f1437b749dc43bb121e0b4726e21, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Monster_X_Turquoise
+    category: monster
+    skinPrefab: {fileID: 100066, guid: dcf56777c6c6fc6469501dcbc7aa5b90, type: 3}
+    animatorController: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: HP_Golem
+    category: golem
+    skinPrefab: {fileID: 1438169871030806, guid: c9bc790a133e19c40b64d6db4cfb7a22,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: ea27d5738238c1944a291438f17b2639,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: PBR_Golem
+    category: golem
+    skinPrefab: {fileID: 1067925524328404, guid: 6bbfea6690ef7724ba495c866081f855,
+      type: 3}
+    animatorController: {fileID: 9100000, guid: ea27d5738238c1944a291438f17b2639,
+      type: 2}
+    targetHeight: 1.9
+  - skinId: Polyart_Golem
+    category: golem
+    skinPrefab: {fileID: 1077356408, guid: c6cfc32748fb5004aa11a1be074b5c58, type: 3}
+    animatorController: {fileID: 9100000, guid: ea27d5738238c1944a291438f17b2639,
+      type: 2}
+    targetHeight: 1.9
+  healthUIPrefab: {fileID: 122474678574262834, guid: 0d79d153e99299f4c9e2e990d73fe86f,
+    type: 3}
+  worldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
+    type: 3}

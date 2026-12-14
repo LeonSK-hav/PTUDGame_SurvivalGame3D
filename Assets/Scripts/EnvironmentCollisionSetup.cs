@@ -51,6 +51,76 @@ public static class EnvironmentCollisionSetup
         "cherryblossom", "bamboo", "eurya", "laurel", "trunk", "sapling", "cypress"
     };
 
+    private static readonly string[] HouseStructureKeywords =
+    {
+        "thehouse", "lowpolyhouse", "town_house", "ea_room", "house_comp",
+        "hangar", "warehouse", "controlroom", "assembled_tent", "tent_a"
+    };
+
+    private static readonly List<Bounds> houseNoZombieBounds = new List<Bounds>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticRegistry()
+    {
+        houseNoZombieBounds.Clear();
+    }
+
+    public static bool IsPointInsideAnyHouse(Vector3 worldPos, float margin = 1.2f)
+    {
+        for (int i = 0; i < houseNoZombieBounds.Count; i++)
+        {
+            Bounds b = houseNoZombieBounds[i];
+            if (worldPos.x >= b.min.x - margin && worldPos.x <= b.max.x + margin &&
+                worldPos.z >= b.min.z - margin && worldPos.z <= b.max.z + margin)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Nếu điểm đích (ví dụ Player đang trốn trong nhà) nằm bên trong một ngôi nhà,
+    /// đẩy điểm đích của Zombie ra rìa ngoài gần nhất của ngôi nhà để Zombie không chui vào nhà.
+    /// </summary>
+    public static Vector3 ClampOutsideHouses(Vector3 targetPos, Vector3 zombiePos, float margin = 1.5f)
+    {
+        Vector3 result = targetPos;
+        for (int i = 0; i < houseNoZombieBounds.Count; i++)
+        {
+            Bounds b = houseNoZombieBounds[i];
+            float minX = b.min.x - margin;
+            float maxX = b.max.x + margin;
+            float minZ = b.min.z - margin;
+            float maxZ = b.max.z + margin;
+
+            if (result.x >= minX && result.x <= maxX &&
+                result.z >= minZ && result.z <= maxZ)
+            {
+                // Tìm cạnh gần nhất phía ngoài theo hướng từ tâm nhà ra Zombie (hoặc cạnh gần nhất)
+                float dLeft = Mathf.Abs(result.x - minX);
+                float dRight = Mathf.Abs(maxX - result.x);
+                float dBottom = Mathf.Abs(result.z - minZ);
+                float dTop = Mathf.Abs(maxZ - result.z);
+
+                // Ưu tiên phía mặt nhà mà Zombie đang đứng nếu Zombie đã ở ngoài
+                if (zombiePos.x < minX) result.x = minX;
+                else if (zombiePos.x > maxX) result.x = maxX;
+                else if (zombiePos.z < minZ) result.z = minZ;
+                else if (zombiePos.z > maxZ) result.z = maxZ;
+                else
+                {
+                    float minD = Mathf.Min(Mathf.Min(dLeft, dRight), Mathf.Min(dBottom, dTop));
+                    if (Mathf.Approximately(minD, dLeft)) result.x = minX;
+                    else if (Mathf.Approximately(minD, dRight)) result.x = maxX;
+                    else if (Mathf.Approximately(minD, dBottom)) result.z = minZ;
+                    else result.z = maxZ;
+                }
+            }
+        }
+        return result;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void RegisterSceneHook()
     {
@@ -81,13 +151,120 @@ public static class EnvironmentCollisionSetup
         if (!scene.IsValid() || !scene.isLoaded)
             return stats;
 
+        houseNoZombieBounds.Clear();
         GameObject[] roots = scene.GetRootGameObjects();
         for (int i = 0; i < roots.Length; i++)
         {
             ProcessRootHierarchy(roots[i], ref stats, allowNonReadableBoxFallback: !Application.isEditor || Application.isPlaying);
+            if (Application.isPlaying)
+            {
+                RegisterHouseExclusionZonesInHierarchy(roots[i], ref stats);
+            }
         }
 
         return stats;
+    }
+
+    private static void RegisterHouseExclusionZonesInHierarchy(GameObject root, ref SetupStats stats)
+    {
+        if (root == null || ShouldSkipSubtree(root))
+            return;
+
+        Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            Transform tr = transforms[i];
+            if (tr == null) continue;
+
+            if (!IsHouseStructureName(tr.name))
+                continue;
+
+            // Tránh đăng ký trùng nếu cha trực tiếp cũng là một house structure đã đăng ký
+            if (tr.parent != null && IsHouseAncestor(tr.parent))
+                continue;
+
+            if (!TryComputeHierarchyMeshBounds(tr, out Bounds bounds))
+                continue;
+
+            if (bounds.size.x < 2f || bounds.size.z < 2f || bounds.size.y < 1.5f)
+                continue;
+
+            houseNoZombieBounds.Add(bounds);
+
+            // Tạo vùng NavMeshObstacle (KHÔNG gắn Collider!) để Player đi qua cửa bình thường,
+            // còn NavMeshAgent (Zombie) bị khoét NavMesh không thể bước vào nhà.
+            if (tr.Find("ZombieHouseExclusionObstacle") == null)
+            {
+                GameObject blocker = new GameObject("ZombieHouseExclusionObstacle");
+                blocker.transform.SetParent(tr, true);
+                blocker.transform.position = bounds.center;
+                blocker.transform.rotation = Quaternion.identity;
+
+                Vector3 worldLossy = AbsVector(blocker.transform.lossyScale);
+                Vector3 invScale = new Vector3(
+                    1f / Mathf.Max(0.01f, worldLossy.x),
+                    1f / Mathf.Max(0.01f, worldLossy.y),
+                    1f / Mathf.Max(0.01f, worldLossy.z));
+
+                NavMeshObstacle obs = blocker.AddComponent<NavMeshObstacle>();
+                obs.shape = NavMeshObstacleShape.Box;
+                obs.center = Vector3.zero;
+                obs.size = Vector3.Scale(new Vector3(bounds.size.x + 0.6f, Mathf.Max(3.5f, bounds.size.y), bounds.size.z + 0.6f), invScale);
+                obs.carving = true;
+                obs.carveOnlyStationary = false;
+                stats.NavObstaclesAdded++;
+            }
+        }
+    }
+
+    private static bool IsHouseAncestor(Transform t)
+    {
+        while (t != null)
+        {
+            if (IsHouseStructureName(t.name))
+                return true;
+            t = t.parent;
+        }
+        return false;
+    }
+
+    private static bool IsHouseStructureName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return false;
+        string lower = name.ToLowerInvariant();
+        for (int i = 0; i < HouseStructureKeywords.Length; i++)
+        {
+            if (lower.Contains(HouseStructureKeywords[i]))
+                return true;
+        }
+        return false;
+    }
+
+    private static bool TryComputeHierarchyMeshBounds(Transform root, out Bounds combined)
+    {
+        combined = default;
+        bool hasAny = false;
+        MeshFilter[] mfs = root.GetComponentsInChildren<MeshFilter>(true);
+        for (int i = 0; i < mfs.Length; i++)
+        {
+            MeshFilter mf = mfs[i];
+            if (mf == null || mf.sharedMesh == null) continue;
+
+            Bounds mb = mf.sharedMesh.bounds;
+            Vector3 worldCenter = mf.transform.TransformPoint(mb.center);
+            Vector3 worldSize = GetApproxWorldSize(mf.transform, mb.size);
+            Bounds wb = new Bounds(worldCenter, worldSize);
+            if (!hasAny)
+            {
+                combined = wb;
+                hasAny = true;
+            }
+            else
+            {
+                combined.Encapsulate(wb);
+            }
+        }
+        return hasAny;
     }
 
     /// <summary>

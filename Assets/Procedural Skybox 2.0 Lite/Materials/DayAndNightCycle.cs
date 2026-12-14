@@ -44,8 +44,86 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     private int dayCount = 1; // Lưu số thứ tự ngày trong game.
     private int lastProcessedGameHour; // Lưu giờ nguyên gần nhất đã kiểm tra cảnh báo.
     private Coroutine warningCoroutine; // Lưu coroutine cảnh báo để có thể dừng hiệu ứng cũ.
+    private bool lastIsNightState;
     public int CurrentDay => dayCount;
     public event System.Action OnSleptUntilMorning;
+
+    public static event System.Action<int> OnNewDayStarted;
+    public static event System.Action<bool> OnDayNightChanged;
+    public static bool IsNightGlobal => Instance != null && Instance.IsNight();
+
+    // Lưu trạng thái thời gian chung để đồng bộ liên tục khi chuyển giữa Ngôi Nhà và Map 1..10
+    private static bool hasSharedTimeState = false;
+    private static int sharedDayCount = 1;
+    private static float sharedTimer = 0f;
+    private static int sharedLastProcessedGameHour = 7;
+    private static float sharedCycleDuration = 120f;
+    private static float sharedStartHour = 7f;
+    private static int sharedNightStartHour = 20;
+    private static int sharedDayStartHour = 7;
+    private static int sharedSunsetStartHour = 17;
+    private static int sharedDawnStartHour = 4;
+    private static Material sharedSkyboxMaterial;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        hasSharedTimeState = false;
+        sharedDayCount = 1;
+        sharedTimer = 0f;
+        sharedLastProcessedGameHour = 7;
+        sharedCycleDuration = 120f;
+        sharedStartHour = 7f;
+        sharedNightStartHour = 20;
+        sharedDayStartHour = 7;
+        sharedSunsetStartHour = 17;
+        sharedDawnStartHour = 4;
+        sharedSkyboxMaterial = null;
+        OnNewDayStarted = null;
+        OnDayNightChanged = null;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoEnsureDayAndNightInScene()
+    {
+        if (Instance != null) return;
+        if (FindFirstObjectByType<PlayerController>() == null) return;
+
+        Light sunLight = null;
+        Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+        for (int i = 0; i < lights.Length; i++)
+        {
+            if (lights[i] != null && lights[i].type == LightType.Directional)
+            {
+                sunLight = lights[i];
+                break;
+            }
+        }
+
+        GameObject host = sunLight != null ? sunLight.gameObject : new GameObject("DayAndNightCycleManager");
+        DayAndNightCycle cycle = host.GetComponent<DayAndNightCycle>();
+        if (cycle == null)
+        {
+            cycle = host.AddComponent<DayAndNightCycle>();
+            cycle.sun = sunLight;
+            if (hasSharedTimeState)
+            {
+                cycle.cycleDuration = sharedCycleDuration;
+                cycle.startHour = sharedStartHour;
+                cycle.nightStartHour = sharedNightStartHour;
+                cycle.dayStartHour = sharedDayStartHour;
+                cycle.sunsetStartHour = sharedSunsetStartHour;
+                cycle.dawnStartHour = sharedDawnStartHour;
+                cycle.skyboxMaterial = sharedSkyboxMaterial;
+            }
+            else
+            {
+                cycle.cycleDuration = 120f;
+                cycle.startHour = 7f;
+            }
+            cycle.EnsureRuntimeClockUI();
+        }
+    }
 
     public bool IsNight()
     {
@@ -88,13 +166,79 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
             Debug.LogWarning("DayAndNightCycle: chưa gán Warning Text UI trong Inspector.", this); // Báo để người dùng biết cần gán TextMeshPro.
         } // Kết thúc nhánh kiểm tra đối tượng cảnh báo.
 
-        float currentGameHour = GetAbsoluteGameHours(); // Lấy giờ tuyệt đối để không phát cảnh báo lặp khi bắt đầu game.
-        lastProcessedGameHour = Mathf.FloorToInt(currentGameHour); // Ghi nhận giờ nguyên hiện tại làm mốc kiểm tra ban đầu.
-        if (Mathf.Approximately(currentGameHour, lastProcessedGameHour)) // Kiểm tra game có bắt đầu đúng tại một mốc giờ hay không.
-        { // Bắt đầu xử lý trường hợp game mở đúng mốc giờ.
-            TryShowWarningAtHour(lastProcessedGameHour); // Hiển thị cảnh báo nếu mốc giờ bắt đầu thuộc ban đêm.
-        } // Kết thúc kiểm tra mốc giờ bắt đầu.
+        if (hasSharedTimeState)
+        {
+            dayCount = sharedDayCount;
+            timer = sharedTimer;
+            lastProcessedGameHour = sharedLastProcessedGameHour;
+        }
+        else
+        {
+            float currentGameHour = GetAbsoluteGameHours(); // Lấy giờ tuyệt đối để không phát cảnh báo lặp khi bắt đầu game.
+            lastProcessedGameHour = Mathf.FloorToInt(currentGameHour); // Ghi nhận giờ nguyên hiện tại làm mốc kiểm tra ban đầu.
+            if (Mathf.Approximately(currentGameHour, lastProcessedGameHour)) // Kiểm tra game có bắt đầu đúng tại một mốc giờ hay không.
+            { // Bắt đầu xử lý trường hợp game mở đúng mốc giờ.
+                TryShowWarningAtHour(lastProcessedGameHour); // Hiển thị cảnh báo nếu mốc giờ bắt đầu thuộc ban đêm.
+            } // Kết thúc kiểm tra mốc giờ bắt đầu.
+        }
+
+        lastIsNightState = IsNight();
+        SaveSharedTimeState();
     } // Kết thúc Start.
+
+    private void SaveSharedTimeState()
+    {
+        hasSharedTimeState = true;
+        sharedDayCount = dayCount;
+        sharedTimer = timer;
+        sharedLastProcessedGameHour = lastProcessedGameHour;
+        sharedCycleDuration = cycleDuration;
+        sharedStartHour = startHour;
+        sharedNightStartHour = nightStartHour;
+        sharedDayStartHour = dayStartHour;
+        sharedSunsetStartHour = sunsetStartHour;
+        sharedDawnStartHour = dawnStartHour;
+        if (skyboxMaterial != null) sharedSkyboxMaterial = skyboxMaterial;
+    }
+
+    private void EnsureRuntimeClockUI()
+    {
+        if (timeTextUI != null && warningTextUI != null) return;
+
+        Canvas targetCanvas = null;
+        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+        for (int i = 0; i < canvases.Length; i++)
+        {
+            if (canvases[i] != null && canvases[i].renderMode == RenderMode.ScreenSpaceOverlay && canvases[i].isRootCanvas && canvases[i].isActiveAndEnabled)
+            {
+                targetCanvas = canvases[i];
+                break;
+            }
+        }
+        if (targetCanvas == null) return;
+
+        if (timeTextUI == null)
+        {
+            Transform existing = targetCanvas.transform.Find("TimeTextUI");
+            if (existing != null) timeTextUI = existing.GetComponent<TextMeshProUGUI>();
+            if (timeTextUI == null)
+            {
+                GameObject clockObj = new GameObject("TimeTextUI", typeof(RectTransform));
+                clockObj.transform.SetParent(targetCanvas.transform, false);
+                RectTransform rt = clockObj.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(785f, 466f);
+                rt.sizeDelta = new Vector2(300f, 60f);
+                timeTextUI = clockObj.AddComponent<TextMeshProUGUI>();
+                timeTextUI.fontSize = 26f;
+                timeTextUI.fontStyle = FontStyles.Bold;
+                timeTextUI.alignment = TextAlignmentOptions.Center;
+                timeTextUI.color = normalClockColor;
+            }
+        }
+    }
 
     private void Update() // Chạy mỗi khung hình để cập nhật thời gian và hình ảnh.
     { // Bắt đầu cập nhật chu kỳ.
@@ -111,6 +255,8 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
             int elapsedDays = Mathf.FloorToInt(timer / cycleDuration); // Tính số ngày đã trôi qua kể cả khi vượt nhiều chu kỳ.
             timer %= cycleDuration; // Giữ lại phần thời gian dư thuộc ngày hiện tại.
             dayCount += elapsedDays; // Cộng số ngày đã trôi qua vào bộ đếm ngày.
+            SaveSharedTimeState();
+            OnNewDayStarted?.Invoke(dayCount);
         } // Kết thúc xử lý ngày mới.
 
         float hourOfDay = GetHourOfDay(); // Lấy giờ hiện tại trong khoảng từ 0 đến dưới 24.
@@ -131,6 +277,14 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
 
         UpdateTimeUI(); // Cập nhật dòng ngày giờ và màu đồng hồ.
         UpdateNightWarning(); // Kiểm tra đã đến mốc giờ cần phát cảnh báo chưa.
+
+        bool currentNight = IsNight();
+        if (currentNight != lastIsNightState)
+        {
+            lastIsNightState = currentNight;
+            OnDayNightChanged?.Invoke(currentNight);
+        }
+        SaveSharedTimeState();
     } // Kết thúc Update.
 
     private void UpdateTimeUI() // Tạo nội dung đồng hồ theo định dạng ngày và giờ 24 tiếng.
@@ -287,10 +441,12 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
 
         timer += (hoursUntilMorning / 24f) * cycleDuration; // Chuyển số giờ cần ngủ thành số giây thực trong chu kỳ.
         int elapsedDays = Mathf.FloorToInt(timer / cycleDuration); // Tính số chu kỳ ngày đã vượt qua trong lúc ngủ.
+        bool dayAdvanced = false;
         if (elapsedDays > 0) // Kiểm tra có chuyển sang ngày mới hay không.
         { // Bắt đầu cập nhật ngày mới.
             timer %= cycleDuration; // Giữ lại phần thời gian còn dư trong ngày mới.
             dayCount += elapsedDays; // Cập nhật bộ đếm ngày.
+            dayAdvanced = true;
         } // Kết thúc cập nhật ngày mới.
 
         lastProcessedGameHour = Mathf.FloorToInt(GetAbsoluteGameHours()); // Bỏ qua các mốc cảnh báo trong lúc nhân vật ngủ.
@@ -306,13 +462,27 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
         } // Kết thúc ẩn cảnh báo.
 
         UpdateTimeUI();
+        SaveSharedTimeState();
+
+        bool currentNight = IsNight();
+        if (currentNight != lastIsNightState)
+        {
+            lastIsNightState = currentNight;
+            OnDayNightChanged?.Invoke(currentNight);
+        }
+
         OnSleptUntilMorning?.Invoke();
+        if (dayAdvanced)
+        {
+            OnNewDayStarted?.Invoke(dayCount);
+        }
     } // Kết thúc hàm ngủ đến sáng.
 
     private void OnDestroy() // Chạy khi đối tượng điều khiển bị hủy.
     { // Bắt đầu dọn Singleton.
         if (Instance == this) // Chỉ xóa Singleton nếu đây là đối tượng đang được đăng ký.
         { // Bắt đầu xóa tham chiếu Singleton.
+            SaveSharedTimeState();
             Instance = null; // Tránh để hệ thống khác gọi nhầm đối tượng đã bị hủy.
         } // Kết thúc kiểm tra Singleton.
     } // Kết thúc OnDestroy.

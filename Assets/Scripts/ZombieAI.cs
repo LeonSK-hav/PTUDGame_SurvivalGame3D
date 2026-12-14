@@ -68,22 +68,28 @@ public class ZombieAI : MonoBehaviour
 
     [Header("Wander Settings (Di chuyển ngẫu nhiên)")]
     public bool enableWander = true;      // Cho phép zombie di chuyển ngẫu nhiên khi chưa phát hiện player
-    public float wanderRadius = 10f;      // Bán kính di chuyển ngẫu nhiên xung quanh khu vực
-    public float minWanderWaitTime = 2f;  // Thời gian đứng nghỉ tối thiểu giữa các lần đi
-    public float maxWanderWaitTime = 5f;  // Thời gian đứng nghỉ tối đa
+    public bool roamEntireMap = true;     // Cho phép zombie đi xa, đi khắp bản đồ (trừ trong nhà)
+    public float wanderRadius = 45f;      // Bán kính di chuyển ngẫu nhiên
+    public float minWanderWaitTime = 1.5f;// Thời gian đứng nghỉ tối thiểu giữa các lần đi
+    public float maxWanderWaitTime = 4.5f;// Thời gian đứng nghỉ tối đa
     public float wanderSpeed = 1.8f;      // Tốc độ di chuyển khi đi dạo/tuần tra
+    public float wanderMoveTimeoutDuration = 22f; // Thời gian tối đa cho một chặng tuần tra dài
     
     [Header("Ground & Map Boundary (Đi trên mặt đất & Giới hạn Map)")]
     public bool enableGroundSnapping = true;       // Bám sát bề mặt mặt đất/địa hình
     public LayerMask groundLayerMask = ~0;        // Layer quét mặt đất (mặc định quét tất cả)
     public float groundOffsetY = 0f;              // Tinh chỉnh độ cao tiếp xúc chân với mặt đất
-    public bool constrainToTerrainBounds = true;  // Không cho zombie đi ra khỏi giới hạn Terrain
-    public float terrainBoundaryMargin = 4f;      // Khoảng cách an toàn cách mép Terrain
+    public bool constrainToTerrainBounds = true;  // Không cho zombie đi ra khỏi giới hạn Terrain/Map
+    public float terrainBoundaryMargin = 4f;      // Khoảng cách an toàn cách mép Terrain/Tường
     
     private Vector3 initialPosition;      // Vị trí xuất phát của zombie
     private float wanderTimer = 0f;
     private float wanderMoveTimeout = 0f;
     private bool isWaitingAtPoint = false;
+    private bool defaultTierRunner = false;
+    private bool isNightChaseActive = false;
+    private bool isFrozenBySleep = false;
+    private float preFreezeAnimSpeed = 1f;
 
     [Header("Hit Flash Effect (Red on Damage)")]
     public Color hitColor = Color.red;    // Hiệu ứng màu đỏ biểu thị zombie bị trừ máu (theo commit cũ)
@@ -116,10 +122,24 @@ public class ZombieAI : MonoBehaviour
 
     private List<MaterialColorData> materialColorDataList = new List<MaterialColorData>();
     private Coroutine flashCoroutine;
+    private readonly HashSet<string> cachedAnimParams = new HashSet<string>();
+
+    // Cache ranh giới bản đồ theo từng scene (hỗ trợ cả MapBoundaryWalls, Border_N/S/E/W và Terrain)
+    private static string cachedBoundsSceneName = "";
+    private static bool hasCachedMapBounds = false;
+    private static float cachedMinX, cachedMaxX, cachedMinZ, cachedMaxZ;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticMapBoundsCache()
+    {
+        cachedBoundsSceneName = "";
+        hasCachedMapBounds = false;
+        OnAnyZombieDied = null;
+    }
 
     private void Awake()
     {
-        anim = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
+        CacheAnimator(GetComponent<Animator>() ?? GetComponentInChildren<Animator>());
         agent = GetComponent<NavMeshAgent>();
         col = GetComponent<CapsuleCollider>();
 
@@ -128,6 +148,58 @@ public class ZombieAI : MonoBehaviour
         {
             ApplyTierPreset(zombieType);
         }
+        else
+        {
+            defaultTierRunner = Runner;
+        }
+    }
+
+    public void RefreshVisualAndAnimator(Animator preferredAnimator = null)
+    {
+        Animator targetAnim = preferredAnimator != null ? preferredAnimator : (GetComponent<Animator>() ?? GetComponentInChildren<Animator>());
+        CacheAnimator(targetAnim);
+        if (flashCoroutine != null)
+        {
+            StopCoroutine(flashCoroutine);
+            flashCoroutine = null;
+        }
+        InitializeHitFlashMaterials();
+    }
+
+    private void CacheAnimator(Animator targetAnim)
+    {
+        anim = targetAnim;
+        cachedAnimParams.Clear();
+        if (anim != null)
+        {
+            anim.applyRootMotion = false;
+            if (anim.runtimeAnimatorController != null)
+            {
+                AnimatorControllerParameter[] parameters = anim.parameters;
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    cachedAnimParams.Add(parameters[i].name);
+                }
+            }
+        }
+    }
+
+    private void SafeSetAnimBool(string paramName, bool value)
+    {
+        if (anim != null && anim.isActiveAndEnabled && cachedAnimParams.Contains(paramName))
+            anim.SetBool(paramName, value);
+    }
+
+    private void SafeSetAnimFloat(string paramName, float value)
+    {
+        if (anim != null && anim.isActiveAndEnabled && cachedAnimParams.Contains(paramName))
+            anim.SetFloat(paramName, value);
+    }
+
+    private void SafeSetAnimTrigger(string paramName)
+    {
+        if (anim != null && anim.isActiveAndEnabled && cachedAnimParams.Contains(paramName))
+            anim.SetTrigger(paramName);
     }
 
     bool IsAgentReady()
@@ -320,7 +392,8 @@ public class ZombieAI : MonoBehaviour
         switch (type)
         {
             case ZombieType.Normal:
-                if (string.IsNullOrEmpty(customZombieName)) customZombieName = "Zombie Thường";
+                if (string.IsNullOrEmpty(customZombieName) || customZombieName.Contains("BOSS") || customZombieName.Contains("Trung Cấp"))
+                    customZombieName = "Zombie Thường";
                 maxHealth = 100;
                 currentHealth = maxHealth;
                 damageAmount = 10;
@@ -328,7 +401,7 @@ public class ZombieAI : MonoBehaviour
                 runSpeed = 3.5f;
                 Runner = false;
                 wanderSpeed = 1.6f;
-                wanderRadius = 8f;
+                wanderRadius = Mathf.Max(wanderRadius, 40f);
                 attackDistance = 2f;
                 attackCooldown = 1.2f;
                 hitDuration = 0.4f;
@@ -340,7 +413,8 @@ public class ZombieAI : MonoBehaviour
                 break;
 
             case ZombieType.Medium:
-                if (string.IsNullOrEmpty(customZombieName)) customZombieName = "[Trung Cấp] Zombie Nhanh";
+                if (string.IsNullOrEmpty(customZombieName) || customZombieName.Contains("BOSS") || customZombieName == "Zombie Thường")
+                    customZombieName = "[Trung Cấp] Zombie Nhanh";
                 maxHealth = 180;
                 currentHealth = maxHealth;
                 damageAmount = 18;
@@ -348,7 +422,7 @@ public class ZombieAI : MonoBehaviour
                 runSpeed = 5.2f; // Chạy nhanh vượt trội
                 Runner = true;   // Luôn kích hoạt hoạt ảnh chạy
                 wanderSpeed = 2.2f;
-                wanderRadius = 12f;
+                wanderRadius = Mathf.Max(wanderRadius, 50f);
                 attackDistance = 2f;
                 attackCooldown = 0.85f; // Cắn dồn dập, nhanh hơn
                 hitDuration = 0.2f;     // Kháng khựng tốt hơn khi trúng đạn
@@ -360,7 +434,8 @@ public class ZombieAI : MonoBehaviour
                 break;
 
             case ZombieType.Boss:
-                if (string.IsNullOrEmpty(customZombieName)) customZombieName = "★ BOSS ZOMBIE CHÚA ★";
+                if (string.IsNullOrEmpty(customZombieName) || customZombieName == "Zombie Thường" || customZombieName.Contains("Trung Cấp"))
+                    customZombieName = "★ BOSS ZOMBIE CHÚA ★";
                 maxHealth = 600;        // Máu trâu gấp 6 lần thường
                 currentHealth = maxHealth;
                 damageAmount = 35;       // Cực kỳ nguy hiểm
@@ -368,7 +443,7 @@ public class ZombieAI : MonoBehaviour
                 runSpeed = 5.8f;        // Áp sát vũ bão
                 Runner = true;
                 wanderSpeed = 2.4f;
-                wanderRadius = 15f;
+                wanderRadius = Mathf.Max(wanderRadius, 60f);
                 attackDistance = 2.8f;  // Tầm với xa hơn do thể hình to lớn
                 attackCooldown = 0.9f;
                 hitDuration = 0.08f;    // Miễn nhiễm gần như hoàn toàn với việc bị bắn làm khựng lại
@@ -379,6 +454,8 @@ public class ZombieAI : MonoBehaviour
                 transform.localScale = new Vector3(1.7f, 1.7f, 1.7f); // Thể hình khổng lồ áp đảo
                 break;
         }
+
+        defaultTierRunner = Runner;
 
         if (agent != null)
         {
@@ -429,7 +506,7 @@ public class ZombieAI : MonoBehaviour
 
     public void AlertByAlly(Transform playerTarget)
     {
-        if (dead) return;
+        if (dead || BedInteraction.IsSleepingGlobal) return;
         if (!isAggroed)
         {
             isAggroed = true;
@@ -438,8 +515,9 @@ public class ZombieAI : MonoBehaviour
             {
                 SetAgentStopped(false);
                 agent.speed = Runner ? runSpeed : walkSpeed;
-                agent.SetDestination(target.position);
-                anim.SetBool("Run", Runner);
+                Vector3 chasePos = EnvironmentCollisionSetup.ClampOutsideHouses(ClampToTerrainBounds(target.position), transform.position, 1.6f);
+                agent.SetDestination(chasePos);
+                SafeSetAnimBool("Run", Runner);
             }
         }
     }
@@ -575,25 +653,70 @@ public class ZombieAI : MonoBehaviour
     void Update()
     {
         if (dead || target == null) return;
-        if (!TryPlaceOnNavMesh())
+
+        // CƠ CHẾ ĐÔNG CỨNG KHI PLAYER ĐI NGỦ: đứng yên hoàn toàn, đến sáng lại bình thường
+        if (BedInteraction.IsSleepingGlobal)
         {
-            if (anim != null)
+            if (!isFrozenBySleep)
             {
-                anim.SetBool("Run", false);
-                anim.SetFloat("Speed", 0f);
+                isFrozenBySleep = true;
+                SetAgentStopped(true);
+                if (agent != null && agent.enabled) agent.velocity = Vector3.zero;
+                if (anim != null)
+                {
+                    preFreezeAnimSpeed = anim.speed;
+                    anim.speed = 0f;
+                }
             }
             return;
         }
+        else if (isFrozenBySleep)
+        {
+            isFrozenBySleep = false;
+            if (anim != null)
+            {
+                anim.speed = preFreezeAnimSpeed > 0.01f ? preFreezeAnimSpeed : 1f;
+            }
+            if (!DayAndNightCycle.IsNightGlobal && Vector3.Distance(transform.position, target.position) > detectionRange)
+            {
+                isNightChaseActive = false;
+                isAggroed = false;
+                hasCalledHorde = false;
+                Runner = defaultTierRunner;
+                SetAgentStopped(false);
+            }
+        }
+
+        if (!TryPlaceOnNavMesh())
+        {
+            SafeSetAnimBool("Run", false);
+            SafeSetAnimFloat("Speed", 0f);
+            return;
+        }
+
+        // Không cho phép zombie đứng bên trong nhà (nếu bị đẩy lỡ bước vào thì đưa ra ngoài)
+        if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(transform.position, 0.25f) && IsAgentReady())
+        {
+            Vector3 outsidePos = ClampToTerrainBounds(EnvironmentCollisionSetup.ClampOutsideHouses(transform.position, initialPosition, 1.8f));
+            agent.Warp(outsidePos);
+        }
 
         float distance = Vector3.Distance(transform.position, target.position);
+        bool isNight = DayAndNightCycle.IsNightGlobal;
 
-        // Vùng phát hiện player giới hạn trong khoảng nhỏ (detectionRange) hoặc đã bị kích động (isAggroed)
-        if (distance <= detectionRange || isAggroed)
+        // BAN ĐÊM: Toàn bộ Zombie đồng loạt điên cuồng dí theo Player bất kể khoảng cách
+        if (isNight)
         {
-            TriggerAggro();
-
-            // Nếu player chạy thoát vượt quá loseTargetRange, zombie mất dấu và quay lại đi dạo ngẫu nhiên
-            if (distance > loseTargetRange)
+            isNightChaseActive = true;
+            isAggroed = true;
+            Runner = true;
+        }
+        else if (isNightChaseActive)
+        {
+            // SÁNG HÔM SAU: Quay lại trạng thái ban ngày bình thường, chỉ tấn công khi Player lại gần
+            isNightChaseActive = false;
+            Runner = defaultTierRunner;
+            if (distance > detectionRange)
             {
                 isAggroed = false;
                 hasCalledHorde = false;
@@ -601,36 +724,55 @@ public class ZombieAI : MonoBehaviour
                 isWaitingAtPoint = true;
                 wanderTimer = Random.Range(minWanderWaitTime, maxWanderWaitTime);
             }
-            else if (distance > attackDistance)
+        }
+
+        // Vùng phát hiện player giới hạn trong khoảng nhỏ (detectionRange) vào ban ngày, hoặc toàn map vào ban đêm
+        if (isNight || distance <= detectionRange || isAggroed)
+        {
+            TriggerAggro();
+
+            // Ban ngày: nếu player chạy thoát vượt quá loseTargetRange, zombie mất dấu và quay lại đi dạo khắp map
+            if (!isNight && distance > loseTargetRange)
             {
-                if (TryAttackBlockingDestructible())
+                isAggroed = false;
+                hasCalledHorde = false;
+                if (IsAgentReady()) agent.ResetPath();
+                isWaitingAtPoint = true;
+                wanderTimer = Random.Range(minWanderWaitTime, maxWanderWaitTime);
+            }
+            else
+            {
+                bool playerInsideHouse = EnvironmentCollisionSetup.IsPointInsideAnyHouse(target.position, 0.8f);
+                if (!playerInsideHouse && distance <= attackDistance)
                 {
                     SetAgentStopped(true);
                     agent.velocity = Vector3.zero;
-                    anim.SetBool("Run", false);
-                    anim.SetFloat("Speed", 0f);
+                    SafeSetAnimBool("Run", false);
+                    SafeSetAnimFloat("Speed", 0f);
+                    TryAttack();
+                }
+                else if (TryAttackBlockingDestructible())
+                {
+                    SetAgentStopped(true);
+                    agent.velocity = Vector3.zero;
+                    SafeSetAnimBool("Run", false);
+                    SafeSetAnimFloat("Speed", 0f);
                 }
                 else
                 {
                     SetAgentStopped(false);
-                    agent.SetDestination(ClampToTerrainBounds(target.position));
+                    Vector3 chaseDest = EnvironmentCollisionSetup.ClampOutsideHouses(ClampToTerrainBounds(target.position), transform.position, 1.6f);
+                    chaseDest = ClampToTerrainBounds(chaseDest);
+                    agent.SetDestination(chaseDest);
                     agent.speed = Runner ? runSpeed : walkSpeed;
-                    anim.SetBool("Run", Runner);
+                    SafeSetAnimBool("Run", Runner);
                 }
-            }
-            else
-            {
-                SetAgentStopped(true);
-                agent.velocity = Vector3.zero;
-                anim.SetBool("Run", false);
-                anim.SetFloat("Speed", 0f);
-                TryAttack();
             }
         }
         else
         {
-            // PLAYER Ở NGOÀI VÙNG PHÁT HIỆN: ZOMBIE DI CHUYỂN NGẪU NHIÊN (WANDER)
-            anim.SetBool("Run", false);
+            // BAN NGÀY & PLAYER Ở NGOÀI VÙNG PHÁT HIỆN: ZOMBIE ĐI KHẮP MAP (TRỪ TRONG NHÀ)
+            SafeSetAnimBool("Run", false);
 
             if (enableWander)
             {
@@ -643,12 +785,12 @@ public class ZombieAI : MonoBehaviour
             }
         }
         
-        anim.SetFloat("Speed", agent.velocity.magnitude);
+        SafeSetAnimFloat("Speed", agent != null ? agent.velocity.magnitude : 0f);
 
         // Bám sát mặt đất / địa hình và giữ zombie không trôi ra ngoài biên map
         AlignToGround();
 
-        if (constrainToTerrainBounds && Terrain.activeTerrain != null && agent.isOnNavMesh)
+        if (constrainToTerrainBounds && IsAgentReady())
         {
             Vector3 clampedPos = ClampToTerrainBounds(transform.position);
             if ((Mathf.Abs(transform.position.x - clampedPos.x) > 0.5f || Mathf.Abs(transform.position.z - clampedPos.z) > 0.5f))
@@ -702,7 +844,7 @@ public class ZombieAI : MonoBehaviour
         if (GetRandomWanderPoint(out newPoint))
         {
             isWaitingAtPoint = false;
-            wanderMoveTimeout = 10f; // Tối đa 10s cho một hành trình đi dạo
+            wanderMoveTimeout = wanderMoveTimeoutDuration;
             SetAgentStopped(false);
             agent.speed = wanderSpeed;
             if (IsAgentReady()) agent.SetDestination(newPoint);
@@ -716,35 +858,54 @@ public class ZombieAI : MonoBehaviour
 
     bool GetRandomWanderPoint(out Vector3 result)
     {
-        // Ưu tiên tìm điểm ngẫu nhiên xung quanh khu vực ban đầu của zombie
-        Vector3 center = (initialPosition != Vector3.zero) ? initialPosition : transform.position;
-
-        for (int i = 0; i < 5; i++)
+        // Cho phép zombie đi xa, đi khắp bản đồ (bên trong tường ranh giới, KHÔNG bao gồm bên trong nhà)
+        bool hasMapBounds = TryGetPlayableMapBounds(out float minX, out float maxX, out float minZ, out float maxZ);
+        if (roamEntireMap && hasMapBounds)
         {
-            Vector2 randCircle = Random.insideUnitCircle * wanderRadius;
-            Vector3 randomPos = center + new Vector3(randCircle.x, 0, randCircle.y);
-            randomPos = ClampToTerrainBounds(randomPos);
-
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(randomPos, out hit, wanderRadius, NavMesh.AllAreas))
+            for (int i = 0; i < 10; i++)
             {
-                result = ClampToTerrainBounds(hit.position);
-                return true;
+                Vector3 candidate = new Vector3(
+                    Random.Range(minX, maxX),
+                    transform.position.y,
+                    Random.Range(minZ, maxZ));
+
+                if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(candidate, 1.8f))
+                    continue;
+
+                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 12f, NavMesh.AllAreas))
+                {
+                    Vector3 finalPos = ClampToTerrainBounds(hit.position);
+                    if (!EnvironmentCollisionSetup.IsPointInsideAnyHouse(finalPos, 1.5f))
+                    {
+                        result = finalPos;
+                        return true;
+                    }
+                }
             }
         }
 
-        // Dự phòng: Tìm điểm ngẫu nhiên xung quanh vị trí hiện tại
-        for (int i = 0; i < 5; i++)
+        // Dự phòng: Tìm điểm ngẫu nhiên theo bán kính lớn quanh vị trí hiện tại/ban đầu (loại trừ nhà)
+        Vector3 center = (initialPosition != Vector3.zero) ? initialPosition : transform.position;
+        float radius = Mathf.Max(wanderRadius, 30f);
+
+        for (int i = 0; i < 6; i++)
         {
-            Vector2 randCircle = Random.insideUnitCircle * wanderRadius;
-            Vector3 randomPos = transform.position + new Vector3(randCircle.x, 0, randCircle.y);
+            Vector2 randCircle = Random.insideUnitCircle * radius;
+            Vector3 randomPos = center + new Vector3(randCircle.x, 0, randCircle.y);
             randomPos = ClampToTerrainBounds(randomPos);
 
+            if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(randomPos, 1.8f))
+                continue;
+
             NavMeshHit hit;
-            if (NavMesh.SamplePosition(randomPos, out hit, 5f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(randomPos, out hit, Mathf.Min(radius, 15f), NavMesh.AllAreas))
             {
-                result = ClampToTerrainBounds(hit.position);
-                return true;
+                Vector3 finalPos = ClampToTerrainBounds(hit.position);
+                if (!EnvironmentCollisionSetup.IsPointInsideAnyHouse(finalPos, 1.5f))
+                {
+                    result = finalPos;
+                    return true;
+                }
             }
         }
 
@@ -791,7 +952,8 @@ public class ZombieAI : MonoBehaviour
             }
             agent.speed = 0;
         }
-        if (anim != null) anim.SetBool("Death", true);
+        if (anim != null) anim.speed = 1f;
+        SafeSetAnimBool("Death", true);
 
         // Khi chết (máu về 0), xóa luôn thanh máu riêng của zombie này
         if (instantiatedHealthUI != null)
@@ -804,7 +966,7 @@ public class ZombieAI : MonoBehaviour
     
     public void TakeDamage(int Damage)
     {
-        if (dead) return;
+        if (dead || BedInteraction.IsSleepingGlobal) return;
 
         // Khi bị bắn trúng, zombie sẽ lập tức phát hiện và truy đuổi player
         TriggerAggro();
@@ -847,7 +1009,7 @@ public class ZombieAI : MonoBehaviour
             return;
         }
 
-        anim.SetTrigger("hit");
+        SafeSetAnimTrigger("hit");
         StartCoroutine(HitDuration());
     }
 
@@ -944,8 +1106,8 @@ public class ZombieAI : MonoBehaviour
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toTarget.normalized), Time.deltaTime * 15f);
                 if (Time.time >= nextAttackTime)
                 {
-                    anim.SetTrigger("attack");
-                    anim.SetTrigger("Attack");
+                    SafeSetAnimTrigger("attack");
+                    SafeSetAnimTrigger("Attack");
                     destructible.TakeDamage(damageAmount);
                     nextAttackTime = Time.time + Mathf.Max(0.5f, attackCooldown);
                 }
@@ -973,19 +1135,9 @@ public class ZombieAI : MonoBehaviour
 
         if (Time.time >= nextAttackTime)
         {
-            // Kích hoạt animation cắn/chém (kiểm tra tham số tránh cảnh báo nếu controller chỉ dùng 1 tên)
-            if (anim != null)
-            {
-                anim.SetTrigger("attack");
-                for (int i = 0; i < anim.parameterCount; i++)
-                {
-                    if (anim.parameters[i].name == "Attack")
-                    {
-                        anim.SetTrigger("Attack");
-                        break;
-                    }
-                }
-            }
+            // Kích hoạt animation cắn/chém (kiểm tra tham số an toàn cho mọi skin controller)
+            SafeSetAnimTrigger("attack");
+            SafeSetAnimTrigger("Attack");
 
             if (playerHealth != null)
             {
@@ -1137,20 +1289,111 @@ public class ZombieAI : MonoBehaviour
         box.isTrigger = false; // Va chạm cứng để chặn zombie và player không đi ra ngoài map
     }
 
+    /// <summary>
+    /// Lấy giới hạn hình chữ nhật chơi được của Map hiện tại (ưu tiên MapBoundaryWalls -> Border_N/S/E/W -> Terrain).
+    /// </summary>
+    public static bool TryGetPlayableMapBounds(out float minX, out float maxX, out float minZ, out float maxZ, float margin = 4f)
+    {
+        string activeSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (hasCachedMapBounds && cachedBoundsSceneName == activeSceneName)
+        {
+            minX = cachedMinX + margin;
+            maxX = cachedMaxX - margin;
+            minZ = cachedMinZ + margin;
+            maxZ = cachedMaxZ - margin;
+            return true;
+        }
+
+        // 1. Ưu tiên MapBoundaryWalls (SampleScene / Ngôi nhà)
+        GameObject boundaryWalls = GameObject.Find("MapBoundaryWalls");
+        if (boundaryWalls != null && TryExtractWallsRect(boundaryWalls.transform, out cachedMinX, out cachedMaxX, out cachedMinZ, out cachedMaxZ))
+        {
+            cachedBoundsSceneName = activeSceneName;
+            hasCachedMapBounds = true;
+            minX = cachedMinX + margin;
+            maxX = cachedMaxX - margin;
+            minZ = cachedMinZ + margin;
+            maxZ = cachedMaxZ - margin;
+            return true;
+        }
+
+        // 2. Thử Border_N / Border_S / Border_E / Border_W (Map 1..10)
+        GameObject bN = GameObject.Find("Border_N");
+        GameObject bS = GameObject.Find("Border_S");
+        GameObject bE = GameObject.Find("Border_E");
+        GameObject bW = GameObject.Find("Border_W");
+        if (bN != null && bS != null && bE != null && bW != null)
+        {
+            cachedMinX = Mathf.Min(bW.transform.position.x, bE.transform.position.x) + 1f;
+            cachedMaxX = Mathf.Max(bW.transform.position.x, bE.transform.position.x) - 1f;
+            cachedMinZ = Mathf.Min(bS.transform.position.z, bN.transform.position.z) + 1f;
+            cachedMaxZ = Mathf.Max(bS.transform.position.z, bN.transform.position.z) - 1f;
+            cachedBoundsSceneName = activeSceneName;
+            hasCachedMapBounds = true;
+            minX = cachedMinX + margin;
+            maxX = cachedMaxX - margin;
+            minZ = cachedMinZ + margin;
+            maxZ = cachedMaxZ - margin;
+            return true;
+        }
+
+        // 3. Dự phòng Terrain hiện tại
+        if (Terrain.activeTerrain != null && Terrain.activeTerrain.terrainData != null)
+        {
+            Vector3 tPos = Terrain.activeTerrain.transform.position;
+            Vector3 tSize = Terrain.activeTerrain.terrainData.size;
+            cachedMinX = tPos.x;
+            cachedMaxX = tPos.x + tSize.x;
+            cachedMinZ = tPos.z;
+            cachedMaxZ = tPos.z + tSize.z;
+            cachedBoundsSceneName = activeSceneName;
+            hasCachedMapBounds = true;
+            minX = cachedMinX + margin;
+            maxX = cachedMaxX - margin;
+            minZ = cachedMinZ + margin;
+            maxZ = cachedMaxZ - margin;
+            return true;
+        }
+
+        minX = maxX = minZ = maxZ = 0f;
+        return false;
+    }
+
+    private static bool TryExtractWallsRect(Transform wallParent, out float minX, out float maxX, out float minZ, out float maxZ)
+    {
+        Transform n = wallParent.Find("Wall_North");
+        Transform s = wallParent.Find("Wall_South");
+        Transform e = wallParent.Find("Wall_East");
+        Transform w = wallParent.Find("Wall_West");
+        if (n != null && s != null && e != null && w != null)
+        {
+            float halfW = 2f;
+            BoxCollider wCol = w.GetComponent<BoxCollider>();
+            if (wCol != null) halfW = wCol.size.x * 0.5f;
+            float halfN = 2f;
+            BoxCollider nCol = n.GetComponent<BoxCollider>();
+            if (nCol != null) halfN = nCol.size.z * 0.5f;
+
+            minX = Mathf.Min(w.position.x, e.position.x) + halfW;
+            maxX = Mathf.Max(w.position.x, e.position.x) - halfW;
+            minZ = Mathf.Min(s.position.z, n.position.z) + halfN;
+            maxZ = Mathf.Max(s.position.z, n.position.z) - halfN;
+            return maxX > minX && maxZ > minZ;
+        }
+
+        minX = maxX = minZ = maxZ = 0f;
+        return false;
+    }
+
     Vector3 ClampToTerrainBounds(Vector3 pos)
     {
-        if (!constrainToTerrainBounds || Terrain.activeTerrain == null) return pos;
+        if (!constrainToTerrainBounds) return pos;
 
-        Vector3 tPos = Terrain.activeTerrain.transform.position;
-        Vector3 tSize = Terrain.activeTerrain.terrainData.size;
-
-        float minX = tPos.x + terrainBoundaryMargin;
-        float maxX = tPos.x + tSize.x - terrainBoundaryMargin;
-        float minZ = tPos.z + terrainBoundaryMargin;
-        float maxZ = tPos.z + tSize.z - terrainBoundaryMargin;
-
-        pos.x = Mathf.Clamp(pos.x, minX, maxX);
-        pos.z = Mathf.Clamp(pos.z, minZ, maxZ);
+        if (TryGetPlayableMapBounds(out float minX, out float maxX, out float minZ, out float maxZ, terrainBoundaryMargin))
+        {
+            pos.x = Mathf.Clamp(pos.x, minX, maxX);
+            pos.z = Mathf.Clamp(pos.z, minZ, maxZ);
+        }
         return pos;
     }
 

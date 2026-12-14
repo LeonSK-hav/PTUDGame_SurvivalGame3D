@@ -1498,8 +1498,8 @@ Transform:
   m_GameObject: {fileID: 100066}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.008430481, y: -0.034840584, z: 0.5442772}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.052215364, z: 0}
+  m_LocalScale: {x: 0.03927938, y: 0.03927938, z: 0.03927938}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 400064}
@@ -1519,10 +1519,10 @@ Animator:
   m_GameObject: {fileID: 100066}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: a59b9202cdb93394781b8e79c967d8a3, type: 3}
-  m_Controller: {fileID: 9100000, guid: c93855a59935d814ea0ea724f8bc6133, type: 2}
+  m_Controller: {fileID: 9100000, guid: 7d90079e69ac04c47bb6ec9a09f9e1db, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 1
+  m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
