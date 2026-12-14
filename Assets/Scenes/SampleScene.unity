@@ -7316,7 +7316,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 7
   m_TargetDisplay: 0
 --- !u!1 &184527461
 GameObject:
@@ -29227,7 +29227,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 2010000012}
         m_TargetAssemblyTypeName: PlayerStats, Assembly-CSharp
         m_MethodName: btnChangeNameClicked
         m_Mode: 1
@@ -47038,7 +47038,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -69778,7 +69778,7 @@ MonoBehaviour:
   btnChangeName: {fileID: 696311066}
   nameInputPanel: {fileID: 179587964}
   nameInputField: {fileID: 1451230711}
-  notificationPanel: {fileID: 0}
+  notificationPanel: {fileID: 417360193}
   coins: 1000
   baseMaxHp: 100
   baseDamage: 10
