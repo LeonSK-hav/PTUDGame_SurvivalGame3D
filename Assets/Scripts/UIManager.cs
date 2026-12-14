@@ -17,7 +17,7 @@ public class UIManager : MonoBehaviour
     public bool IsUIOpen => openUIPanels.Count > 0;
     public bool IsGameplayInputBlocked =>
         IsUIOpen || cursorOverride || Cursor.visible || Cursor.lockState != CursorLockMode.Locked;
-
+    private Coroutine notificationRoutine;
     public static GameObject FindSceneObject(Scene scene, params string[] objectPath)
     {
         if (!scene.IsValid() || objectPath == null || objectPath.Length == 0)
@@ -413,6 +413,95 @@ public class UIManager : MonoBehaviour
     public void SetButtonInteractable(Button button, bool isInteractable)
     {
         if (button != null) button.interactable = isInteractable;
+    }
+    #endregion
+    #region Quản lý Thông báo (Notification)
+    /// <summary>
+    /// Hiển thị một GameObject thông báo (chứa child Text/TMP_Text và child Image nền) trong số giây chỉ định.
+    /// </summary>
+    /// <param name="notificationRoot">GameObject cha của thông báo</param>
+    /// <param name="message">Nội dung thông báo</param>
+    /// <param name="duration">Thời gian hiển thị (giây)</param>
+    /// <param name="backgroundSprite">Ảnh nền tùy chọn (nếu truyền null sẽ giữ nguyên sprite hiện tại)</param>
+    /// <param name="useUnscaledTime">True nếu muốn đếm giờ ngay cả khi Time.timeScale = 0 (vd: đang Pause)</param>
+    public void ShowNotification(
+        GameObject notificationRoot,
+        string message,
+        float duration = 2.5f,
+        Sprite backgroundSprite = null,
+        bool useUnscaledTime = false)
+    {
+        if (notificationRoot == null)
+        {
+            return;
+        }
+
+        TMP_Text tmpText = notificationRoot.GetComponentInChildren<TMP_Text>(true);
+        Text legacyText = tmpText == null ? notificationRoot.GetComponentInChildren<Text>(true) : null;
+        Image bgImage = notificationRoot.GetComponentInChildren<Image>(true);
+
+        if (tmpText != null)
+        {
+            tmpText.text = message;
+        }
+        else if (legacyText != null)
+        {
+            legacyText.text = message;
+        }
+
+        if (bgImage != null && backgroundSprite != null)
+        {
+            bgImage.sprite = backgroundSprite;
+        }
+
+        if (notificationRoutine != null)
+        {
+            StopCoroutine(notificationRoutine);
+        }
+
+        notificationRoot.SetActive(true);
+        notificationRoutine = StartCoroutine(HideNotificationAfterDelay(notificationRoot, duration, useUnscaledTime));
+    }
+
+    /// <summary>
+    /// Ẩn ngay GameObject thông báo nếu đang hiển thị.
+    /// </summary>
+    public void HideNotification(GameObject notificationRoot)
+    {
+        if (notificationRoutine != null)
+        {
+            StopCoroutine(notificationRoutine);
+            notificationRoutine = null;
+        }
+
+        if (notificationRoot != null)
+        {
+            notificationRoot.SetActive(false);
+        }
+    }
+
+    private System.Collections.IEnumerator HideNotificationAfterDelay(
+        GameObject notificationRoot,
+        float duration,
+        bool useUnscaledTime)
+    {
+        float safeDuration = Mathf.Max(0f, duration);
+
+        if (useUnscaledTime)
+        {
+            yield return new WaitForSecondsRealtime(safeDuration);
+        }
+        else
+        {
+            yield return new WaitForSeconds(safeDuration);
+        }
+
+        if (notificationRoot != null)
+        {
+            notificationRoot.SetActive(false);
+        }
+
+        notificationRoutine = null;
     }
     #endregion
     

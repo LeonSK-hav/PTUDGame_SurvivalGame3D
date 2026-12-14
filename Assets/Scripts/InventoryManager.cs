@@ -21,7 +21,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     public Button btnUse;                        // btnUse
     public RectTransform inventoryPanelRect;     // Khung Panel tổng để kiểm tra vứt đồ ra ngoài
     public Transform canvasTransform;            // Canvas chính để chứa icon clone khi kéo thả
-
+    public GameObject notificationPanel;                   // Panel thông báo (UIManager sẽ dùng để hiển thị thông báo)
     [Header("Inventory Data")]
     public int totalSlots = 35;                  // Số ô trong lưới (35 ô)
     public List<InventorySlot> slots = new List<InventorySlot>();
@@ -755,11 +755,14 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
             if (!playerHealth.CanHeal)
             {
+                UIManager.Instance.ShowNotification(notificationPanel, "Health is full!", 3f);
                 Debug.Log("Máu của Player đã đầy, không thể sử dụng vật phẩm hồi máu.");
                 return false;
             }
 
             playerHealth.Heal(item.healAmount);
+            UIManager.Instance.ShowNotification(notificationPanel, $"Health restored to {playerHealth.CurrentHealth}!", 3f);
+
         }
 
         Debug.Log($"Đã sử dụng {item.itemName}. Tác dụng: Hồi {item.healAmount} HP.");
