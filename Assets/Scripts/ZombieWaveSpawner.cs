@@ -60,10 +60,21 @@ public class ZombieWaveSpawner : MonoBehaviour
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoBootstrapSpawner()
+    private static void RegisterSceneHook()
     {
-        Scene active = SceneManager.GetActiveScene();
-        if (!active.IsValid() || active.name == "StartScene")
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        AutoBootstrapSpawnerForScene(SceneManager.GetActiveScene());
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        AutoBootstrapSpawnerForScene(scene);
+    }
+
+    private static void AutoBootstrapSpawnerForScene(Scene active)
+    {
+        if (!active.IsValid() || !active.isLoaded || active.name == "StartScene")
             return;
 
         if (FindFirstObjectByType<PlayerController>() == null)

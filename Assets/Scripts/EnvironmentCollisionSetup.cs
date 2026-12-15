@@ -53,8 +53,9 @@ public static class EnvironmentCollisionSetup
 
     private static readonly string[] HouseStructureKeywords =
     {
-        "thehouse", "lowpolyhouse", "town_house", "ea_room", "house_comp",
-        "hangar", "warehouse", "controlroom", "assembled_tent", "tent_a"
+        "thehouse", "lowpolyhouse", "town_house", "town_building", "ea_room",
+        "house_comp", "outbuilding", "convenience", "hangar", "warehouse",
+        "controlroom", "assembled_tent", "tent_a"
     };
 
     private static readonly List<Bounds> houseNoZombieBounds = new List<Bounds>();

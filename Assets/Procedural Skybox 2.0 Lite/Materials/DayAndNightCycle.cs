@@ -1,5 +1,6 @@
 using System.Collections; // Dùng IEnumerator và Coroutine để tạo hiệu ứng nhấp nháy cảnh báo.
 using UnityEngine; // Dùng các kiểu dữ liệu và hàm cơ bản của Unity.
+using UnityEngine.SceneManagement;
 using TMPro; // Dùng TextMeshProUGUI để điều khiển chữ trên giao diện.
 
 public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh sáng, bầu trời và cảnh báo ngày đêm.
@@ -84,6 +85,18 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void RegisterSceneHook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        AutoEnsureDayAndNightInScene();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        AutoEnsureDayAndNightInScene();
+    }
+
     private static void AutoEnsureDayAndNightInScene()
     {
         if (Instance != null) return;

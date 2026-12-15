@@ -1,0 +1,278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91e84dcfbb500ec498f4b77e8932e165, type: 3}
+  m_Name: Map248AssetCatalog
+  m_EditorClassIdentifier: 
+  worldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
+    type: 3}
+  slabFloor: {fileID: 8775592458993631494, guid: 501c3f41e52bb3d4e90ae3c44c06ad51,
+    type: 3}
+  slabRoof: {fileID: 4024926220734636189, guid: 6fdf4b8f515745548bdd9822d7c4533c,
+    type: 3}
+  slabCeiling: {fileID: 3481523595596438444, guid: d3586972182c6f440b3b92e077db9e7c,
+    type: 3}
+  wallStraight: {fileID: 7967784019373858814, guid: cdca17bf241e5bb4291c88f777401f75,
+    type: 3}
+  wallWindow: {fileID: 5046999116991117655, guid: b92ea9614207fc245a43b00ab9c68727,
+    type: 3}
+  wallDoor: {fileID: 2141428006204594789, guid: 53f98539f44f7d84a992443e112f09b0,
+    type: 3}
+  wallColumn: {fileID: 3153734772740204829, guid: a6ba138fbf277e24e935f9ab6caf2321,
+    type: 3}
+  pavementStraight: {fileID: 5878376732817575286, guid: 924e01a8ca1133c45b9e1de00fe6f255,
+    type: 3}
+  pavementCorner: {fileID: 8100724226293578919, guid: ce92c701446735a4c9d73e243a06097e,
+    type: 3}
+  shopCounter: {fileID: 2087287792797819026, guid: 75345d67e3b1dd8428c610e28b618125,
+    type: 3}
+  shelf: {fileID: 205183498876670632, guid: 6ce04595caf2f32468e29dd65823b540, type: 3}
+  iceFreezer: {fileID: 4728003427372919760, guid: 27b57438763847d4faeaf558610c0369,
+    type: 3}
+  cashRegister: {fileID: 7177402512030881219, guid: b0cfac3eebc9cc14aab6be8839e98798,
+    type: 3}
+  gasLamp: {fileID: 9178393028773127124, guid: 7128a6c03680ab94b862f36b440a2e95, type: 3}
+  foodCan: {fileID: 561208723412902292, guid: 70f073a3085a24d42b6a567ae48f7b6b, type: 3}
+  sodaCan: {fileID: 8504652041839653192, guid: 843594ea20688014bbd396842d8968eb, type: 3}
+  waterBottle: {fileID: 282047075075488465, guid: 833e8b90cfe4259418c19cf3c6f928df,
+    type: 3}
+  house01a: {fileID: 4637899505770374537, guid: 7c41964487b21dc4997089d9294c86f1,
+    type: 3}
+  house02a: {fileID: 2694867359139682505, guid: 8df3daf84b58c4b4bb283bcedf5d9d62,
+    type: 3}
+  house03a: {fileID: 7732115209062666588, guid: 22585a2e94d83b7478b76483455dbd91,
+    type: 3}
+  house03b: {fileID: 1414805672330745005, guid: 94f76ea580cc3594e940ce929301f400,
+    type: 3}
+  house03c: {fileID: 6087335469338451081, guid: 127ca850a4457ad4b913ff6f1383d396,
+    type: 3}
+  admin01a: {fileID: 1028514134921774865, guid: 973a2e4b0c2a13a40ba626a250daa7f5,
+    type: 3}
+  admin01c: {fileID: 8675210761894433609, guid: b01076a2a7faafc498b4d32915506ee1,
+    type: 3}
+  convenience01a: {fileID: 6911338482596191799, guid: f3df55c9e6956194ba244818b4d1618c,
+    type: 3}
+  shed03b: {fileID: 1579027373018494, guid: c87007dce4305604eb0e7a8b8aebaee3, type: 3}
+  pentHouse01a: {fileID: 1612772587270166, guid: e2f8c4b2f75e8c24e87456a8117a1508,
+    type: 3}
+  roadCobble: {fileID: 1807949595683360, guid: 2db5cf884e24ae74ba5afa31151e2453, type: 3}
+  roadCobbleCorner: {fileID: 1865592852127908, guid: c4ed780c30c7f004b812e991fe6d7d48,
+    type: 3}
+  roadIsland: {fileID: 1348795007408830, guid: c8b8cb715a48ad741a381e3614f06b0e, type: 3}
+  asphaltLarge: {fileID: 2838290357934023587, guid: 5a7a354ea863f2247ada5882bd11ea49,
+    type: 3}
+  asphaltSmall: {fileID: 4294460562949668004, guid: 004a2547a05c9e54fa91c89ae374b5c9,
+    type: 3}
+  roadBarrier: {fileID: 179763264703771725, guid: 30666e47a539dba4191f9f77f319d2d4,
+    type: 3}
+  roadBollard: {fileID: 3101798362846901891, guid: 87d92246c0b16ab45b20865fc4ac0e45,
+    type: 3}
+  roadTire: {fileID: 2910157879169072175, guid: 2b67ceb53a17a0943a2bed5f5775ccca,
+    type: 3}
+  heavyFurnace: {fileID: 5537633816054338364, guid: 2951f8c69dd109c4485b3283d88e87f3,
+    type: 3}
+  warehouse1: {fileID: 2025857848762053032, guid: f9427844f41259342b63b992fa1ccd09,
+    type: 3}
+  silo1: {fileID: 3724478834489343149, guid: 410deb8a3425c56448b2c452227cc024, type: 3}
+  tankHorizontal1: {fileID: 6268766045365917012, guid: e8de02653fd05294d821285782d496bf,
+    type: 3}
+  forklift: {fileID: 6183426865336239301, guid: 9227cafe88cb83647a228187faec25fe,
+    type: 3}
+  palletInd: {fileID: 1483194163786236323, guid: a3e163254ad07054a8e848262c8761c8,
+    type: 3}
+  catwalk2x2: {fileID: 8725698754745069805, guid: 683a6c3b36bf6b84fbd22131da4d6677,
+    type: 3}
+  catwalkJunction: {fileID: 3171961994129699632, guid: 85b1e72eb31a78b41a86f3c86418b71e,
+    type: 3}
+  catwalkSupport2m: {fileID: 9041627920311060781, guid: 8da0b3d36690056488d2c03a23e33ab4,
+    type: 3}
+  railingDual: {fileID: 7207799293204955716, guid: 3b0d6e9130c8e6a498f49fa385619bdc,
+    type: 3}
+  pipe4m: {fileID: 2988228346599738861, guid: e0cce016560fdec43af36b2735e6678e, type: 3}
+  pipe2m: {fileID: 84898769989426998, guid: 8bf3e7c67c777f047b3d9e7aa541efc8, type: 3}
+  pipeValve: {fileID: 6151866283255138078, guid: d280bf268e3d48a4d95f3aea62c518b2,
+    type: 3}
+  pipeCorner: {fileID: 8722165334305274827, guid: 99feae991897b8740a57d740c8978bfa,
+    type: 3}
+  roadStraight: {fileID: 3408464597791154408, guid: ab67da764ccdf6445a26749434d15c99,
+    type: 3}
+  roadJunction: {fileID: 4988504235655308158, guid: db51d40e99a56674fb9e96ad3eeca5b1,
+    type: 3}
+  roadCorner: {fileID: 266036216557932639, guid: 73d659c18bc94e44c88a5c9cbac1c136,
+    type: 3}
+  terrainConcrete: {fileID: 1553732072755612445, guid: 3880729b303ecdf46a46195a16fc6936,
+    type: 3}
+  tower1: {fileID: 100000, guid: 5769e307597dac049b2c58d044c68ccf, type: 3}
+  tower4: {fileID: 100000, guid: a481fca80e54cde438e76f487a8927d2, type: 3}
+  tower5: {fileID: 100000, guid: 1f9b45769ce01d4408daeb63f09056a5, type: 3}
+  tower6: {fileID: 100002, guid: cca0058753075e5458ea85bbb31fba6a, type: 3}
+  tower7: {fileID: 100000, guid: fd20527190008914d9eaf9361d8527d0, type: 3}
+  tower8: {fileID: 100002, guid: 2fb067862b7d7a047a26854dabac3b44, type: 3}
+  tower9: {fileID: 100002, guid: 3ae7a06fa94487948a7097aa9f3b9de2, type: 3}
+  tower10: {fileID: 100002, guid: b8a295d661f39014da8773b74907ea80, type: 3}
+  barrelClosed: {fileID: 6800690333703492085, guid: 41d2cf6fa61ab7d49a842763be600249,
+    type: 3}
+  barrelOpen: {fileID: 1168924168375722410, guid: 64fa9b70bbeb6964fa2a2df094b8e78d,
+    type: 3}
+  canister: {fileID: 4009329966984602733, guid: 0f2d5ce1d5cb3a741a65c988a7f1ed22,
+    type: 3}
+  gasCylinder1: {fileID: 1607793125785285791, guid: 845771c8faf6ff848a08dc9973e39f41,
+    type: 3}
+  gasCylinder2: {fileID: 6855456404778989077, guid: ab3787f757082314fb65fb7ca4552c31,
+    type: 3}
+  pallet1: {fileID: 7544420449339507241, guid: 931aea578e9e7f7499b2987da9ed2fb0, type: 3}
+  pallet3: {fileID: 3308914722744996560, guid: 29abf24f5c3a0c346920490127e9b6d1, type: 3}
+  tentA: {fileID: 3918036935182654285, guid: b5991b8efe7e0044888b9058f6d3119f, type: 3}
+  assembledTentA: {fileID: 6544734768900415561, guid: 101ee0da20ef7b248ab197efd648e171,
+    type: 3}
+  bonfire: {fileID: 8475171451159580080, guid: 6046a64e832cdad44ac9e18fe66d19f1, type: 3}
+  workbench: {fileID: 4751309179195205155, guid: 405182fb1a70a9d4a8a4c06cae1e6b5f,
+    type: 3}
+  scrapMetal1: {fileID: 5124042311839069400, guid: 77ff5fc6b3b6f5a4cb0fe574d6726a93,
+    type: 3}
+  scrapMetal2: {fileID: 5790531758984005865, guid: 498ab23c9cbee7845b2c689473697044,
+    type: 3}
+  cement01: {fileID: 6576822161247775499, guid: e63c0883678c5ca4a80d34ae2165faa9,
+    type: 3}
+  woods02: {fileID: 6917073365472557711, guid: e59cb3c0308f45c4cac1274abf832b77, type: 3}
+  hummer003: {fileID: 4517289003729461897, guid: b673e78b6ab8a4d4ea5d2119b6724883,
+    type: 3}
+  tank006: {fileID: 5869730190961415835, guid: e62a92af76ad5d542aa6053c1b85171a, type: 3}
+  generator004: {fileID: 6986705336273268976, guid: 955e2c4d529ee664f80f507968393d06,
+    type: 3}
+  barrel005: {fileID: 3704268859260503580, guid: 313832c746488dd479b74d15e5d23359,
+    type: 3}
+  barrier004: {fileID: 2922746059179881892, guid: def0e163320110c43ae4288a8b20e1f2,
+    type: 3}
+  barrier008: {fileID: 7361209647199756971, guid: 13a3ca70a5c0d7c4d93a73af6f9086b5,
+    type: 3}
+  barrier015: {fileID: 8022352386622212306, guid: 220a396e92612b842b880ed1d9366ce0,
+    type: 3}
+  box003: {fileID: 4081489707648145027, guid: a2bc3c6d184ef5340b2c6b061e93d1ae, type: 3}
+  box005: {fileID: 7725771047163354471, guid: 719a7a88a40c0554286e23581d68e2d9, type: 3}
+  box022: {fileID: 4776164778304926540, guid: 8802d366f9ace284ab2f624d6bf09398, type: 3}
+  hedgehog001: {fileID: 4575118301624505845, guid: 585ece814c3aaca4289831e670ab538e,
+    type: 3}
+  tires001: {fileID: 3546568236154419588, guid: fefcbc8aa76a7c940a2e037b1394085c,
+    type: 3}
+  tent002: {fileID: 7517687138782213844, guid: 1f3b8ed346d9f334aa7516a8dcc012f7, type: 3}
+  tower003: {fileID: 1757073144890816982, guid: 0b1830e17e2032847911da5328b4cf6c,
+    type: 3}
+  trashBin: {fileID: 6389990076356770115, guid: e9dcab155b5654347b90d2b435a992a3,
+    type: 3}
+  trashCart: {fileID: 469650825304701907, guid: 70be6eeb08c5ae845948539c7779666e,
+    type: 3}
+  trashCartOpened: {fileID: 469650825304701907, guid: 414cadc8392ee89489bb741f0e5d2848,
+    type: 3}
+  trashBag: {fileID: 4474382198320302150, guid: 9cd1746789b311d4c9e0add4969236f1,
+    type: 3}
+  trashBagSpilled: {fileID: 4792798994960597699, guid: 9264a8901c8699b428aa09cbcff139a4,
+    type: 3}
+  trashGroup1: {fileID: 436672090603682644, guid: a59265b0b8220ae47ad181783f356e23,
+    type: 3}
+  trashGroup5: {fileID: 5254529852550547412, guid: 3da04da5b261a594eb3a0cd540585bb7,
+    type: 3}
+  trashGroup9: {fileID: 5767324359766777731, guid: a5a8048c3779dc640a256746ce776b0d,
+    type: 3}
+  trashPile1: {fileID: 5398278196126211313, guid: 061212a3f10dff94aa04101489475a9d,
+    type: 3}
+  trashPile2: {fileID: 372292419298398389, guid: ee3f5e0dc21460742a2bdcb3f48bbee3,
+    type: 3}
+  stain1: {fileID: 8916223081338445707, guid: 082b603ae59d51e43ba3b0162c77fb8f, type: 3}
+  stain2: {fileID: 8916223081338445707, guid: 95052ff9c7deef84ea646c1f2d659a54, type: 3}
+  flies: {fileID: 6301167998059662588, guid: 1f6ddcf71cdd6f34292571ad50d526c4, type: 3}
+  pine: {fileID: 8334609028737295118, guid: a07fccef257da45469e05b8746220e9e, type: 3}
+  sawtoothOak: {fileID: 5894985991780262650, guid: 22d09d82858254e4d93e8a422e5f3c40,
+    type: 3}
+  planeTree: {fileID: 4750640771319214790, guid: aa21227c5f669fb40bf7d9a76623e7f7,
+    type: 3}
+  ginkgoWood: {fileID: 3954395593401606647, guid: 5e0e1ee7467ad3c45a57a7aceb372eda,
+    type: 3}
+  cherryBlossom: {fileID: 3698641549931245303, guid: 2b57d84f021c24449b3c630bbf7d5236,
+    type: 3}
+  japaneseCedar: {fileID: 403774947235653595, guid: 9936dbb6c76a99645bbd4abefbfa08e6,
+    type: 3}
+  japaneseCypress: {fileID: 4763368029876409534, guid: 6bb80db86f6b5a44588108d8b11c70b9,
+    type: 3}
+  littleBamboo: {fileID: 6505104177268343355, guid: 72b836e1eb5686d458c329254f85fc00,
+    type: 3}
+  decayedWoodC: {fileID: 5375746388397249437, guid: 411f6aec73926a749b6bd9a5221acb53,
+    type: 3}
+  decayedWoodD: {fileID: 5775952914929765797, guid: d7de7b50155dde14684096c11820a8d7,
+    type: 3}
+  decayedWoodE: {fileID: 8085966203867175263, guid: 51737edd788341740876984e327c4ed5,
+    type: 3}
+  rockA: {fileID: 6589589321197375081, guid: 602ccec130b251d4c9c5fff1115837d1, type: 3}
+  rockB: {fileID: 8939889959042086964, guid: b74accf04fe71a443a5f6e8283d93481, type: 3}
+  rockC: {fileID: 5234649097835570323, guid: 516c00ef9c73820409f0e6510b228714, type: 3}
+  rockD: {fileID: 7099630695411934034, guid: 0c6d4a54254ea9e4d862c429a8136f19, type: 3}
+  bushA: {fileID: 6011036630121576164, guid: 0ec1c69bd47ad864f96cc2b516f6cd4b, type: 3}
+  bushB: {fileID: 2803505663424749585, guid: b273de0d6e5818a4cb3195ce4f376ccb, type: 3}
+  bushDryA: {fileID: 5784118704813857101, guid: 176a42107ce66c44aa74a67424591597,
+    type: 3}
+  fernA: {fileID: 2085449277718671952, guid: 6629880e46886724fa0107d3035304e6, type: 3}
+  grassA: {fileID: 398929321252300881, guid: 4e6885e0d11bd224fa27617a4657c329, type: 3}
+  grassDryA: {fileID: 8486787402013068894, guid: 9e8508e3025d9c844810b83c5607c09e,
+    type: 3}
+  heatherA: {fileID: 8267427934229748759, guid: cce04f533c148314abf74aff71206ec7,
+    type: 3}
+  map2Shirts:
+  - {fileID: 11400000, guid: 5890779bff2d13249a013b7866636a42, type: 2}
+  - {fileID: 11400000, guid: 5e7e10765a23c38449f4c7b246bf918d, type: 2}
+  - {fileID: 11400000, guid: ba73ab43537dc464aa7a18349f36456f, type: 2}
+  - {fileID: 11400000, guid: e9e3ac5bbd47b3040afaad6bcf8e379a, type: 2}
+  map2Pants:
+  - {fileID: 11400000, guid: eda523a2e4c58cb4db79f1c2683e6db5, type: 2}
+  - {fileID: 11400000, guid: bb322d729c442b04e9e785e9c15687b1, type: 2}
+  - {fileID: 11400000, guid: a29c38170c6dec44e8cbecf95633ac9b, type: 2}
+  map2ShotgunAmmo:
+  - {fileID: 11400000, guid: 3c18038f493ec064b902c214e2ee5576, type: 2}
+  map2Weapons:
+  - {fileID: 11400000, guid: 9f817aacc542f0a4f985acccf9f11f98, type: 2}
+  - {fileID: 11400000, guid: 4093de2cdaa9b7b44b1518250b91e2c5, type: 2}
+  - {fileID: 11400000, guid: 164150657b5628248a73ed7ab18e58c7, type: 2}
+  map2Food:
+  - {fileID: 11400000, guid: faf0d4cab92caaf4c95345f8c43d2090, type: 2}
+  - {fileID: 11400000, guid: f1a2618cb60457547ba93fc91233d8b8, type: 2}
+  - {fileID: 11400000, guid: 717837e8a98a37144be3aa70006d17a2, type: 2}
+  - {fileID: 11400000, guid: f958e22d0990886498b66000738249ba, type: 2}
+  map4Helmets:
+  - {fileID: 11400000, guid: e5ad536b859c69c44b2bafb09bc18edb, type: 2}
+  - {fileID: 11400000, guid: 006f48b60011e7f4b9e61cb236649686, type: 2}
+  - {fileID: 11400000, guid: aae9783bce999aa42bcae671d929cb41, type: 2}
+  - {fileID: 11400000, guid: db493d5643bbe2a43827f674d86d457c, type: 2}
+  - {fileID: 11400000, guid: 6b0279405c14e1446b848e5fa323afb8, type: 2}
+  - {fileID: 11400000, guid: 489892a4ad9a1dd4bb944ead205dabea, type: 2}
+  - {fileID: 11400000, guid: aea3584d402e6744488a896dbe4faabb, type: 2}
+  map4Boots:
+  - {fileID: 11400000, guid: 6bc11c0357bd65248a5e6a0877b3755f, type: 2}
+  - {fileID: 11400000, guid: 187584a4e1d6b274b9dc113f2c1daedc, type: 2}
+  - {fileID: 11400000, guid: cd2e7177cfc994c4eaf9e176c6e91457, type: 2}
+  - {fileID: 11400000, guid: f351eb07b35d9cf4c90708ff539fcef0, type: 2}
+  map4Supplies:
+  - {fileID: 11400000, guid: f0d069fdc5453514195d4b422521047c, type: 2}
+  - {fileID: 11400000, guid: 3c18038f493ec064b902c214e2ee5576, type: 2}
+  - {fileID: 11400000, guid: 76eba66751dc1284b96be350e1ffbfa9, type: 2}
+  - {fileID: 11400000, guid: faf0d4cab92caaf4c95345f8c43d2090, type: 2}
+  map8HeavyAmmo:
+  - {fileID: 11400000, guid: cd020b10e29d3ee4fb9e4f7f575ae730, type: 2}
+  - {fileID: 11400000, guid: aaac314e220ceba429c5b93eb99c7c70, type: 2}
+  - {fileID: 11400000, guid: 3c18038f493ec064b902c214e2ee5576, type: 2}
+  map8HeavyWeapons:
+  - {fileID: 11400000, guid: 6a8e44b032b49c3429ab0950787cdca4, type: 2}
+  - {fileID: 11400000, guid: 33bdf4160b4efee4ebe72864aa4b1fe1, type: 2}
+  - {fileID: 11400000, guid: a4796442114cb904ea9a5a26ff884ee3, type: 2}
+  - {fileID: 11400000, guid: 33a75718f864215419d725d661c46ddd, type: 2}
+  - {fileID: 11400000, guid: 8e4027d211d57e749b638de3314e7115, type: 2}
+  map8Supplies:
+  - {fileID: 11400000, guid: f223d56d43ee44b419a7d00bb61fd9b8, type: 2}
+  - {fileID: 11400000, guid: 4840565fbd2e9c34981776e5f7a854d2, type: 2}
+  - {fileID: 11400000, guid: faf0d4cab92caaf4c95345f8c43d2090, type: 2}
