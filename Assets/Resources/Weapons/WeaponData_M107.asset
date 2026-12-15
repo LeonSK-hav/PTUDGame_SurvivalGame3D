@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: M107
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: 8bc349c331c06a34da2c2d6bbceb8c88, type: 3}
-  requiredLevel: 2
+  requiredLevel: 45
   damage: 90
   fireRate: 1.4
   range: 250

@@ -52,6 +52,17 @@ public class GameProgressManager : MonoBehaviour
     public readonly HashSet<string> visitedMapIds = new HashSet<string>();
     public readonly HashSet<string> collectedKeyIds = new HashSet<string>();
     public readonly HashSet<string> defeatedBossKeys = new HashSet<string>();
+    [Serializable]
+    public class SceneZombieState
+    {
+        public bool hasInitialized;
+        public int lastSpawnedDay;
+        public int aliveNormal;
+        public int aliveMedium;
+        public int aliveBoss;
+    }
+
+    public readonly Dictionary<string, SceneZombieState> sceneZombieStates = new Dictionary<string, SceneZombieState>();
     public int totalZombiesKilled = 0;
     public int currentEpisodeIndex = 0;
     public readonly Dictionary<string, int> questObjectiveProgress = new Dictionary<string, int>();
@@ -143,6 +154,29 @@ public class GameProgressManager : MonoBehaviour
         return visitedMapIds.Add(mapId);
     }
 
+    public bool TryGetSceneZombieState(string sceneName, out SceneZombieState state)
+    {
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            state = null;
+            return false;
+        }
+        return sceneZombieStates.TryGetValue(sceneName, out state);
+    }
+
+    public void SaveSceneZombieState(string sceneName, bool initialized, int lastDay, int normal, int medium, int boss)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return;
+        sceneZombieStates[sceneName] = new SceneZombieState
+        {
+            hasInitialized = initialized,
+            lastSpawnedDay = lastDay,
+            aliveNormal = Mathf.Max(0, normal),
+            aliveMedium = Mathf.Max(0, medium),
+            aliveBoss = Mathf.Max(0, boss)
+        };
+    }
+
     public void ResetAllProgress()
     {
         hasSavedState = false;
@@ -156,6 +190,7 @@ public class GameProgressManager : MonoBehaviour
         collectedKeyIds.Clear();
         defeatedBossKeys.Clear();
         totalZombiesKilled = 0;
+        sceneZombieStates.Clear();
         currentEpisodeIndex = 0;
         questObjectiveProgress.Clear();
     }
@@ -228,6 +263,11 @@ public class GameProgressManager : MonoBehaviour
                     savedWeaponSlots[i] = default;
                 }
             }
+        }
+
+        if (ZombieWaveSpawner.Instance != null)
+        {
+            ZombieWaveSpawner.Instance.SaveStateToProgressManager();
         }
 
         hasSavedState = true;

@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: M249
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: 9d09751aa60b9b04aa62510a2d466722, type: 3}
-  requiredLevel: 2
+  requiredLevel: 40
   damage: 18
   fireRate: 0.08
   range: 150

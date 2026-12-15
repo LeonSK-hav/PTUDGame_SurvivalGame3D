@@ -17,7 +17,7 @@ MonoBehaviour:
   itemType: 2
   Price: 300
   equipmentType: 1
-  requiredLevel: 1
+  requiredLevel: 28
   scope: 10
   ammoType: 2
   worldItemPrefab: {fileID: 3703905985481644200, guid: 3c6cc1e50b2b0e64db727daf2ee7a587,

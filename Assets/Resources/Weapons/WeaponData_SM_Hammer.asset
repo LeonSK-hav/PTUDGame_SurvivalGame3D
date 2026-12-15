@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: SM_Hammer
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: 076a79e14dc92ef44b70001a796f79b2, type: 3}
-  requiredLevel: 1
+  requiredLevel: 6
   damage: 35
   fireRate: 0.75
   range: 2

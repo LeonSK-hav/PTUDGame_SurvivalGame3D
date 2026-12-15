@@ -26,6 +26,8 @@ public class ZombieAI : MonoBehaviour
     public bool isEnraged = false;         // Trạng thái Cuồng Nộ (dành cho Boss khi máu < 50%)
     [Tooltip("Vật phẩm Thẻ / Chìa khóa chắc chắn rơi ra khi Boss này chết (vẫn rớt dù Drop Pool trống)")]
     public ItemData guaranteedBossDropItem;
+    [Tooltip("Vật phẩm phụ chắc chắn rơi ra (VD: Card_Security ở Boss Map 9)")]
+    public ItemData secondaryBossDropItem;
     private bool hasCalledHorde = false;
 
     [Header("Target & Movement")]
@@ -1577,13 +1579,27 @@ public class ZombieAI : MonoBehaviour
 
     private void EnsureDropPoolLoaded()
     {
-        if (availableDropPool != null && availableDropPool.Length > 0 && defaultWorldItemPrefab != null)
+        bool hasPool = availableDropPool != null && availableDropPool.Length > 0;
+        bool hasEquipment = false;
+        if (hasPool)
+        {
+            for (int i = 0; i < availableDropPool.Length; i++)
+            {
+                if (IsEquipment(availableDropPool[i]))
+                {
+                    hasEquipment = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasPool && hasEquipment && defaultWorldItemPrefab != null)
         {
             return;
         }
 
 #if UNITY_EDITOR
-        if (availableDropPool == null || availableDropPool.Length == 0)
+        if (!hasPool || !hasEquipment)
         {
             string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Items" });
             List<ItemData> loadedList = new List<ItemData>();
@@ -1677,6 +1693,16 @@ public class ZombieAI : MonoBehaviour
             }
         }
 
+        if (secondaryBossDropItem != null)
+        {
+            InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>();
+            if (inv == null || inv.GetItemCount(secondaryBossDropItem) <= 0)
+            {
+                SpawnDroppedWorldItem(secondaryBossDropItem, 1, 0);
+                Debug.Log($"<color=yellow><b>[Boss Drop] {GetZombieDisplayName()} đã rơi thẻ phụ: {secondaryBossDropItem.itemName}!</b></color>");
+            }
+        }
+
         if (!enableItemDrop) return;
 
         EnsureDropPoolLoaded();
@@ -1697,10 +1723,12 @@ public class ZombieAI : MonoBehaviour
         }
 
         List<string> droppedNames = new List<string>();
+        int bossGunsDropped = 0;
+        int bossMeleesDropped = 0;
 
         for (int i = 0; i < dropCount; i++)
         {
-            ItemData selectedItem = SelectDropItem(zombieType);
+            ItemData selectedItem = SelectDropItem(zombieType, i, ref bossGunsDropped, ref bossMeleesDropped);
             if (selectedItem == null) continue;
 
             // Xác định số lượng của vật phẩm rơi
@@ -1823,48 +1851,42 @@ public class ZombieAI : MonoBehaviour
         switch (type)
         {
             case ZombieType.Boss:
-                // Boss Zombie: Rơi nhiều nhất, chắc chắn có đồ từ 1 đến 4 món (Max = 4)
-                // 1 món: 5%, 2 món: 30%, 3 món: 35%, 4 món: 30%
-                if (roll < 0.05f) count = 1;
-                else if (roll < 0.35f) count = 2;
-                else if (roll < 0.70f) count = 3;
+                // Boss Zombie: Rơi 2 đến 4 món (chắc chắn có đồ)
+                // 2 món: 50%, 3 món: 35%, 4 món: 15%
+                if (roll < 0.50f) count = 2;
+                else if (roll < 0.85f) count = 3;
                 else count = 4;
                 break;
 
             case ZombieType.Medium:
-                // Medium Zombie: Rơi từ 0 đến 3 món (90% rơi đồ, 10% trắng tay)
-                // 0 món: 10%, 1 món: 40%, 2 món: 35%, 3 món: 15%
-                if (roll < 0.10f) count = 0;
-                else if (roll < 0.50f) count = 1;
-                else if (roll < 0.85f) count = 2;
-                else count = 3;
+                // Medium Zombie: 30% không rơi, 55% rơi 1 món, 15% rơi 2 món
+                if (roll < 0.30f) count = 0;
+                else if (roll < 0.85f) count = 1;
+                else count = 2;
                 break;
 
             default: // Normal
-                // Normal Zombie: Rơi ít nhất, từ 0 đến 2 món (60% rơi đồ, 40% không rơi)
-                // 0 món: 40%, 1 món: 45%, 2 món: 15%
-                if (roll < 0.40f) count = 0;
-                else if (roll < 0.85f) count = 1;
-                else count = 2;
+                // Normal Zombie: 60% không rơi đồ, 40% rơi 1 món
+                count = roll < 0.60f ? 0 : 1;
                 break;
         }
 
         return Mathf.Clamp(count, 0, maxDropLimit);
     }
 
-    ItemData SelectDropItem(ZombieType type)
+    ItemData SelectDropItem(ZombieType type, int slotIndex, ref int bossGunsDropped, ref int bossMeleesDropped)
     {
-        // 1. Phân loại toàn bộ item trong availableDropPool theo 4 cấp bậc (từ thấp đến cao):
-        // Thức ăn (Food) -> Đạn (Ammo) -> Vũ khí (Weapon) -> Trang bị (Equipment)
+        // 1. Phân loại toàn bộ item trong availableDropPool
         List<ItemData> equipmentList = new List<ItemData>();
-        List<ItemData> weaponList = new List<ItemData>();
+        List<ItemData> meleeWeaponList = new List<ItemData>();
+        List<ItemData> gunWeaponList = new List<ItemData>();
         List<ItemData> ammoList = new List<ItemData>();
         List<ItemData> foodList = new List<ItemData>();
 
         for (int i = 0; i < availableDropPool.Length; i++)
         {
             ItemData item = availableDropPool[i];
-            if (item == null) continue;
+            if (item == null || item.isKeyItem || !item.isTradeable) continue;
 
             if (IsEquipment(item))
             {
@@ -1872,7 +1894,10 @@ public class ZombieAI : MonoBehaviour
             }
             else if (IsWeapon(item))
             {
-                weaponList.Add(item);
+                if (item.ammoType != AmmoType.None)
+                    gunWeaponList.Add(item);
+                else
+                    meleeWeaponList.Add(item);
             }
             else if (IsAmmo(item))
             {
@@ -1884,66 +1909,93 @@ public class ZombieAI : MonoBehaviour
             }
         }
 
-        // 2. Duyệt tỉ lệ THEO CHIỀU TỪ TRÊN XUỐNG DƯỚI (Top-Down Evaluation)
-        // Trang bị (Level cao nhất) -> Vũ khí -> Đạn -> Thức ăn (Level thấp nhất)
-        // Chất lượng phụ thuộc vào Cấp độ Zombie (Boss > Medium > Normal)
-
-        float equipChance = 0.015f;
-        float weaponChance = 0.08f;
-        float ammoChance = 0.35f;
-
-        switch (type)
-        {
-            case ZombieType.Boss:
-                equipChance = 0.30f;   // Boss: 30% cơ hội nổ Trang bị xịn
-                weaponChance = 0.55f;  // Nếu hụt trang bị, 55% nổ Vũ khí hạng nặng
-                ammoChance = 0.60f;    // Nếu hụt vũ khí, 60% nổ nhiều Đạn
-                break;
-
-            case ZombieType.Medium:
-                equipChance = 0.10f;   // Medium: 10% cơ hội Trang bị
-                weaponChance = 0.30f;  // 30% cơ hội Vũ khí
-                ammoChance = 0.50f;    // 50% cơ hội Đạn
-                break;
-
-            default: // Normal
-                equipChance = 0.015f;  // Normal: 1.5% cơ hội Trang bị (cực hiếm)
-                weaponChance = 0.08f;  // 8% cơ hội Vũ khí (hiếm)
-                ammoChance = 0.35f;    // 35% cơ hội Đạn
-                break;
-        }
-
         List<ItemData> targetList = null;
 
-        // BƯỚC 1: Duyệt Trang bị (Cao nhất)
-        if (equipmentList.Count > 0 && Random.value < equipChance)
+        if (type == ZombieType.Boss)
         {
-            targetList = equipmentList;
+            // Boss: Slot đầu tiên auto rớt 1 Súng (tối đa 1 súng); các slot sau tối đa 1 Cận chiến, còn lại Đạn / Trang bị / Đồ ăn
+            if (slotIndex == 0 && bossGunsDropped < 1 && gunWeaponList.Count > 0)
+            {
+                targetList = gunWeaponList;
+                bossGunsDropped++;
+            }
+            else
+            {
+                float r = Random.value;
+                if (bossMeleesDropped < 1 && meleeWeaponList.Count > 0 && r < 0.30f)
+                {
+                    targetList = meleeWeaponList;
+                    bossMeleesDropped++;
+                }
+                else if (equipmentList.Count > 0 && r < 0.60f)
+                {
+                    targetList = equipmentList;
+                }
+                else if (ammoList.Count > 0 && r < 0.88f)
+                {
+                    targetList = ammoList;
+                }
+                else if (foodList.Count > 0)
+                {
+                    targetList = foodList;
+                }
+            }
         }
-        // BƯỚC 2: Duyệt Vũ khí (Kế tiếp)
-        else if (weaponList.Count > 0 && Random.value < weaponChance)
+        else if (type == ZombieType.Medium)
         {
-            targetList = weaponList;
+            // Medium: 35% Đồ ăn, 35% Đạn, 18% Trang bị, 12% Vũ khí (70% cận chiến / 30% súng)
+            float r = Random.value;
+            if (r < 0.12f && (meleeWeaponList.Count > 0 || gunWeaponList.Count > 0))
+            {
+                bool pickMelee = meleeWeaponList.Count > 0 && (gunWeaponList.Count == 0 || Random.value < 0.70f);
+                targetList = pickMelee ? meleeWeaponList : gunWeaponList;
+            }
+            else if (r < 0.30f && equipmentList.Count > 0)
+            {
+                targetList = equipmentList;
+            }
+            else if (r < 0.65f && ammoList.Count > 0)
+            {
+                targetList = ammoList;
+            }
+            else if (foodList.Count > 0)
+            {
+                targetList = foodList;
+            }
         }
-        // BƯỚC 3: Duyệt Đạn (Kế tiếp)
-        else if (ammoList.Count > 0 && Random.value < ammoChance)
+        else // Normal: Trong 40% có đồ -> 20% Đồ ăn (50%), 15% Đạn (37.5%), 3% Trang bị (7.5%), 2% Vũ khí (5%)
         {
-            targetList = ammoList;
+            float r = Random.value;
+            if (r < 0.05f && (meleeWeaponList.Count > 0 || gunWeaponList.Count > 0))
+            {
+                bool pickMelee = meleeWeaponList.Count > 0 && (gunWeaponList.Count == 0 || Random.value < 0.75f);
+                targetList = pickMelee ? meleeWeaponList : gunWeaponList;
+            }
+            else if (r < 0.125f && equipmentList.Count > 0)
+            {
+                targetList = equipmentList;
+            }
+            else if (r < 0.50f && ammoList.Count > 0)
+            {
+                targetList = ammoList;
+            }
+            else if (foodList.Count > 0)
+            {
+                targetList = foodList;
+            }
         }
-        // BƯỚC 4: Duyệt Thức ăn (Cơ bản nhất)
-        else if (foodList.Count > 0)
+
+        if (targetList == null || targetList.Count == 0)
         {
-            targetList = foodList;
-        }
-        else
-        {
-            // Dự phòng nếu các list trên đều rỗng thì dùng bất kỳ item nào có sẵn
-            targetList = new List<ItemData>(availableDropPool);
+            if (foodList.Count > 0) targetList = foodList;
+            else if (ammoList.Count > 0) targetList = ammoList;
+            else if (equipmentList.Count > 0) targetList = equipmentList;
+            else targetList = new List<ItemData>(availableDropPool);
         }
 
         if (targetList == null || targetList.Count == 0) return null;
 
-        // 3. TÍNH TỈ LỆ TRONG MỖI LOẠI DỰA THEO GIÁ TIỀN (Price Weighting)
+        // Tính tỉ lệ trong mỗi loại dựa theo giá tiền
         return PickItemByPriceWeight(targetList, type);
     }
 

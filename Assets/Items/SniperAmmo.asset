@@ -19,7 +19,7 @@ MonoBehaviour:
   equipmentType: 0
   requiredLevel: 1
   scope: 0
-  ammoType: 0
+  ammoType: 4
   worldItemPrefab: {fileID: 1887081423840747996, guid: 213c6f6165f049f4ba10220de5f9d2de,
     type: 3}
   healAmount: 25

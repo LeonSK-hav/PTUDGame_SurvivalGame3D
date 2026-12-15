@@ -9,10 +9,17 @@ public class PlayerLevelSystem : MonoBehaviour
     public event System.Action<int> OnLevelChanged;
 
     [Header("Level Settings")]
+    public int maxLevel = 50;
     public int level = 1;
     public float currentExp = 0f;
     public float expToNextLevel = 100f;
     public int CurrentLevel => level;
+
+    public static float GetExpRequiredForLevel(int currentLv)
+    {
+        int delta = Mathf.Max(0, currentLv - 1);
+        return 100f + 35f * delta + 2f * delta * delta;
+    }
 
     [Header("UI References")]
     public Slider expSlider;
@@ -31,9 +38,10 @@ public class PlayerLevelSystem : MonoBehaviour
         }
 
         Instance = this;
-        level = Mathf.Max(1, level);
-        currentExp = Mathf.Max(0f, currentExp);
-        expToNextLevel = Mathf.Max(1f, expToNextLevel);
+        maxLevel = Mathf.Max(1, maxLevel);
+        level = Mathf.Clamp(level, 1, maxLevel);
+        expToNextLevel = GetExpRequiredForLevel(level);
+        currentExp = level >= maxLevel ? expToNextLevel : Mathf.Clamp(currentExp, 0f, expToNextLevel);
         playerStats = GetComponent<PlayerStats>();
         playerHealth = GetComponent<PlayerHealth>();
 
@@ -69,11 +77,23 @@ public class PlayerLevelSystem : MonoBehaviour
             return;
         }
 
+        if (level >= maxLevel)
+        {
+            currentExp = expToNextLevel;
+            UpdateLevelUI();
+            return;
+        }
+
         currentExp += amount;
-        while (currentExp >= expToNextLevel)
+        while (level < maxLevel && currentExp >= expToNextLevel)
         {
             currentExp -= expToNextLevel;
             LevelUp();
+        }
+
+        if (level >= maxLevel)
+        {
+            currentExp = expToNextLevel;
         }
         UpdateLevelUI();
     }
@@ -85,8 +105,8 @@ public class PlayerLevelSystem : MonoBehaviour
 
     private void LevelUp()
     {
-        level++;
-        expToNextLevel = Mathf.Round(expToNextLevel * 1.2f);
+        level = Mathf.Min(maxLevel, level + 1);
+        expToNextLevel = GetExpRequiredForLevel(level);
         currentExp = Mathf.Round(currentExp);
 
         if (playerStats != null)
@@ -113,29 +133,31 @@ public class PlayerLevelSystem : MonoBehaviour
 
     public void RestoreLevelState(int savedLevel, float savedExp, float savedExpToNext)
     {
-        level = Mathf.Max(1, savedLevel);
-        currentExp = Mathf.Max(0f, savedExp);
-        expToNextLevel = Mathf.Max(1f, savedExpToNext);
+        level = Mathf.Clamp(savedLevel, 1, maxLevel);
+        expToNextLevel = GetExpRequiredForLevel(level);
+        currentExp = level >= maxLevel ? expToNextLevel : Mathf.Clamp(savedExp, 0f, expToNextLevel);
         UpdateLevelUI();
         OnLevelChanged?.Invoke(level);
     }
 
     public void UpdateLevelUI()
     {
+        bool isMax = level >= maxLevel;
+
         if (expSlider != null)
         {
-            expSlider.maxValue = expToNextLevel;
-            expSlider.value = currentExp;
+            expSlider.maxValue = Mathf.Max(1f, expToNextLevel);
+            expSlider.value = isMax ? expSlider.maxValue : currentExp;
         }
 
         if (expText != null)
         {
-            expText.text = $"{Mathf.FloorToInt(currentExp)} / {Mathf.RoundToInt(expToNextLevel)}";
+            expText.text = isMax ? "MAX" : $"{Mathf.FloorToInt(currentExp)} / {Mathf.RoundToInt(expToNextLevel)}";
         }
 
         if (levelText != null)
         {
-            levelText.text = $"Lv.{level}";
+            levelText.text = isMax ? $"Lv.{level} (MAX)" : $"Lv.{level}";
         }
     }
 

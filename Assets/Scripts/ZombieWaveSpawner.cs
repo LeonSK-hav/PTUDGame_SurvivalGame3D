@@ -16,8 +16,8 @@ public class ZombieWaveSpawner : MonoBehaviour
     public bool spawnInitialWaveOnStart = true;
     public float cornerInsetFromWall = 8f;
     public float minSpawnDistanceFromPlayer = 18f;
-    public int maxAliveZombies = 90;
-    public int maxAliveZombiesKeyMap = 115;
+    public int maxAliveZombies = 50;
+    public int maxAliveZombiesKeyMap = 85;
 
     [Header("4 Corner Spawn Points (Tự động tìm hoặc tạo ở 4 góc tường)")]
     public Transform[] cornerSpawnPoints = new Transform[4];
@@ -34,6 +34,7 @@ public class ZombieWaveSpawner : MonoBehaviour
         public int maxCornerWave;
         public int initialRoamCount;
         public int maxAliveCap;
+        public int maxRandomBossPerMap;
         public float hpMultiplier;
         public float damageMultiplier;
         public float expMultiplier;
@@ -131,9 +132,32 @@ public class ZombieWaveSpawner : MonoBehaviour
 
         CacheSharedReferencesFromSceneOrDb();
         EnsureFourCornerSpawnPoints();
-        DiversifyExistingSceneZombies();
 
+        string sceneName = SceneManager.GetActiveScene().name;
         int currentDay = DayAndNightCycle.Instance != null ? DayAndNightCycle.Instance.CurrentDay : 1;
+
+        if (GameProgressManager.Instance != null &&
+            GameProgressManager.Instance.TryGetSceneZombieState(sceneName, out var savedState) &&
+            savedState != null &&
+            savedState.hasInitialized)
+        {
+            DiversifyExistingSceneZombies(clearRegularSceneZombies: true);
+            RestoreSavedZombies(savedState, currentDay);
+            lastSpawnedDay = savedState.lastSpawnedDay;
+
+            if (currentDay > lastSpawnedDay)
+            {
+                lastSpawnedDay = currentDay;
+                SpawnWaveAtCorners(currentDay, isInitialWave: false);
+            }
+
+            SpawnZombieAnimalsAcrossMap(currentDay, isInitialWave: true);
+            SaveStateToProgressManager();
+            yield break;
+        }
+
+        DiversifyExistingSceneZombies(clearRegularSceneZombies: false);
+
         lastSpawnedDay = currentDay;
 
         if (spawnInitialWaveOnStart)
@@ -144,6 +168,84 @@ public class ZombieWaveSpawner : MonoBehaviour
 
         // Sinh thêm các Zombie Động Vật rải khắp map để cung cấp nguồn thịt (Meat) cho người chơi
         SpawnZombieAnimalsAcrossMap(currentDay, isInitialWave: true);
+        SaveStateToProgressManager();
+    }
+
+    public void SaveStateToProgressManager()
+    {
+        if (GameProgressManager.Instance == null || !hasInitializedMap)
+            return;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        int normal = 0, medium = 0, boss = 0;
+        ZombieAI[] all = FindObjectsByType<ZombieAI>(FindObjectsSortMode.None);
+        for (int i = 0; i < all.Length; i++)
+        {
+            ZombieAI z = all[i];
+            if (z == null || z.isZombieAnimal || z.currentHealth <= 0) continue;
+            if (z.guaranteedBossDropItem != null) continue; // Named Key Boss được quản lý riêng qua defeatedBossKeys
+
+            switch (z.zombieType)
+            {
+                case ZombieType.Boss: boss++; break;
+                case ZombieType.Medium: medium++; break;
+                default: normal++; break;
+            }
+        }
+
+        GameProgressManager.Instance.SaveSceneZombieState(sceneName, true, lastSpawnedDay, normal, medium, boss);
+    }
+
+    private void RestoreSavedZombies(GameProgressManager.SceneZombieState savedState, int currentDay)
+    {
+        if (savedState == null) return;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        int playerLevel = PlayerLevelSystem.Instance != null
+            ? Mathf.Clamp(PlayerLevelSystem.Instance.CurrentLevel, 1, 50)
+            : 1;
+        MapDistributionProfile profile = GetDistributionProfileForScene(sceneName, playerLevel);
+
+        ZombieSkinDatabase db = ZombieSkinDatabase.Load();
+        Transform playerTransform = FindPlayerTransform();
+        PlayerHealth playerHealth = playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealth>() : FindFirstObjectByType<PlayerHealth>();
+
+        int totalToRestore = savedState.aliveNormal + savedState.aliveMedium + savedState.aliveBoss;
+        if (totalToRestore <= 0) return;
+
+        List<ZombieSkinEntry> balancedPool = db != null
+            ? db.BuildBalancedSkinSequence(sceneName, ZombieType.Normal, totalToRestore + 8)
+            : null;
+        int skinCursor = 0;
+
+        int cap = Mathf.Max(1, profile.maxAliveCap);
+        int aliveNow = CountAliveZombies();
+        int slotsLeft = Mathf.Max(0, cap - aliveNow);
+
+        void SpawnTierBatch(ZombieType tier, int count)
+        {
+            for (int i = 0; i < count && slotsLeft > 0; i++)
+            {
+                if (!TryFindRandomMapWideSpawnPos(playerTransform, out Vector3 pos))
+                {
+                    Transform corner = PickValidCornerSpawnPoint(playerTransform);
+                    if (corner == null) continue;
+                    pos = SnapPointToWalkableMap(corner.position + new Vector3(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f)));
+                }
+
+                ZombieSkinEntry skin = PickBalancedOrTierSkin(db, sceneName, tier, balancedPool, ref skinCursor);
+                if (CreateSpawnedZombie(pos, tier, profile, skin, playerTransform, playerHealth, currentDay, i + 1) != null)
+                {
+                    slotsLeft--;
+                }
+            }
+        }
+
+        SpawnTierBatch(ZombieType.Boss, Mathf.Min(savedState.aliveBoss, Mathf.Max(0, profile.maxRandomBossPerMap)));
+        SpawnTierBatch(ZombieType.Medium, savedState.aliveMedium);
+        SpawnTierBatch(ZombieType.Normal, savedState.aliveNormal);
+
+        Debug.Log($"<color=cyan>[ZombieWaveSpawner] Khôi phục {totalToRestore} zombie còn sót lại tại {profile.mapLabel} (Ngày {savedState.lastSpawnedDay}).</color>");
     }
 
     private void HandleNewDayStarted(int newDay)
@@ -157,6 +259,7 @@ public class ZombieWaveSpawner : MonoBehaviour
         lastSpawnedDay = newDay;
         SpawnWaveAtCorners(newDay, isInitialWave: false);
         SpawnZombieAnimalsAcrossMap(newDay, isInitialWave: false);
+        SaveStateToProgressManager();
     }
 
     private void CacheSharedReferencesFromSceneOrDb()
@@ -236,7 +339,15 @@ public class ZombieWaveSpawner : MonoBehaviour
                 cornerSpawnPoints[i] = corner;
             }
 
+            Vector3 rawCenter = new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f);
             Vector3 placedPos = SnapPointToWalkableMap(rawCorners[i]);
+            // Đẩy điểm spawn vào phía trong đấu trường ~8m để không bị dính sát 2 bức tường đối diện
+            Vector3 inwardTarget = Vector3.MoveTowards(placedPos, new Vector3(rawCenter.x, placedPos.y, rawCenter.z), 8f);
+            if (NavMesh.SamplePosition(inwardTarget, out NavMeshHit inwardHit, 8f, NavMesh.AllAreas) &&
+                !EnvironmentCollisionSetup.IsPointInsideAnyHouse(inwardHit.position, 1.2f))
+            {
+                placedPos = inwardHit.position;
+            }
             corner.position = placedPos;
         }
     }
@@ -244,7 +355,7 @@ public class ZombieWaveSpawner : MonoBehaviour
     /// <summary>
     /// Vô từng Map đồng bộ lại cấp độ/tên Boss theo bảng phân bổ Map & thay skin đa dạng (giữ nguyên Chìa khóa).
     /// </summary>
-    private void DiversifyExistingSceneZombies()
+    private void DiversifyExistingSceneZombies(bool clearRegularSceneZombies = false)
     {
         ZombieSkinDatabase db = ZombieSkinDatabase.Load();
         string sceneName = SceneManager.GetActiveScene().name;
@@ -260,6 +371,13 @@ public class ZombieWaveSpawner : MonoBehaviour
         int skinCursor = 0;
         bool configuredSignatureBoss = false;
 
+        string keyAssetName = GetKeyItemAssetNameForScene(sceneName);
+        ItemData expectedKeyItem = LoadKeyOrCardItem(keyAssetName);
+        bool bossKeyAlreadyClaimed = expectedKeyItem != null &&
+                                     !string.IsNullOrEmpty(expectedKeyItem.keyId) &&
+                                     GameProgressManager.Instance != null &&
+                                     GameProgressManager.Instance.IsBossKeyDefeatedOrCollected(expectedKeyItem.keyId);
+
         for (int i = 0; i < zombies.Length; i++)
         {
             ZombieAI z = zombies[i];
@@ -269,6 +387,25 @@ public class ZombieWaveSpawner : MonoBehaviour
             bool isKeyHolder = z.guaranteedBossDropItem != null;
             if ((z.zombieType == ZombieType.Boss || isKeyHolder) && profile.hasNamedBoss && !configuredSignatureBoss)
             {
+                if (bossKeyAlreadyClaimed)
+                {
+                    Destroy(z.gameObject);
+                    configuredSignatureBoss = true;
+                    continue;
+                }
+
+                if (z.guaranteedBossDropItem == null && expectedKeyItem != null)
+                {
+                    z.guaranteedBossDropItem = expectedKeyItem;
+                }
+                if (sceneName.ToLowerInvariant().Contains("map09") || sceneName.ToLowerInvariant().Contains("border"))
+                {
+                    if (z.secondaryBossDropItem == null)
+                    {
+                        z.secondaryBossDropItem = LoadKeyOrCardItem("Card_Security");
+                    }
+                }
+
                 z.ConfigureNamedMapBoss(
                     profile.bossTitle,
                     profile.bossMaxHp,
@@ -281,6 +418,12 @@ public class ZombieWaveSpawner : MonoBehaviour
             }
             else
             {
+                if (clearRegularSceneZombies && !z.isZombieAnimal)
+                {
+                    Destroy(z.gameObject);
+                    continue;
+                }
+
                 // Ép đúng phân bổ loại Zombie cho các map đặc trưng (ví dụ Map 1 chỉ có Normal; Map 2/4/8 không có Boss)
                 ZombieType targetTier = z.zombieType;
                 if (profile.bossChance <= 0f && targetTier == ZombieType.Boss)
@@ -315,8 +458,8 @@ public class ZombieWaveSpawner : MonoBehaviour
             z.gameObject.AddComponent<ZombieWaveTag>();
         }
 
-        // Đảm bảo các Map Chìa Khóa (3, 5, 7, 9, 10) luôn có Boss đại diện nếu trên scene chưa có
-        if (profile.hasNamedBoss && !configuredSignatureBoss)
+        // Đảm bảo các Map Chìa Khóa (3, 5, 7, 9, 10) luôn có Boss đại diện nếu trên scene chưa có (chỉ sinh 1 lần nếu chưa lấy Key)
+        if (profile.hasNamedBoss && !configuredSignatureBoss && !bossKeyAlreadyClaimed)
         {
             Transform playerTransform = FindPlayerTransform();
             PlayerHealth playerHealth = playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealth>() : FindFirstObjectByType<PlayerHealth>();
@@ -327,6 +470,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 ZombieAI mapBoss = CreateSpawnedZombie(bossPos, ZombieType.Boss, profile, bossSkin, playerTransform, playerHealth, 1, 0);
                 if (mapBoss != null)
                 {
+                    if (expectedKeyItem != null)
+                    {
+                        mapBoss.guaranteedBossDropItem = expectedKeyItem;
+                    }
+                    if (sceneName.ToLowerInvariant().Contains("map09") || sceneName.ToLowerInvariant().Contains("border"))
+                    {
+                        mapBoss.secondaryBossDropItem = LoadKeyOrCardItem("Card_Security");
+                    }
                     mapBoss.ConfigureNamedMapBoss(
                         profile.bossTitle,
                         profile.bossMaxHp,
@@ -340,6 +491,30 @@ public class ZombieWaveSpawner : MonoBehaviour
                 }
             }
         }
+    }
+
+    private static string GetKeyItemAssetNameForScene(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return "";
+        string lower = sceneName.ToLowerInvariant();
+        if (lower.Contains("map03") || lower.Contains("police")) return "Key_1_Alpha";
+        if (lower.Contains("map05") || lower.Contains("hospital")) return "Key_2_Beta";
+        if (lower.Contains("map07") || lower.Contains("power")) return "Key_3_Gamma";
+        if (lower.Contains("map09") || lower.Contains("border")) return "Key_4_Master";
+        if (lower.Contains("map10") || lower.Contains("helipad")) return "Key_5_Ignition";
+        return "";
+    }
+
+    private static ItemData LoadKeyOrCardItem(string itemName)
+    {
+        if (string.IsNullOrEmpty(itemName)) return null;
+        ItemData res = Resources.Load<ItemData>($"Items/{itemName}");
+        if (res != null) return res;
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>($"Assets/Items/{itemName}.asset");
+#else
+        return null;
+#endif
     }
 
     /// <summary>
@@ -357,7 +532,7 @@ public class ZombieWaveSpawner : MonoBehaviour
         MapDistributionProfile profile = GetDistributionProfileForScene(sceneName, playerLevel);
 
         int aliveCount = CountAliveZombies();
-        int cap = Mathf.Max(maxAliveZombies, profile.maxAliveCap);
+        int cap = profile.maxAliveCap > 0 ? profile.maxAliveCap : maxAliveZombies;
         int remainingSlots = Mathf.Max(0, cap - aliveCount);
         if (remainingSlots <= 0)
         {
@@ -365,10 +540,11 @@ public class ZombieWaveSpawner : MonoBehaviour
             return;
         }
 
-        // Nội suy số lượng sinh theo Player Level (1 -> 50) trong khung quy định của từng Map, tối thiểu 20 con ở 4 góc từ Lv 1
+        // Nội suy số lượng sinh theo Player Level (1 -> 50) trong khung quy định của từng Map
         float levelT = (playerLevel - 1) / 49f;
         int desiredCornerCount = Mathf.RoundToInt(Mathf.Lerp(profile.minCornerWave, profile.maxCornerWave, levelT));
-        int cornerSpawnCount = Mathf.Clamp(desiredCornerCount, Mathf.Min(20, remainingSlots), remainingSlots);
+        int cornerSpawnCount = Mathf.Clamp(desiredCornerCount, 0, remainingSlots);
+        int currentRandomBosses = CountAliveRandomBosses();
 
         ZombieSkinDatabase db = ZombieSkinDatabase.Load();
         Transform playerTransform = FindPlayerTransform();
@@ -390,10 +566,14 @@ public class ZombieWaveSpawner : MonoBehaviour
             Transform corner = PickValidCornerSpawnPoint(playerTransform);
             if (corner == null) continue;
 
-            Vector3 spawnPos = corner.position + new Vector3(Random.Range(-4.5f, 4.5f), 0f, Random.Range(-4.5f, 4.5f));
+            Vector3 spawnPos = corner.position + new Vector3(Random.Range(-8f, 8f), 0f, Random.Range(-8f, 8f));
             spawnPos = SnapPointToWalkableMap(spawnPos);
+            if (TryFindRandomMapWideSpawnPos(playerTransform, out Vector3 widePos) && Random.value < 0.35f)
+            {
+                spawnPos = widePos;
+            }
 
-            ZombieType tier = RollZombieTier(profile.bossChance, profile.mediumChance);
+            ZombieType tier = RollZombieTierWithBossCap(profile, ref currentRandomBosses);
             if (tier == ZombieType.Boss) bossSpawned++;
             else if (tier == ZombieType.Medium) mediumSpawned++;
             else normalSpawned++;
@@ -415,7 +595,7 @@ public class ZombieWaveSpawner : MonoBehaviour
                 if (!TryFindRandomMapWideSpawnPos(playerTransform, out Vector3 roamPos))
                     continue;
 
-                ZombieType tier = RollZombieTier(profile.bossChance, profile.mediumChance);
+                ZombieType tier = RollZombieTierWithBossCap(profile, ref currentRandomBosses);
                 if (tier == ZombieType.Boss) bossSpawned++;
                 else if (tier == ZombieType.Medium) mediumSpawned++;
                 else normalSpawned++;
@@ -695,10 +875,11 @@ public class ZombieWaveSpawner : MonoBehaviour
                 normalChance = 1.00f,
                 mediumChance = 0.00f,
                 bossChance = 0.00f,
-                minCornerWave = 20,
-                maxCornerWave = 26,
-                initialRoamCount = 20,
-                maxAliveCap = 70,
+                minCornerWave = 8,
+                maxCornerWave = 14,
+                initialRoamCount = 6,
+                maxAliveCap = 35,
+                maxRandomBossPerMap = 0,
                 hpMultiplier = 1.0f,
                 damageMultiplier = 1.0f,
                 expMultiplier = 1.0f
@@ -713,13 +894,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "2. Trạm Xăng Bỏ Hoang",
                 milestoneLevel = 10,
                 isKeyMap = false,
-                normalChance = 0.70f,
-                mediumChance = 0.30f,
+                normalChance = 0.75f,
+                mediumChance = 0.25f,
                 bossChance = 0.00f,
-                minCornerWave = 22,
-                maxCornerWave = 30,
-                initialRoamCount = 20,
-                maxAliveCap = 75,
+                minCornerWave = 10,
+                maxCornerWave = 16,
+                initialRoamCount = 8,
+                maxAliveCap = 45,
+                maxRandomBossPerMap = 0,
                 hpMultiplier = 1.0f,
                 damageMultiplier = 1.0f,
                 expMultiplier = 1.0f
@@ -734,13 +916,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "3. Đồn Cảnh Sát Cũ [Key #1]",
                 milestoneLevel = 15,
                 isKeyMap = true,
-                normalChance = 0.58f,
-                mediumChance = 0.40f,
-                bossChance = 0.02f,
-                minCornerWave = 24,
-                maxCornerWave = 32,
-                initialRoamCount = 22,
-                maxAliveCap = 85,
+                normalChance = 0.62f,
+                mediumChance = 0.35f,
+                bossChance = 0.03f,
+                minCornerWave = 12,
+                maxCornerWave = 18,
+                initialRoamCount = 8,
+                maxAliveCap = 50,
+                maxRandomBossPerMap = 1,
                 hpMultiplier = 1.12f,
                 damageMultiplier = 1.08f,
                 expMultiplier = 1.05f,
@@ -763,13 +946,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "4. Khu Dân Cư Hoang Tàn",
                 milestoneLevel = 20,
                 isKeyMap = false,
-                normalChance = 0.45f,
-                mediumChance = 0.55f,
+                normalChance = 0.50f,
+                mediumChance = 0.50f,
                 bossChance = 0.00f,
-                minCornerWave = 26,
-                maxCornerWave = 34,
-                initialRoamCount = 24,
-                maxAliveCap = 88,
+                minCornerWave = 14,
+                maxCornerWave = 20,
+                initialRoamCount = 10,
+                maxAliveCap = 55,
+                maxRandomBossPerMap = 0,
                 hpMultiplier = 1.05f,
                 damageMultiplier = 1.05f,
                 expMultiplier = 1.05f
@@ -784,13 +968,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "5. Bệnh Viện Dã Chiến [Key #2]",
                 milestoneLevel = 25,
                 isKeyMap = true,
-                normalChance = 0.42f,
-                mediumChance = 0.50f,
-                bossChance = 0.08f,
-                minCornerWave = 28,
-                maxCornerWave = 36,
-                initialRoamCount = 24,
-                maxAliveCap = 95,
+                normalChance = 0.45f,
+                mediumChance = 0.48f,
+                bossChance = 0.07f,
+                minCornerWave = 14,
+                maxCornerWave = 22,
+                initialRoamCount = 10,
+                maxAliveCap = 60,
+                maxRandomBossPerMap = 1,
                 hpMultiplier = 1.15f,
                 damageMultiplier = 1.08f,
                 expMultiplier = 1.10f,
@@ -813,13 +998,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "6. Nhà Kho Quân Sự",
                 milestoneLevel = 30,
                 isKeyMap = false,
-                normalChance = 0.38f,
-                mediumChance = 0.54f,
+                normalChance = 0.40f,
+                mediumChance = 0.52f,
                 bossChance = 0.08f,
-                minCornerWave = 28,
-                maxCornerWave = 38,
-                initialRoamCount = 24,
-                maxAliveCap = 95,
+                minCornerWave = 16,
+                maxCornerWave = 24,
+                initialRoamCount = 12,
+                maxAliveCap = 65,
+                maxRandomBossPerMap = 1,
                 hpMultiplier = 1.08f,
                 damageMultiplier = 1.08f,
                 expMultiplier = 1.10f
@@ -834,13 +1020,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "7. Nhà Máy Điện [Key #3]",
                 milestoneLevel = 35,
                 isKeyMap = true,
-                normalChance = 0.32f,
-                mediumChance = 0.54f,
-                bossChance = 0.14f,
-                minCornerWave = 32,
-                maxCornerWave = 42,
-                initialRoamCount = 26,
-                maxAliveCap = 105,
+                normalChance = 0.35f,
+                mediumChance = 0.55f,
+                bossChance = 0.10f,
+                minCornerWave = 16,
+                maxCornerWave = 26,
+                initialRoamCount = 12,
+                maxAliveCap = 70,
+                maxRandomBossPerMap = 2,
                 hpMultiplier = 1.15f,
                 damageMultiplier = 1.10f,
                 expMultiplier = 1.15f,
@@ -866,10 +1053,11 @@ public class ZombieWaveSpawner : MonoBehaviour
                 normalChance = 0.40f,
                 mediumChance = 0.60f,
                 bossChance = 0.00f,
-                minCornerWave = 38,
-                maxCornerWave = 48,
-                initialRoamCount = 32,
-                maxAliveCap = 120,
+                minCornerWave = 20,
+                maxCornerWave = 28,
+                initialRoamCount = 14,
+                maxAliveCap = 80,
+                maxRandomBossPerMap = 0,
                 hpMultiplier = 1.05f,
                 damageMultiplier = 1.05f,
                 expMultiplier = 1.25f
@@ -884,13 +1072,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "9. Trạm Kiểm Soát Biên Giới [Key #4]",
                 milestoneLevel = 45,
                 isKeyMap = true,
-                normalChance = 0.22f,
-                mediumChance = 0.54f,
-                bossChance = 0.24f,
-                minCornerWave = 36,
-                maxCornerWave = 46,
-                initialRoamCount = 28,
-                maxAliveCap = 115,
+                normalChance = 0.25f,
+                mediumChance = 0.60f,
+                bossChance = 0.15f,
+                minCornerWave = 18,
+                maxCornerWave = 28,
+                initialRoamCount = 14,
+                maxAliveCap = 75,
+                maxRandomBossPerMap = 2,
                 hpMultiplier = 1.18f,
                 damageMultiplier = 1.12f,
                 expMultiplier = 1.20f,
@@ -913,13 +1102,14 @@ public class ZombieWaveSpawner : MonoBehaviour
                 mapLabel = "10. Bãi Đáp Trực Thăng (Endgame) [Key #5]",
                 milestoneLevel = 50,
                 isKeyMap = true,
-                normalChance = 0.15f,
-                mediumChance = 0.53f,
-                bossChance = 0.32f,
-                minCornerWave = 40,
-                maxCornerWave = 52,
-                initialRoamCount = 30,
-                maxAliveCap = 125,
+                normalChance = 0.20f,
+                mediumChance = 0.60f,
+                bossChance = 0.20f,
+                minCornerWave = 20,
+                maxCornerWave = 30,
+                initialRoamCount = 15,
+                maxAliveCap = 85,
+                maxRandomBossPerMap = 2,
                 hpMultiplier = 1.20f,
                 damageMultiplier = 1.15f,
                 expMultiplier = 1.25f,
@@ -934,7 +1124,7 @@ public class ZombieWaveSpawner : MonoBehaviour
             };
         }
 
-        // Ngôi Nhà / SampleScene: Lv 1-7 chỉ có Normal dễ làm quen; lên Lv cao mới xuất hiện thêm Medium/Boss
+        // Ngôi Nhà / SampleScene: Ngày đầu Lv.1 sinh 5 con, tăng dần theo Level, Cap tối đa 50
         GetTierProbabilities(clampedLv, false, out float homeBoss, out float homeMed);
         if (clampedLv < 8)
         {
@@ -954,10 +1144,11 @@ public class ZombieWaveSpawner : MonoBehaviour
             normalChance = Mathf.Max(0.10f, 1f - homeBoss - homeMed),
             mediumChance = homeMed,
             bossChance = homeBoss,
-            minCornerWave = 20,
-            maxCornerWave = 38,
-            initialRoamCount = 20,
-            maxAliveCap = 90,
+            minCornerWave = 5,
+            maxCornerWave = 18,
+            initialRoamCount = 0,
+            maxAliveCap = 50,
+            maxRandomBossPerMap = clampedLv >= 20 ? 1 : 0,
             hpMultiplier = 1.0f,
             damageMultiplier = 1.0f,
             expMultiplier = 1.0f
@@ -989,6 +1180,35 @@ public class ZombieWaveSpawner : MonoBehaviour
             bossChance *= scale;
             mediumChance *= scale;
         }
+    }
+
+    private static ZombieType RollZombieTierWithBossCap(MapDistributionProfile profile, ref int currentRandomBosses)
+    {
+        ZombieType tier = RollZombieTier(profile.bossChance, profile.mediumChance);
+        if (tier == ZombieType.Boss)
+        {
+            if (profile.maxRandomBossPerMap <= 0 || currentRandomBosses >= profile.maxRandomBossPerMap)
+            {
+                return profile.mediumChance > 0f ? ZombieType.Medium : ZombieType.Normal;
+            }
+            currentRandomBosses++;
+        }
+        return tier;
+    }
+
+    private int CountAliveRandomBosses()
+    {
+        ZombieAI[] all = FindObjectsByType<ZombieAI>(FindObjectsSortMode.None);
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            ZombieAI z = all[i];
+            if (z != null && !z.isZombieAnimal && z.currentHealth > 0 && z.zombieType == ZombieType.Boss && z.guaranteedBossDropItem == null)
+            {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static ZombieType RollZombieTier(float bossChance, float mediumChance)

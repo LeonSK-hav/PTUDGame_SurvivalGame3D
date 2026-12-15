@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: Army_Pistol
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: 856fd458831f42440bc5020dcb68bdb7, type: 3}
-  requiredLevel: 1
+  requiredLevel: 5
   damage: 15
   fireRate: 0.35
   range: 100

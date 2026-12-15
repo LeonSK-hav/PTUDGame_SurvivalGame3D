@@ -312,12 +312,13 @@ public class MeleeController : WeaponController
         Vector3 origin = originTransform.position;
         Vector3 direction = originTransform.forward;
 
-        // Tính toán tổng sát thương = Sát thương vũ khí + Bonus từ chỉ số PlayerStats (nếu có)
+        // Tính toán tổng sát thương = Sát thương vũ khí + phần tăng Damage theo Level & Trang bị (mốc gốc Lv.1 = 10)
         int totalDamage = attackDamage;
         if (playerStats == null) ResolvePlayerStats();
         if (playerStats != null)
         {
-            int bonus = Mathf.RoundToInt(playerStats.currentDamage - playerStats.baseDamage);
+            const float level1BaseDamage = 10f;
+            int bonus = Mathf.RoundToInt(playerStats.currentDamage - level1BaseDamage);
             if (bonus > 0)
             {
                 totalDamage += bonus;

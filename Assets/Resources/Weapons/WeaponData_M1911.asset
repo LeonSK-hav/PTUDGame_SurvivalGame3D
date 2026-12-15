@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: M1911
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: b90ef84725163c846b0a53d1ce3ab0a2, type: 3}
-  requiredLevel: 1
+  requiredLevel: 12
   damage: 25
   fireRate: 0.35
   range: 100
