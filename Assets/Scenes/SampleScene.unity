@@ -4867,10 +4867,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -7231,7 +7233,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &179587965
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9059,10 +9061,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -9241,10 +9245,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -14980,10 +14986,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -16377,10 +16385,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -18478,10 +18488,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -23578,10 +23590,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -25565,10 +25579,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -29963,10 +29979,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -31382,10 +31400,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -32219,10 +32239,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -35906,10 +35928,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -37236,10 +37260,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -38996,10 +39022,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -40065,10 +40093,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -44285,10 +44315,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 10
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.8
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -45412,10 +45444,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -46499,10 +46533,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -49238,10 +49274,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -52610,10 +52648,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -54690,10 +54730,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -56814,10 +56856,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -65150,10 +65194,12 @@ MonoBehaviour:
   detectionRange: 15
   loseTargetRange: 25
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 8
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 1.6
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -72071,10 +72117,12 @@ MonoBehaviour:
   detectionRange: 30
   loseTargetRange: 45
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 15
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.4
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2
@@ -74527,10 +74575,12 @@ MonoBehaviour:
   detectionRange: 22
   loseTargetRange: 32
   enableWander: 1
+  roamEntireMap: 1
   wanderRadius: 12
   minWanderWaitTime: 2
   maxWanderWaitTime: 5
   wanderSpeed: 2.2
+  wanderMoveTimeoutDuration: 22
   enableGroundSnapping: 1
   groundLayerMask:
     serializedVersion: 2

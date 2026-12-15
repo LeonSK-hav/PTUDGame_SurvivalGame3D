@@ -126,6 +126,66 @@ MonoBehaviour:
     animatorController: {fileID: 9100000, guid: ea27d5738238c1944a291438f17b2639,
       type: 2}
     targetHeight: 1.9
+  animals:
+  - animalId: Deer_001
+    displayName: "H\u01B0\u01A1u Nhi\u1EC5m B\u1EC7nh"
+    animalPrefab: {fileID: 7402009758359158996, guid: 4ecab060b0afb5d4db61f7f1311b9e24,
+      type: 3}
+    maxHealth: 110
+    damage: 10
+    walkSpeed: 2.6
+    runSpeed: 5.2
+    expReward: 30
+    colliderRadius: 0.55
+    colliderHeight: 1.8
+  - animalId: Dog_001
+    displayName: "Ch\xF3 Hoang Zombie"
+    animalPrefab: {fileID: 2629182449500102118, guid: 15ca4494f24bf9741a48b37ec2c4c632,
+      type: 3}
+    maxHealth: 85
+    damage: 12
+    walkSpeed: 2.8
+    runSpeed: 5.6
+    expReward: 25
+    colliderRadius: 0.45
+    colliderHeight: 1.1
+  - animalId: Tiger_001
+    displayName: "H\u1ED5 \u0110\u1ED9t Bi\u1EBFn"
+    animalPrefab: {fileID: 5883155896844355918, guid: 8741cd6c8b9fc3947999191d0c381f50,
+      type: 3}
+    maxHealth: 160
+    damage: 20
+    walkSpeed: 2.8
+    runSpeed: 6
+    expReward: 55
+    colliderRadius: 0.65
+    colliderHeight: 1.4
+  - animalId: Horse_001
+    displayName: "Ng\u1EF1a Zombie"
+    animalPrefab: {fileID: 3851015956068934394, guid: dfb23d60f30c46847ba7815aa09e2567,
+      type: 3}
+    maxHealth: 140
+    damage: 14
+    walkSpeed: 3
+    runSpeed: 6.2
+    expReward: 40
+    colliderRadius: 0.65
+    colliderHeight: 2
+  - animalId: Chicken_001
+    displayName: "G\xE0 Nhi\u1EC5m Virus"
+    animalPrefab: {fileID: 8073443194988779917, guid: 6b0b0b098177a3b439c80991ec9deacc,
+      type: 3}
+    maxHealth: 55
+    damage: 6
+    walkSpeed: 2.2
+    runSpeed: 4.2
+    expReward: 15
+    colliderRadius: 0.35
+    colliderHeight: 0.7
+  meatItems:
+  - {fileID: 11400000, guid: 76eba66751dc1284b96be350e1ffbfa9, type: 2}
+  - {fileID: 11400000, guid: f223d56d43ee44b419a7d00bb61fd9b8, type: 2}
+  - {fileID: 11400000, guid: 4840565fbd2e9c34981776e5f7a854d2, type: 2}
   healthUIPrefab: {fileID: 122474678574262834, guid: 0d79d153e99299f4c9e2e990d73fe86f,
     type: 3}
   worldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,

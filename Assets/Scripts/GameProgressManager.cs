@@ -51,6 +51,7 @@ public class GameProgressManager : MonoBehaviour
     public string homeSceneName = "SampleScene";
     public readonly HashSet<string> visitedMapIds = new HashSet<string>();
     public readonly HashSet<string> collectedKeyIds = new HashSet<string>();
+    public readonly HashSet<string> defeatedBossKeys = new HashSet<string>();
     public int totalZombiesKilled = 0;
     public int currentEpisodeIndex = 0;
     public readonly Dictionary<string, int> questObjectiveProgress = new Dictionary<string, int>();
@@ -104,6 +105,19 @@ public class GameProgressManager : MonoBehaviour
         return !string.IsNullOrEmpty(keyId) && collectedKeyIds.Contains(keyId);
     }
 
+    public bool IsBossKeyDefeatedOrCollected(string keyId)
+    {
+        return !string.IsNullOrEmpty(keyId) && (collectedKeyIds.Contains(keyId) || defeatedBossKeys.Contains(keyId));
+    }
+
+    public void MarkBossDefeatedForKey(string keyId)
+    {
+        if (!string.IsNullOrEmpty(keyId))
+        {
+            defeatedBossKeys.Add(keyId);
+        }
+    }
+
     public int CollectedKeyCount => collectedKeyIds.Count;
 
     public bool CollectKey(string keyId)
@@ -140,6 +154,7 @@ public class GameProgressManager : MonoBehaviour
         visitedMapIds.Clear();
         visitedMapIds.Add("home");
         collectedKeyIds.Clear();
+        defeatedBossKeys.Clear();
         totalZombiesKilled = 0;
         currentEpisodeIndex = 0;
         questObjectiveProgress.Clear();

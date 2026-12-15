@@ -9,6 +9,7 @@ public class FenceHealth : MonoBehaviour
     public static FenceHealth Instance { get; private set; }
 
     [Header("Fence Health Settings")]
+    [SerializeField] private bool disableFenceHealthSystem = true;
     [SerializeField, Min(1f)] private float maxFenceHealth = 100f;
     [SerializeField, Range(0f, 1f)] private float unprotectedNightDamagePercent = 0.5f;
     [SerializeField, Range(0f, 1f)] private float lowHealthWarningThreshold = 0.5f;
@@ -51,6 +52,17 @@ public class FenceHealth : MonoBehaviour
         Instance = this;
 
         destructible = GetComponent<DestructibleObject>();
+        if (disableFenceHealthSystem)
+        {
+            if (destructible != null) destructible.enabled = false;
+            var healthBarMgr = FindFirstObjectByType<ObjectHealthBarManager>();
+            if (healthBarMgr != null) healthBarMgr.enabled = false;
+            if (damageWarningPanel != null) damageWarningPanel.SetActive(false);
+            if (damageWarningText != null) damageWarningText.gameObject.SetActive(false);
+            if (warningDialogPanel != null) warningDialogPanel.SetActive(false);
+            return;
+        }
+
         if (destructible != null)
         {
             destructible.SetMaxHealth(maxFenceHealth);
@@ -107,12 +119,13 @@ public class FenceHealth : MonoBehaviour
 
     private void Update()
     {
+        if (disableFenceHealthSystem) return;
         UpdateDamageWarningState();
     }
 
     public void TakeDamage(float amount)
     {
-        if (amount <= 0f || IsDestroyed) return;
+        if (disableFenceHealthSystem || amount <= 0f || IsDestroyed) return;
 
         if (destructible != null)
         {
@@ -176,11 +189,13 @@ public class FenceHealth : MonoBehaviour
 
     public bool ShouldShowSleepWarning()
     {
+        if (disableFenceHealthSystem) return false;
         return !IsDestroyed && HealthPercent <= lowHealthWarningThreshold;
     }
 
     public bool WillBreakDuringNight()
     {
+        if (disableFenceHealthSystem) return false;
         if (IsDestroyed) return true;
         if (HasReinforcingBarricades()) return false;
 
@@ -190,6 +205,7 @@ public class FenceHealth : MonoBehaviour
 
     public void ApplyNightSleepDamage()
     {
+        if (disableFenceHealthSystem) return;
         if (HasReinforcingBarricades())
         {
             return;

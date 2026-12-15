@@ -13,6 +13,8 @@ public class WorldMapManager : MonoBehaviour
 
     [Header("Map Catalog (Để trống sẽ tự tạo bộ 10 Map mặc định Lv 5 -> Lv 50)")]
     public List<MapLocationData> mapLocations = new List<MapLocationData>();
+    [Tooltip("Số giờ trong ngày bị trừ/trôi qua mỗi lần đi map nhỏ và quay về nhà")]
+    public float explorationTimeCostHours = 3f;
 
     public event Action<MapLocationData, bool> OnMapVisited;
     public event Action OnMapListUpdated;
@@ -151,8 +153,13 @@ public class WorldMapManager : MonoBehaviour
 
         if (GameProgressManager.Instance != null)
         {
+            bool returningHomeFromMap = targetMap.mapId == "home" && GameProgressManager.Instance.currentMapId != "home";
             GameProgressManager.Instance.CaptureCurrentState();
             GameProgressManager.Instance.currentMapId = targetMap.mapId;
+            if (returningHomeFromMap)
+            {
+                DayAndNightCycle.AdvanceSharedHours(explorationTimeCostHours);
+            }
         }
 
         bool isFirstVisit = GameProgressManager.Instance != null &&

@@ -257,6 +257,14 @@ public class ZombieAI : MonoBehaviour
 
     private void Start()
     {
+        if (guaranteedBossDropItem != null && !string.IsNullOrEmpty(guaranteedBossDropItem.keyId) &&
+            GameProgressManager.Instance != null &&
+            GameProgressManager.Instance.IsBossKeyDefeatedOrCollected(guaranteedBossDropItem.keyId))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         currentHealth = maxHealth;
 
         // Khởi tạo tường va chạm ranh giới map Terrain và đặt zombie tiếp đất chính xác
@@ -1201,6 +1209,8 @@ public class ZombieAI : MonoBehaviour
 
     private bool TryAttackBlockingDestructible()
     {
+        // Cơ chế phá hàng rào/nhà tạm ngưng hoạt động
+        return false;
         if (hit || dead || target == null) return false;
 
         Vector3 origin = transform.position + Vector3.up * 0.9f;
@@ -1652,8 +1662,19 @@ public class ZombieAI : MonoBehaviour
 
         if (guaranteedBossDropItem != null)
         {
-            SpawnDroppedWorldItem(guaranteedBossDropItem, 1, 0);
-            Debug.Log($"<color=yellow><b>[Boss Drop] {GetZombieDisplayName()} đã rơi vật phẩm đặc biệt: {guaranteedBossDropItem.itemName}!</b></color>");
+            string keyId = guaranteedBossDropItem.keyId;
+            bool alreadyClaimed = !string.IsNullOrEmpty(keyId) &&
+                                  GameProgressManager.Instance != null &&
+                                  GameProgressManager.Instance.IsBossKeyDefeatedOrCollected(keyId);
+            if (!alreadyClaimed)
+            {
+                SpawnDroppedWorldItem(guaranteedBossDropItem, 1, 0);
+                if (!string.IsNullOrEmpty(keyId) && GameProgressManager.Instance != null)
+                {
+                    GameProgressManager.Instance.MarkBossDefeatedForKey(keyId);
+                }
+                Debug.Log($"<color=yellow><b>[Boss Drop] {GetZombieDisplayName()} đã rơi vật phẩm đặc biệt: {guaranteedBossDropItem.itemName}!</b></color>");
+            }
         }
 
         if (!enableItemDrop) return;

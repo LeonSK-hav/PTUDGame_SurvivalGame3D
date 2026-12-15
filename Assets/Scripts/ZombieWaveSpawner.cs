@@ -568,12 +568,11 @@ public class ZombieWaveSpawner : MonoBehaviour
         GameObject animalObj = Instantiate(entry.animalPrefab, spawnPos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
         animalObj.name = $"ZombieAnimal_Day{dayNumber}_{entry.animalId}_{indexInWave}";
 
-        // Gỡ script điều khiển Player/CreatureMover mặc định của gói Animal để nhường quyền điều khiển cho NavMeshAgent + ZombieAI
+        // Disable the prefab's player controller; its RequireComponent dependencies must stay attached.
         CharacterController charCtrl = animalObj.GetComponent<CharacterController>();
         if (charCtrl != null)
         {
             charCtrl.enabled = false;
-            Destroy(charCtrl);
         }
 
         MonoBehaviour[] behaviours = animalObj.GetComponentsInChildren<MonoBehaviour>(true);
@@ -585,7 +584,6 @@ public class ZombieWaveSpawner : MonoBehaviour
             if (typeName == "CreatureMover" || typeName == "MovePlayerInput")
             {
                 mb.enabled = false;
-                Destroy(mb);
             }
         }
 
