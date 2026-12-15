@@ -22,6 +22,31 @@ public class ZombieWaveSpawner : MonoBehaviour
     [Header("4 Corner Spawn Points (Tự động tìm hoặc tạo ở 4 góc tường)")]
     public Transform[] cornerSpawnPoints = new Transform[4];
 
+    public struct MapDistributionProfile
+    {
+        public string mapLabel;
+        public int milestoneLevel;
+        public bool isKeyMap;
+        public float normalChance;
+        public float mediumChance;
+        public float bossChance;
+        public int minCornerWave;
+        public int maxCornerWave;
+        public int initialRoamCount;
+        public int maxAliveCap;
+        public float hpMultiplier;
+        public float damageMultiplier;
+        public float expMultiplier;
+        public bool hasNamedBoss;
+        public string bossTitle;
+        public int bossMaxHp;
+        public int bossDamage;
+        public float bossScale;
+        public int bossExp;
+        public float bossHordeRadius;
+        public float bossRunSpeed;
+    }
+
     private int lastSpawnedDay = -1;
     private bool hasInitializedMap = false;
     private GameObject cachedHealthUIPrefab;
@@ -202,18 +227,23 @@ public class ZombieWaveSpawner : MonoBehaviour
     }
 
     /// <summary>
-    /// Vô từng Map thay skin đa dạng cho các Zombie đặt sẵn trên Scene (giữ nguyên Boss rơi Chìa khóa).
+    /// Vô từng Map đồng bộ lại cấp độ/tên Boss theo bảng phân bổ Map & thay skin đa dạng (giữ nguyên Chìa khóa).
     /// </summary>
     private void DiversifyExistingSceneZombies()
     {
         ZombieSkinDatabase db = ZombieSkinDatabase.Load();
-        if (db == null || db.skins == null || db.skins.Count == 0)
-            return;
-
         string sceneName = SceneManager.GetActiveScene().name;
+        int playerLevel = PlayerLevelSystem.Instance != null
+            ? Mathf.Clamp(PlayerLevelSystem.Instance.CurrentLevel, 1, 50)
+            : 1;
+
+        MapDistributionProfile profile = GetDistributionProfileForScene(sceneName, playerLevel);
         ZombieAI[] zombies = FindObjectsByType<ZombieAI>(FindObjectsSortMode.None);
-        List<ZombieSkinEntry> balancedSkins = db.BuildBalancedSkinSequence(sceneName, ZombieType.Normal, Mathf.Max(zombies.Length, db.skins.Count));
+        List<ZombieSkinEntry> balancedSkins = db != null
+            ? db.BuildBalancedSkinSequence(sceneName, ZombieType.Normal, Mathf.Max(zombies.Length, db.skins.Count))
+            : null;
         int skinCursor = 0;
+        bool configuredSignatureBoss = false;
 
         for (int i = 0; i < zombies.Length; i++)
         {
@@ -221,31 +251,84 @@ public class ZombieWaveSpawner : MonoBehaviour
             if (z == null || z.GetComponent<ZombieWaveTag>() != null)
                 continue;
 
-            // Sửa tên hiển thị nếu scene mẫu cũ bị dính tên Boss cho Zombie thường
-            if (z.autoApplyTierStats)
+            bool isKeyHolder = z.guaranteedBossDropItem != null;
+            if ((z.zombieType == ZombieType.Boss || isKeyHolder) && profile.hasNamedBoss && !configuredSignatureBoss)
             {
-                z.ApplyTierPreset(z.zombieType);
+                z.ConfigureNamedMapBoss(
+                    profile.bossTitle,
+                    profile.bossMaxHp,
+                    profile.bossDamage,
+                    profile.bossScale,
+                    profile.bossExp,
+                    profile.bossHordeRadius,
+                    profile.bossRunSpeed);
+                configuredSignatureBoss = true;
+            }
+            else
+            {
+                // Ép đúng phân bổ loại Zombie cho các map đặc trưng (ví dụ Map 1 chỉ có Normal; Map 2/4/8 không có Boss)
+                ZombieType targetTier = z.zombieType;
+                if (profile.bossChance <= 0f && targetTier == ZombieType.Boss)
+                    targetTier = profile.mediumChance > 0f ? ZombieType.Medium : ZombieType.Normal;
+                if (profile.mediumChance <= 0f && targetTier == ZombieType.Medium)
+                    targetTier = ZombieType.Normal;
+
+                if (z.autoApplyTierStats || targetTier != z.zombieType)
+                {
+                    z.ApplyTierPreset(targetTier);
+                }
+
+                ApplyProfileStatMultipliers(z, profile);
             }
 
-            if (z.zombieType == ZombieType.Boss)
+            if (db != null)
             {
-                ZombieSkinEntry bossSkin = db.PickSkinForMap(sceneName, ZombieType.Boss);
-                if (bossSkin != null) ZombieSkinDatabase.ApplySkinToZombie(z, bossSkin);
-            }
-            else if (balancedSkins.Count > 0)
-            {
-                ZombieSkinDatabase.ApplySkinToZombie(z, balancedSkins[skinCursor % balancedSkins.Count]);
-                skinCursor++;
+                if (z.zombieType == ZombieType.Boss)
+                {
+                    ZombieSkinEntry bossSkin = db.PickSkinForMap(sceneName, ZombieType.Boss);
+                    if (bossSkin != null) ZombieSkinDatabase.ApplySkinToZombie(z, bossSkin);
+                }
+                else if (balancedSkins != null && balancedSkins.Count > 0)
+                {
+                    ZombieSkinDatabase.ApplySkinToZombie(z, balancedSkins[skinCursor % balancedSkins.Count]);
+                    skinCursor++;
+                }
             }
 
             z.roamEntireMap = true;
             z.wanderRadius = Mathf.Max(z.wanderRadius, 60f);
             z.gameObject.AddComponent<ZombieWaveTag>();
         }
+
+        // Đảm bảo các Map Chìa Khóa (3, 5, 7, 9, 10) luôn có Boss đại diện nếu trên scene chưa có
+        if (profile.hasNamedBoss && !configuredSignatureBoss)
+        {
+            Transform playerTransform = FindPlayerTransform();
+            PlayerHealth playerHealth = playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealth>() : FindFirstObjectByType<PlayerHealth>();
+            if (TryFindRandomMapWideSpawnPos(playerTransform, out Vector3 bossPos) ||
+                (cornerSpawnPoints != null && cornerSpawnPoints.Length > 0 && cornerSpawnPoints[0] != null && (bossPos = cornerSpawnPoints[0].position) != Vector3.zero))
+            {
+                ZombieSkinEntry bossSkin = db != null ? db.PickSkinForMap(sceneName, ZombieType.Boss) : null;
+                ZombieAI mapBoss = CreateSpawnedZombie(bossPos, ZombieType.Boss, profile, bossSkin, playerTransform, playerHealth, 1, 0);
+                if (mapBoss != null)
+                {
+                    mapBoss.ConfigureNamedMapBoss(
+                        profile.bossTitle,
+                        profile.bossMaxHp,
+                        profile.bossDamage,
+                        profile.bossScale,
+                        profile.bossExp,
+                        profile.bossHordeRadius,
+                        profile.bossRunSpeed);
+                    if (bossSkin != null) ZombieSkinDatabase.ApplySkinToZombie(mapBoss, bossSkin);
+                    mapBoss.name = $"Zombie_{profile.bossTitle}";
+                }
+            }
+        }
     }
 
     /// <summary>
-    /// Sinh một đợt Zombie ngẫu nhiên tại 4 góc tường dựa theo Player Level (Max Lv = 50) & độ khó Key Map (3, 5, 7, 9, 10).
+    /// Sinh một đợt Zombie ngẫu nhiên tại 4 góc tường dựa theo bảng phân bổ từng Map (Giai đoạn 1-3) & Player Level (Max Lv = 50).
     /// </summary>
     public void SpawnWaveAtCorners(int dayNumber, bool isInitialWave)
     {
@@ -256,38 +339,35 @@ public class ZombieWaveSpawner : MonoBehaviour
             : 1;
 
         string sceneName = SceneManager.GetActiveScene().name;
-        bool isKeyMap = IsKeyDifficultyMap(sceneName);
+        MapDistributionProfile profile = GetDistributionProfileForScene(sceneName, playerLevel);
+
         int aliveCount = CountAliveZombies();
-        int cap = isKeyMap ? maxAliveZombiesKeyMap : maxAliveZombies;
+        int cap = Mathf.Max(maxAliveZombies, profile.maxAliveCap);
         int remainingSlots = Mathf.Max(0, cap - aliveCount);
         if (remainingSlots <= 0)
         {
-            Debug.Log($"[ZombieWaveSpawner] Đã đạt giới hạn {cap} zombie sống trên map, bỏ qua đợt ngày {dayNumber}.");
+            Debug.Log($"[ZombieWaveSpawner] Đã đạt giới hạn {cap} zombie sống trên {profile.mapLabel}, bỏ qua đợt ngày {dayNumber}.");
             return;
         }
 
-        // Tính số lượng & tỉ lệ theo Level 1 -> 50 + hệ số Map có chìa khóa:
-        // Bắt đầu từ Lv 1 tối thiểu 20 con mỗi đợt tại 4 góc tường, tăng dần lên 40 con ở Lv 50
+        // Nội suy số lượng sinh theo Player Level (1 -> 50) trong khung quy định của từng Map, tối thiểu 20 con ở 4 góc từ Lv 1
         float levelT = (playerLevel - 1) / 49f;
-        float baseWaveCount = Mathf.Lerp(20f, 40f, levelT);
-        if (isKeyMap) baseWaveCount *= 1.25f;
-
-        int cornerSpawnCount = Mathf.Clamp(Mathf.RoundToInt(baseWaveCount), Mathf.Min(20, remainingSlots), remainingSlots);
-
-        GetTierProbabilities(playerLevel, isKeyMap, out float bossChance, out float mediumChance);
+        int desiredCornerCount = Mathf.RoundToInt(Mathf.Lerp(profile.minCornerWave, profile.maxCornerWave, levelT));
+        int cornerSpawnCount = Mathf.Clamp(desiredCornerCount, Mathf.Min(20, remainingSlots), remainingSlots);
 
         ZombieSkinDatabase db = ZombieSkinDatabase.Load();
         Transform playerTransform = FindPlayerTransform();
         PlayerHealth playerHealth = playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealth>() : FindFirstObjectByType<PlayerHealth>();
 
         List<ZombieSkinEntry> balancedPool = db != null
-            ? db.BuildBalancedSkinSequence(sceneName, ZombieType.Normal, cornerSpawnCount + 24)
+            ? db.BuildBalancedSkinSequence(sceneName, ZombieType.Normal, cornerSpawnCount + profile.initialRoamCount + 16)
             : null;
         int skinCursor = 0;
 
         int spawned = 0;
-        int bossSpawned = 0;
+        int normalSpawned = 0;
         int mediumSpawned = 0;
+        int bossSpawned = 0;
 
         // 1. Sinh đợt chính từ 4 góc tường
         for (int i = 0; i < cornerSpawnCount; i++)
@@ -298,36 +378,35 @@ public class ZombieWaveSpawner : MonoBehaviour
             Vector3 spawnPos = corner.position + new Vector3(Random.Range(-4.5f, 4.5f), 0f, Random.Range(-4.5f, 4.5f));
             spawnPos = SnapPointToWalkableMap(spawnPos);
 
-            ZombieType tier = RollZombieTier(bossChance, mediumChance);
+            ZombieType tier = RollZombieTier(profile.bossChance, profile.mediumChance);
             if (tier == ZombieType.Boss) bossSpawned++;
             else if (tier == ZombieType.Medium) mediumSpawned++;
+            else normalSpawned++;
 
             ZombieSkinEntry skin = PickBalancedOrTierSkin(db, sceneName, tier, balancedPool, ref skinCursor);
-            ZombieAI zombie = CreateSpawnedZombie(spawnPos, tier, isKeyMap, skin, playerTransform, playerHealth, dayNumber, i + 1);
+            ZombieAI zombie = CreateSpawnedZombie(spawnPos, tier, profile, skin, playerTransform, playerHealth, dayNumber, i + 1);
             if (zombie != null) spawned++;
         }
 
-        // 2. Khi mới vào map rộng: rải thêm 1 lớp Zombie đi tuần khắp bản đồ (từ 20 con ở Lv 1 -> 32 con ở Lv 50)
+        // 2. Khi mới vào map rộng: rải thêm lớp Zombie đi tuần khắp bản đồ (ngoài nhà, cách xa Player)
         int roamSpawned = 0;
-        if (isInitialWave)
+        if (isInitialWave && profile.initialRoamCount > 0)
         {
             int slotsLeft = Mathf.Max(0, cap - (aliveCount + spawned));
-            int roamTargetCount = Mathf.Clamp(
-                Mathf.RoundToInt(Mathf.Lerp(20f, 32f, levelT) * (isKeyMap ? 1.25f : 1f)),
-                0,
-                slotsLeft);
+            int roamTargetCount = Mathf.Clamp(profile.initialRoamCount, 0, slotsLeft);
 
             for (int i = 0; i < roamTargetCount; i++)
             {
                 if (!TryFindRandomMapWideSpawnPos(playerTransform, out Vector3 roamPos))
                     continue;
 
-                ZombieType tier = RollZombieTier(bossChance, mediumChance);
+                ZombieType tier = RollZombieTier(profile.bossChance, profile.mediumChance);
                 if (tier == ZombieType.Boss) bossSpawned++;
                 else if (tier == ZombieType.Medium) mediumSpawned++;
+                else normalSpawned++;
 
                 ZombieSkinEntry skin = PickBalancedOrTierSkin(db, sceneName, tier, balancedPool, ref skinCursor);
-                ZombieAI zombie = CreateSpawnedZombie(roamPos, tier, isKeyMap, skin, playerTransform, playerHealth, dayNumber, cornerSpawnCount + i + 1);
+                ZombieAI zombie = CreateSpawnedZombie(roamPos, tier, profile, skin, playerTransform, playerHealth, dayNumber, cornerSpawnCount + i + 1);
                 if (zombie != null)
                 {
                     spawned++;
@@ -336,7 +415,7 @@ public class ZombieWaveSpawner : MonoBehaviour
             }
         }
 
-        Debug.Log($"<color=orange>[ZombieWaveSpawner] Ngày {dayNumber} | Lv.{playerLevel} | KeyMap={isKeyMap}: Đã sinh {spawned} zombie (4 góc={spawned - roamSpawned}, Rải map={roamSpawned} | Boss={bossSpawned} [{bossChance * 100f:0}%], Trung={mediumSpawned} [{mediumChance * 100f:0}%]).</color>");
+        Debug.Log($"<color=orange>[ZombieWaveSpawner] {profile.mapLabel} (Mốc Lv.{profile.milestoneLevel}) | Ngày {dayNumber} | Player Lv.{playerLevel}: Sinh {spawned} zombie (Normal={normalSpawned}, Medium={mediumSpawned}, Boss={bossSpawned} | 4 góc={spawned - roamSpawned}, Rải map={roamSpawned}).</color>");
     }
 
     private ZombieSkinEntry PickBalancedOrTierSkin(
@@ -386,14 +465,296 @@ public class ZombieWaveSpawner : MonoBehaviour
         return false;
     }
 
+    public static MapDistributionProfile GetDistributionProfileForScene(string sceneName, int playerLevel)
+    {
+        int clampedLv = Mathf.Clamp(playerLevel, 1, 50);
+        string lower = string.IsNullOrEmpty(sceneName) ? "" : sceneName.ToLowerInvariant();
+
+        // Map 1 (Lv 5): Zombie Normal, đường ngắn dễ làm quen
+        if (lower.Contains("map01") || lower.Contains("outskirts"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "1. Khu Rừng Ngoại Ô",
+                milestoneLevel = 5,
+                isKeyMap = false,
+                normalChance = 1.00f,
+                mediumChance = 0.00f,
+                bossChance = 0.00f,
+                minCornerWave = 20,
+                maxCornerWave = 26,
+                initialRoamCount = 20,
+                maxAliveCap = 70,
+                hpMultiplier = 1.0f,
+                damageMultiplier = 1.0f,
+                expMultiplier = 1.0f
+            };
+        }
+
+        // Map 2 (Lv 10): Xuất hiện Zombie Medium, nhiều thùng tiếp tế
+        if (lower.Contains("map02") || lower.Contains("gas"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "2. Trạm Xăng Bỏ Hoang",
+                milestoneLevel = 10,
+                isKeyMap = false,
+                normalChance = 0.70f,
+                mediumChance = 0.30f,
+                bossChance = 0.00f,
+                minCornerWave = 22,
+                maxCornerWave = 30,
+                initialRoamCount = 20,
+                maxAliveCap = 75,
+                hpMultiplier = 1.0f,
+                damageMultiplier = 1.0f,
+                expMultiplier = 1.0f
+            };
+        }
+
+        // Map 3 (Lv 15, Key #1 Alpha): Có Mini-Boss Cảnh Sát
+        if (lower.Contains("map03") || lower.Contains("police"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "3. Đồn Cảnh Sát Cũ [Key #1]",
+                milestoneLevel = 15,
+                isKeyMap = true,
+                normalChance = 0.58f,
+                mediumChance = 0.40f,
+                bossChance = 0.02f,
+                minCornerWave = 24,
+                maxCornerWave = 32,
+                initialRoamCount = 22,
+                maxAliveCap = 85,
+                hpMultiplier = 1.12f,
+                damageMultiplier = 1.08f,
+                expMultiplier = 1.05f,
+                hasNamedBoss = true,
+                bossTitle = "★ MINI-BOSS CẢNH SÁT ★",
+                bossMaxHp = 450,
+                bossDamage = 26,
+                bossScale = 1.45f,
+                bossExp = 180,
+                bossHordeRadius = 18f,
+                bossRunSpeed = 5.3f
+            };
+        }
+
+        // Map 4 (Lv 20): Ngõ hẹp, nhiều zombie phục kích
+        if (lower.Contains("map04") || lower.Contains("suburbs"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "4. Khu Dân Cư Hoang Tàn",
+                milestoneLevel = 20,
+                isKeyMap = false,
+                normalChance = 0.45f,
+                mediumChance = 0.55f,
+                bossChance = 0.00f,
+                minCornerWave = 26,
+                maxCornerWave = 34,
+                initialRoamCount = 24,
+                maxAliveCap = 88,
+                hpMultiplier = 1.05f,
+                damageMultiplier = 1.05f,
+                expMultiplier = 1.05f
+            };
+        }
+
+        // Map 5 (Lv 25, Key #2 Beta): Có Boss Y Tế (trâu máu)
+        if (lower.Contains("map05") || lower.Contains("hospital"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "5. Bệnh Viện Dã Chiến [Key #2]",
+                milestoneLevel = 25,
+                isKeyMap = true,
+                normalChance = 0.42f,
+                mediumChance = 0.50f,
+                bossChance = 0.08f,
+                minCornerWave = 28,
+                maxCornerWave = 36,
+                initialRoamCount = 24,
+                maxAliveCap = 95,
+                hpMultiplier = 1.15f,
+                damageMultiplier = 1.08f,
+                expMultiplier = 1.10f,
+                hasNamedBoss = true,
+                bossTitle = "★ BOSS Y TẾ ★",
+                bossMaxHp = 880,
+                bossDamage = 30,
+                bossScale = 1.70f,
+                bossExp = 280,
+                bossHordeRadius = 24f,
+                bossRunSpeed = 5.5f
+            };
+        }
+
+        // Map 6 (Lv 30): Nguồn đạn Sniper / Rifle dồi dào
+        if (lower.Contains("map06") || lower.Contains("military"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "6. Nhà Kho Quân Sự",
+                milestoneLevel = 30,
+                isKeyMap = false,
+                normalChance = 0.38f,
+                mediumChance = 0.54f,
+                bossChance = 0.08f,
+                minCornerWave = 28,
+                maxCornerWave = 38,
+                initialRoamCount = 24,
+                maxAliveCap = 95,
+                hpMultiplier = 1.08f,
+                damageMultiplier = 1.08f,
+                expMultiplier = 1.10f
+            };
+        }
+
+        // Map 7 (Lv 35, Key #3 Gamma): Có Boss Kỹ Sư
+        if (lower.Contains("map07") || lower.Contains("power"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "7. Nhà Máy Điện [Key #3]",
+                milestoneLevel = 35,
+                isKeyMap = true,
+                normalChance = 0.32f,
+                mediumChance = 0.54f,
+                bossChance = 0.14f,
+                minCornerWave = 32,
+                maxCornerWave = 42,
+                initialRoamCount = 26,
+                maxAliveCap = 105,
+                hpMultiplier = 1.15f,
+                damageMultiplier = 1.10f,
+                expMultiplier = 1.15f,
+                hasNamedBoss = true,
+                bossTitle = "★ BOSS KỸ SƯ ★",
+                bossMaxHp = 820,
+                bossDamage = 38,
+                bossScale = 1.75f,
+                bossExp = 340,
+                bossHordeRadius = 28f,
+                bossRunSpeed = 5.8f
+            };
+        }
+
+        // Map 8 (Lv 40): Mật độ Zombie Medium/Normal dày đặc để cày Lv
+        if (lower.Contains("map08") || lower.Contains("industrial"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "8. Khu Công Nghiệp Độc Hại",
+                milestoneLevel = 40,
+                isKeyMap = false,
+                normalChance = 0.40f,
+                mediumChance = 0.60f,
+                bossChance = 0.00f,
+                minCornerWave = 38,
+                maxCornerWave = 48,
+                initialRoamCount = 32,
+                maxAliveCap = 120,
+                hpMultiplier = 1.05f,
+                damageMultiplier = 1.05f,
+                expMultiplier = 1.25f
+            };
+        }
+
+        // Map 9 (Lv 45, Key #4 Master): Có Boss Chỉ Huy
+        if (lower.Contains("map09") || lower.Contains("border"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "9. Trạm Kiểm Soát Biên Giới [Key #4]",
+                milestoneLevel = 45,
+                isKeyMap = true,
+                normalChance = 0.22f,
+                mediumChance = 0.54f,
+                bossChance = 0.24f,
+                minCornerWave = 36,
+                maxCornerWave = 46,
+                initialRoamCount = 28,
+                maxAliveCap = 115,
+                hpMultiplier = 1.18f,
+                damageMultiplier = 1.12f,
+                expMultiplier = 1.20f,
+                hasNamedBoss = true,
+                bossTitle = "★ BOSS CHỈ HUY ★",
+                bossMaxHp = 1050,
+                bossDamage = 44,
+                bossScale = 1.82f,
+                bossExp = 420,
+                bossHordeRadius = 35f,
+                bossRunSpeed = 6.0f
+            };
+        }
+
+        // Map 10 (Lv 50 Endgame, Key #5 Ignition): Đánh Boss Cuối (Apex)
+        if (lower.Contains("map10") || lower.Contains("helipad"))
+        {
+            return new MapDistributionProfile
+            {
+                mapLabel = "10. Bãi Đáp Trực Thăng (Endgame) [Key #5]",
+                milestoneLevel = 50,
+                isKeyMap = true,
+                normalChance = 0.15f,
+                mediumChance = 0.53f,
+                bossChance = 0.32f,
+                minCornerWave = 40,
+                maxCornerWave = 52,
+                initialRoamCount = 30,
+                maxAliveCap = 125,
+                hpMultiplier = 1.20f,
+                damageMultiplier = 1.15f,
+                expMultiplier = 1.25f,
+                hasNamedBoss = true,
+                bossTitle = "★ BOSS CUỐI (APEX) ★",
+                bossMaxHp = 1400,
+                bossDamage = 52,
+                bossScale = 1.95f,
+                bossExp = 650,
+                bossHordeRadius = 42f,
+                bossRunSpeed = 6.3f
+            };
+        }
+
+        // Ngôi Nhà / SampleScene: Lv 1-7 chỉ có Normal dễ làm quen; lên Lv cao mới xuất hiện thêm Medium/Boss
+        GetTierProbabilities(clampedLv, false, out float homeBoss, out float homeMed);
+        if (clampedLv < 8)
+        {
+            homeMed = 0f;
+            homeBoss = 0f;
+        }
+        else if (clampedLv < 20)
+        {
+            homeBoss = 0f;
+        }
+
+        return new MapDistributionProfile
+        {
+            mapLabel = "Ngôi Nhà Trú Ẩn",
+            milestoneLevel = clampedLv,
+            isKeyMap = false,
+            normalChance = Mathf.Max(0.10f, 1f - homeBoss - homeMed),
+            mediumChance = homeMed,
+            bossChance = homeBoss,
+            minCornerWave = 20,
+            maxCornerWave = 38,
+            initialRoamCount = 20,
+            maxAliveCap = 90,
+            hpMultiplier = 1.0f,
+            damageMultiplier = 1.0f,
+            expMultiplier = 1.0f
+        };
+    }
+
     public static void GetTierProbabilities(int playerLevel, bool isKeyMap, out float bossChance, out float mediumChance)
     {
         int clampedLv = Mathf.Clamp(playerLevel, 1, 50);
         float t = (clampedLv - 1) / 49f;
 
-        // Cân bằng tới Max Level 50:
-        // - Lv 1..7 ở map thường: chưa random Boss (0%), chỉ Normal & Medium nhẹ
-        // - Từ Lv 8 trở lên (hoặc Map Chìa Khóa): tỉ lệ Boss & Medium tăng dần tới Lv 50
         if (clampedLv < 8 && !isKeyMap)
         {
             bossChance = 0f;
@@ -403,9 +764,10 @@ public class ZombieWaveSpawner : MonoBehaviour
             bossChance = Mathf.Lerp(0.02f, 0.24f, t) + (isKeyMap ? 0.07f : 0f);
         }
 
-        mediumChance = Mathf.Lerp(0.12f, 0.48f, t) + (isKeyMap ? 0.06f : 0f);
+        mediumChance = clampedLv < 8 && !isKeyMap
+            ? 0f
+            : Mathf.Lerp(0.15f, 0.48f, t) + (isKeyMap ? 0.06f : 0f);
 
-        // Đảm bảo tổng tỉ lệ không vượt 0.90 để luôn giữ lại tối thiểu 10% Zombie Thường
         float totalHighTier = bossChance + mediumChance;
         if (totalHighTier > 0.90f)
         {
@@ -423,37 +785,28 @@ public class ZombieWaveSpawner : MonoBehaviour
         return ZombieType.Normal;
     }
 
-    private static bool IsKeyDifficultyMap(string sceneName)
+    private static void ApplyProfileStatMultipliers(ZombieAI ai, MapDistributionProfile profile)
     {
-        if (!string.IsNullOrEmpty(sceneName))
+        if (ai == null) return;
+        if (Mathf.Abs(profile.hpMultiplier - 1f) > 0.001f)
         {
-            string lower = sceneName.ToLowerInvariant();
-            if (lower.Contains("map03") || lower.Contains("police") ||
-                lower.Contains("map05") || lower.Contains("hospital") ||
-                lower.Contains("map07") || lower.Contains("power") ||
-                lower.Contains("map09") || lower.Contains("border") ||
-                lower.Contains("map10") || lower.Contains("helipad"))
-            {
-                return true;
-            }
+            ai.maxHealth = Mathf.Max(20, Mathf.RoundToInt(ai.maxHealth * profile.hpMultiplier));
+            ai.currentHealth = ai.maxHealth;
         }
-
-        if (WorldMapManager.Instance != null)
+        if (Mathf.Abs(profile.damageMultiplier - 1f) > 0.001f)
         {
-            MapLocationData currentMap = WorldMapManager.Instance.GetCurrentMap();
-            if (currentMap != null && !currentMap.isHome && !string.IsNullOrEmpty(currentMap.rewardKeyId))
-            {
-                return true;
-            }
+            ai.damageAmount = Mathf.Max(1, Mathf.RoundToInt(ai.damageAmount * profile.damageMultiplier));
         }
-
-        return false;
+        if (Mathf.Abs(profile.expMultiplier - 1f) > 0.001f)
+        {
+            ai.expReward = Mathf.Max(10, Mathf.RoundToInt(ai.expReward * profile.expMultiplier));
+        }
     }
 
     private ZombieAI CreateSpawnedZombie(
         Vector3 spawnPos,
         ZombieType tier,
-        bool isKeyMap,
+        MapDistributionProfile profile,
         ZombieSkinEntry skin,
         Transform playerTransform,
         PlayerHealth playerHealth,
@@ -477,7 +830,7 @@ public class ZombieWaveSpawner : MonoBehaviour
         navAgent.acceleration = 8f;
 
         ZombieAI ai = zObj.AddComponent<ZombieAI>();
-        ai.autoApplyTierStats = false; // Tự gọi ngay dưới để áp dụng cân bằng Key Map trước Start()
+        ai.autoApplyTierStats = false; // Tự gọi ngay dưới để áp dụng cân bằng theo Map trước Start()
         ai.target = playerTransform;
         ai.playerHealth = playerHealth;
         ai.healthUIPrefab = cachedHealthUIPrefab;
@@ -487,14 +840,7 @@ public class ZombieWaveSpawner : MonoBehaviour
         ai.constrainToTerrainBounds = true;
 
         ai.ApplyTierPreset(tier);
-
-        // Map có chìa khóa (Map 3, 5, 7, 9, 10) tăng nhẹ độ cứng cáp và sát thương của zombie sinh ra
-        if (isKeyMap)
-        {
-            ai.maxHealth = Mathf.RoundToInt(ai.maxHealth * 1.15f);
-            ai.currentHealth = ai.maxHealth;
-            ai.damageAmount = Mathf.RoundToInt(ai.damageAmount * 1.10f);
-        }
+        ApplyProfileStatMultipliers(ai, profile);
 
         if (skin != null)
         {

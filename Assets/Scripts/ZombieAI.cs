@@ -463,6 +463,37 @@ public class ZombieAI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Cấu hình Boss đặc trưng theo từng Map (Mini-Boss Cảnh Sát, Boss Y Tế, Boss Kỹ Sư, Boss Chỉ Huy, Boss Cuối Apex).
+    /// </summary>
+    public void ConfigureNamedMapBoss(
+        string bossTitle,
+        int overrideMaxHp,
+        int overrideDamage,
+        float overrideScale,
+        int overrideExp,
+        float overrideHordeRadius = 25f,
+        float overrideRunSpeed = 5.8f)
+    {
+        autoApplyTierStats = false;
+        customZombieName = bossTitle;
+        ApplyTierPreset(ZombieType.Boss);
+        customZombieName = bossTitle;
+        maxHealth = Mathf.Max(100, overrideMaxHp);
+        currentHealth = maxHealth;
+        damageAmount = Mathf.Max(5, overrideDamage);
+        expReward = Mathf.Max(20, overrideExp);
+        callHordeRadius = overrideHordeRadius;
+        runSpeed = overrideRunSpeed;
+        transform.localScale = new Vector3(overrideScale, overrideScale, overrideScale);
+
+        if (agent != null)
+        {
+            agent.speed = Runner ? runSpeed : walkSpeed;
+        }
+        UpdateHealthUI();
+    }
+
     [ContextMenu("Apply Tier Preset")]
     private void ContextApplyPreset() => ApplyTierPreset(zombieType);
 
@@ -985,7 +1016,9 @@ public class ZombieAI : MonoBehaviour
             damageAmount += 10;     // Tăng thêm sát thương cắn
             attackCooldown = Mathf.Max(0.6f, attackCooldown - 0.25f); // Cắn nhanh dồn dập
             if (agent != null) agent.speed = runSpeed;
-            customZombieName = "★ [CUỒNG NỘ] BOSS ZOMBIE CHÚA ★";
+            customZombieName = customZombieName.Contains("CUỒNG NỘ")
+                ? customZombieName
+                : $"[CUỒNG NỘ] {GetZombieDisplayName()}";
             AlertNearbyZombies(callHordeRadius * 1.5f); // Gầm thét triệu tập toàn bộ zombie bán kính rộng
             Debug.Log($"<color=red><b>{customZombieName} đã rơi vào trạng thái CUỒNG NỘ!</b></color>");
         }
