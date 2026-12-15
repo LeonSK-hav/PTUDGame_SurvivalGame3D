@@ -453,11 +453,11 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
         } // Kết thúc xử lý giờ sáng.
 
         timer += (hoursUntilMorning / 24f) * cycleDuration; // Chuyển số giờ cần ngủ thành số giây thực trong chu kỳ.
-        int elapsedDays = Mathf.FloorToInt(timer / cycleDuration); // Tính số chu kỳ ngày đã vượt qua trong lúc ngủ.
+        int elapsedDays = Mathf.FloorToInt((timer + 0.001f) / cycleDuration); // Tránh sai số float khiến 119.99999/120 bị làm tròn thành 0 ngày.
         bool dayAdvanced = false;
         if (elapsedDays > 0) // Kiểm tra có chuyển sang ngày mới hay không.
         { // Bắt đầu cập nhật ngày mới.
-            timer %= cycleDuration; // Giữ lại phần thời gian còn dư trong ngày mới.
+            timer = timer >= cycleDuration ? (timer % cycleDuration) : 0f; // Giữ lại phần thời gian còn dư trong ngày mới.
             dayCount += elapsedDays; // Cập nhật bộ đếm ngày.
             dayAdvanced = true;
         } // Kết thúc cập nhật ngày mới.

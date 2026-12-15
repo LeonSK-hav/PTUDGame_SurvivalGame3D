@@ -13,6 +13,21 @@ public class ZombieSkinEntry
     public float targetHeight = 1.90f;
 }
 
+[Serializable]
+public class ZombieAnimalEntry
+{
+    public string animalId;
+    public string displayName;
+    public GameObject animalPrefab;
+    public int maxHealth = 90;
+    public int damage = 9;
+    public float walkSpeed = 2.5f;
+    public float runSpeed = 5.0f;
+    public int expReward = 25;
+    public float colliderRadius = 0.55f;
+    public float colliderHeight = 1.6f;
+}
+
 /// <summary>
 /// Kho lưu trữ danh sách Skin Zombie (bao gồm City Streets, Hospital, Clown Monster,
 /// Creature_Monsters_X và Mini Legion Rock Golem PBR HP Polyart) đặt trong Resources
@@ -26,6 +41,10 @@ public class ZombieSkinDatabase : ScriptableObject
 
     [Header("Skin Catalog (Tự động nạp trong Editor)")]
     public List<ZombieSkinEntry> skins = new List<ZombieSkinEntry>();
+
+    [Header("Zombie Animal & Meat Drop Catalog")]
+    public List<ZombieAnimalEntry> animals = new List<ZombieAnimalEntry>();
+    public List<ItemData> meatItems = new List<ItemData>();
 
     [Header("Shared Prefab References")]
     public GameObject healthUIPrefab;

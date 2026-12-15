@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class ZombieSystemAssetBuilder
 {
-    private const string SetupVersionKey = "ZombieSystemAssetBuilder_v2";
+    private const string SetupVersionKey = "ZombieSystemAssetBuilder_v3";
     private const string DatabaseAssetPath = "Assets/Resources/ZombieSkinDatabase.asset";
 
     private const string MonsterFolder = "Assets/ForZombies/Creature_Monsters_X";
@@ -409,7 +409,63 @@ public static class ZombieSystemAssetBuilder
         db.healthUIPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefab/Zombie_HP_Bar.prefab");
         db.worldItemPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefab/WorldItem_Prefab.prefab");
 
+        db.animals.Clear();
+        AddAnimal(db, "Deer_001", "Hươu Nhiễm Bệnh", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Deer_001.prefab", 110, 10, 2.6f, 5.2f, 30, 0.55f, 1.8f);
+        AddAnimal(db, "Dog_001", "Chó Hoang Zombie", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Dog_001.prefab", 85, 12, 2.8f, 5.6f, 25, 0.45f, 1.1f);
+        AddAnimal(db, "Tiger_001", "Hổ Đột Biến", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Tiger_001.prefab", 160, 20, 2.8f, 6.0f, 55, 0.65f, 1.4f);
+        AddAnimal(db, "Horse_001", "Ngựa Zombie", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Horse_001.prefab", 140, 14, 3.0f, 6.2f, 40, 0.65f, 2.0f);
+        AddAnimal(db, "Chicken_001", "Gà Nhiễm Virus", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Chicken_001.prefab", 55, 6, 2.2f, 4.2f, 15, 0.35f, 0.7f);
+
+        db.meatItems.Clear();
+        AddMeatItem(db, "Assets/Items/Meat_01.asset");
+        AddMeatItem(db, "Assets/Items/Meat_02.asset");
+        AddMeatItem(db, "Assets/Items/Meat_03.asset");
+
         EditorUtility.SetDirty(db);
+    }
+
+    private static void AddAnimal(
+        ZombieSkinDatabase db,
+        string id,
+        string displayName,
+        string prefabPath,
+        int hp,
+        int dmg,
+        float walkSpd,
+        float runSpd,
+        int exp,
+        float colRadius,
+        float colHeight)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        if (prefab == null)
+        {
+            Debug.LogWarning($"[ZombieSystemAssetBuilder] Không tìm thấy Prefab Animal: {prefabPath}");
+            return;
+        }
+
+        db.animals.Add(new ZombieAnimalEntry
+        {
+            animalId = id,
+            displayName = displayName,
+            animalPrefab = prefab,
+            maxHealth = hp,
+            damage = dmg,
+            walkSpeed = walkSpd,
+            runSpeed = runSpd,
+            expReward = exp,
+            colliderRadius = colRadius,
+            colliderHeight = colHeight
+        });
+    }
+
+    private static void AddMeatItem(ZombieSkinDatabase db, string itemPath)
+    {
+        ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(itemPath);
+        if (item != null && !db.meatItems.Contains(item))
+        {
+            db.meatItems.Add(item);
+        }
     }
 
     private static void AddSkin(ZombieSkinDatabase db, string id, string category, string prefabPath, RuntimeAnimatorController ctrl)

@@ -141,6 +141,9 @@ public class ZombieWaveSpawner : MonoBehaviour
             // Ở đầu ngày đầu tiên vào Map, sinh thêm một đợt từ 4 góc tường theo Level & loại Map
             SpawnWaveAtCorners(currentDay, isInitialWave: true);
         }
+
+        // Sinh thêm các Zombie Động Vật rải khắp map để cung cấp nguồn thịt (Meat) cho người chơi
+        SpawnZombieAnimalsAcrossMap(currentDay, isInitialWave: true);
     }
 
     private void HandleNewDayStarted(int newDay)
@@ -153,6 +156,7 @@ public class ZombieWaveSpawner : MonoBehaviour
 
         lastSpawnedDay = newDay;
         SpawnWaveAtCorners(newDay, isInitialWave: false);
+        SpawnZombieAnimalsAcrossMap(newDay, isInitialWave: false);
     }
 
     private void CacheSharedReferencesFromSceneOrDb()
@@ -427,6 +431,207 @@ public class ZombieWaveSpawner : MonoBehaviour
         }
 
         Debug.Log($"<color=orange>[ZombieWaveSpawner] {profile.mapLabel} (Mốc Lv.{profile.milestoneLevel}) | Ngày {dayNumber} | Player Lv.{playerLevel}: Sinh {spawned} zombie (Normal={normalSpawned}, Medium={mediumSpawned}, Boss={bossSpawned} | 4 góc={spawned - roamSpawned}, Rải map={roamSpawned}).</color>");
+    }
+
+    /// <summary>
+    /// Sinh một ít Zombie Động Vật (Hươu, Chó, Hổ, Ngựa, Gà) rải khắp bản đồ để người chơi săn lấy Thịt.
+    /// </summary>
+    public void SpawnZombieAnimalsAcrossMap(int dayNumber, bool isInitialWave)
+    {
+        int aliveAnimals = CountAliveZombieAnimals();
+        const int maxAliveAnimals = 10;
+        if (aliveAnimals >= maxAliveAnimals)
+            return;
+
+        int desiredCount = isInitialWave ? Random.Range(5, 9) : Random.Range(2, 5);
+        int spawnCount = Mathf.Min(desiredCount, maxAliveAnimals - aliveAnimals);
+        if (spawnCount <= 0)
+            return;
+
+        List<ZombieAnimalEntry> animalCatalog = new List<ZombieAnimalEntry>();
+        List<ItemData> meatCatalog = new List<ItemData>();
+
+        ZombieSkinDatabase db = ZombieSkinDatabase.Load();
+        if (db != null)
+        {
+            if (db.animals != null)
+            {
+                for (int i = 0; i < db.animals.Count; i++)
+                {
+                    if (db.animals[i] != null && db.animals[i].animalPrefab != null)
+                        animalCatalog.Add(db.animals[i]);
+                }
+            }
+            if (db.meatItems != null)
+            {
+                for (int i = 0; i < db.meatItems.Count; i++)
+                {
+                    if (db.meatItems[i] != null)
+                        meatCatalog.Add(db.meatItems[i]);
+                }
+            }
+        }
+
+#if UNITY_EDITOR
+        if (animalCatalog.Count == 0)
+        {
+            AddEditorFallbackAnimal(animalCatalog, "Deer_001", "Hươu Nhiễm Bệnh", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Deer_001.prefab", 110, 10, 2.6f, 5.2f, 30, 0.55f, 1.8f);
+            AddEditorFallbackAnimal(animalCatalog, "Dog_001", "Chó Hoang Zombie", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Dog_001.prefab", 85, 12, 2.8f, 5.6f, 25, 0.45f, 1.1f);
+            AddEditorFallbackAnimal(animalCatalog, "Tiger_001", "Hổ Đột Biến", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Tiger_001.prefab", 160, 20, 2.8f, 6.0f, 55, 0.65f, 1.4f);
+            AddEditorFallbackAnimal(animalCatalog, "Horse_001", "Ngựa Zombie", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Horse_001.prefab", 140, 14, 3.0f, 6.2f, 40, 0.65f, 2.0f);
+            AddEditorFallbackAnimal(animalCatalog, "Chicken_001", "Gà Nhiễm Virus", "Assets/ForAnimals/ithappy/Animals_FREE/Prefabs/Chicken_001.prefab", 55, 6, 2.2f, 4.2f, 15, 0.35f, 0.7f);
+        }
+        if (meatCatalog.Count == 0)
+        {
+            string[] meatPaths = { "Assets/Items/Meat_01.asset", "Assets/Items/Meat_02.asset", "Assets/Items/Meat_03.asset" };
+            for (int i = 0; i < meatPaths.Length; i++)
+            {
+                ItemData meat = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>(meatPaths[i]);
+                if (meat != null) meatCatalog.Add(meat);
+            }
+        }
+#endif
+
+        if (animalCatalog.Count == 0)
+            return;
+
+        Transform playerTransform = FindPlayerTransform();
+        PlayerHealth playerHealth = playerTransform != null ? playerTransform.GetComponentInParent<PlayerHealth>() : FindFirstObjectByType<PlayerHealth>();
+        ItemData[] meatPool = meatCatalog.ToArray();
+
+        int spawnedCount = 0;
+        for (int i = 0; i < spawnCount; i++)
+        {
+            Vector3 spawnPos;
+            if (!TryFindRandomMapWideSpawnPos(playerTransform, out spawnPos))
+            {
+                Transform fallbackCorner = PickValidCornerSpawnPoint(playerTransform);
+                if (fallbackCorner == null) continue;
+                spawnPos = SnapPointToWalkableMap(fallbackCorner.position + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f)));
+            }
+
+            ZombieAnimalEntry entry = animalCatalog[Random.Range(0, animalCatalog.Count)];
+            ZombieAI animalAI = CreateZombieAnimal(spawnPos, entry, meatPool, playerTransform, playerHealth, dayNumber, i + 1);
+            if (animalAI != null) spawnedCount++;
+        }
+
+        if (spawnedCount > 0)
+        {
+            Debug.Log($"<color=#90EE90>[ZombieWaveSpawner] Ngày {dayNumber}: Đã thả {spawnedCount} Zombie Động Vật vào bản đồ (rơi thịt Meat).</color>");
+        }
+    }
+
+#if UNITY_EDITOR
+    private static void AddEditorFallbackAnimal(
+        List<ZombieAnimalEntry> list,
+        string id,
+        string displayName,
+        string prefabPath,
+        int hp,
+        int dmg,
+        float walkSpd,
+        float runSpd,
+        int exp,
+        float colRadius,
+        float colHeight)
+    {
+        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        if (prefab == null) return;
+        list.Add(new ZombieAnimalEntry
+        {
+            animalId = id,
+            displayName = displayName,
+            animalPrefab = prefab,
+            maxHealth = hp,
+            damage = dmg,
+            walkSpeed = walkSpd,
+            runSpeed = runSpd,
+            expReward = exp,
+            colliderRadius = colRadius,
+            colliderHeight = colHeight
+        });
+    }
+#endif
+
+    private ZombieAI CreateZombieAnimal(
+        Vector3 spawnPos,
+        ZombieAnimalEntry entry,
+        ItemData[] meatPool,
+        Transform playerTransform,
+        PlayerHealth playerHealth,
+        int dayNumber,
+        int indexInWave)
+    {
+        if (entry == null || entry.animalPrefab == null)
+            return null;
+
+        GameObject animalObj = Instantiate(entry.animalPrefab, spawnPos, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+        animalObj.name = $"ZombieAnimal_Day{dayNumber}_{entry.animalId}_{indexInWave}";
+
+        // Gỡ script điều khiển Player/CreatureMover mặc định của gói Animal để nhường quyền điều khiển cho NavMeshAgent + ZombieAI
+        CharacterController charCtrl = animalObj.GetComponent<CharacterController>();
+        if (charCtrl != null)
+        {
+            charCtrl.enabled = false;
+            Destroy(charCtrl);
+        }
+
+        MonoBehaviour[] behaviours = animalObj.GetComponentsInChildren<MonoBehaviour>(true);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            MonoBehaviour mb = behaviours[i];
+            if (mb == null) continue;
+            string typeName = mb.GetType().Name;
+            if (typeName == "CreatureMover" || typeName == "MovePlayerInput")
+            {
+                mb.enabled = false;
+                Destroy(mb);
+            }
+        }
+
+        CapsuleCollider cap = animalObj.GetComponent<CapsuleCollider>();
+        if (cap == null) cap = animalObj.AddComponent<CapsuleCollider>();
+        cap.center = new Vector3(0f, entry.colliderHeight * 0.5f, 0f);
+        cap.radius = Mathf.Max(0.25f, entry.colliderRadius);
+        cap.height = Mathf.Max(0.6f, entry.colliderHeight);
+
+        NavMeshAgent navAgent = animalObj.GetComponent<NavMeshAgent>();
+        if (navAgent == null) navAgent = animalObj.AddComponent<NavMeshAgent>();
+        navAgent.radius = Mathf.Min(0.45f, cap.radius);
+        navAgent.height = cap.height;
+        navAgent.stoppingDistance = 1.4f;
+        navAgent.angularSpeed = 140f;
+        navAgent.acceleration = 8f;
+
+        ZombieAI ai = animalObj.AddComponent<ZombieAI>();
+        ai.autoApplyTierStats = false;
+        ai.target = playerTransform;
+        ai.playerHealth = playerHealth;
+        ai.healthUIPrefab = cachedHealthUIPrefab;
+        ai.defaultWorldItemPrefab = cachedWorldItemPrefab;
+        ai.availableDropPool = cachedDropPool;
+        ai.roamEntireMap = true;
+        ai.constrainToTerrainBounds = true;
+
+        ai.ConfigureAsZombieAnimal(
+            entry.displayName,
+            entry.maxHealth,
+            entry.damage,
+            entry.walkSpeed,
+            entry.runSpeed,
+            entry.expReward,
+            meatPool);
+
+        Animator anim = animalObj.GetComponent<Animator>() ?? animalObj.GetComponentInChildren<Animator>();
+        ai.RefreshVisualAndAnimator(anim);
+
+        if (navAgent.enabled && NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 10f, NavMesh.AllAreas))
+        {
+            navAgent.Warp(hit.position);
+        }
+
+        animalObj.AddComponent<ZombieWaveTag>();
+        return ai;
     }
 
     private ZombieSkinEntry PickBalancedOrTierSkin(
@@ -926,7 +1131,18 @@ public class ZombieWaveSpawner : MonoBehaviour
         int count = 0;
         for (int i = 0; i < all.Length; i++)
         {
-            if (all[i] != null && all[i].currentHealth > 0) count++;
+            if (all[i] != null && !all[i].isZombieAnimal && all[i].currentHealth > 0) count++;
+        }
+        return count;
+    }
+
+    private int CountAliveZombieAnimals()
+    {
+        ZombieAI[] all = FindObjectsByType<ZombieAI>(FindObjectsSortMode.None);
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] != null && all[i].isZombieAnimal && all[i].currentHealth > 0) count++;
         }
         return count;
     }

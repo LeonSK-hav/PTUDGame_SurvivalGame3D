@@ -352,6 +352,10 @@ public static class EnvironmentCollisionSetup
             if (HasNavMeshObstacleInHierarchy(go.transform, root.transform))
                 continue;
 
+            // Bỏ qua container rỗng (như TheFences root) có collider mặc định nhưng chứa các thanh con Fence_1 có collider riêng
+            if (go.GetComponent<MeshFilter>() == null && go.GetComponent<MeshRenderer>() == null && HasChildColliders(go.transform))
+                continue;
+
             string lowerName = go.name.ToLowerInvariant();
             if (ContainsAnyToken(lowerName, NonBlockingFoliageOrDecalWords) ||
                 ContainsAnyToken(lowerName, GroundSurfaceWords))
@@ -386,7 +390,14 @@ public static class EnvironmentCollisionSetup
             }
             else
             {
-                obstacle.size = localSize;
+                // Đảm bảo tường mỏng / hàng rào (Fence_1) có bề dày NavMeshObstacle tối thiểu 0.65m theo world space để Zombie không lọt qua
+                Vector3 absScale = AbsVector(col.transform.lossyScale);
+                float minLocalX = 0.65f / Mathf.Max(0.01f, absScale.x);
+                float minLocalZ = 0.65f / Mathf.Max(0.01f, absScale.z);
+                obstacle.size = new Vector3(
+                    Mathf.Max(localSize.x, minLocalX),
+                    Mathf.Max(localSize.y, 1.0f / Mathf.Max(0.01f, absScale.y)),
+                    Mathf.Max(localSize.z, minLocalZ));
             }
 
             obstacle.carving = true;
@@ -720,6 +731,17 @@ public static class EnvironmentCollisionSetup
                     return true;
                 idx = lowerText.IndexOf(token, idx + 1, StringComparison.Ordinal);
             }
+        }
+        return false;
+    }
+
+    private static bool HasChildColliders(Transform parent)
+    {
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            Transform c = parent.GetChild(i);
+            if (c != null && c.GetComponentInChildren<Collider>(true) != null)
+                return true;
         }
         return false;
     }
