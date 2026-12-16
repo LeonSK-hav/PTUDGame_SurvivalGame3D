@@ -197,9 +197,12 @@ public static class Map248RichEnvironmentBuilder
 {
     public const string BuiltMarkerName = "RichEnv_Built_Map248";
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    // Tắt tự động dựng map & trồng cây rìa khi vào game để giữ nguyên 100% map do bạn tự xây dựng trong Editor.
+    public static bool EnableRuntimeAutoBuild = false;
+
     private static void RegisterRuntimeHook()
     {
+        if (!EnableRuntimeAutoBuild) return;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         TryBuildSceneAtRuntime(SceneManager.GetActiveScene());

@@ -42,7 +42,8 @@ public static class EnvironmentCollisionSetup
     private static readonly string[] GroundSurfaceWords =
     {
         "ground", "floor", "road", "pavement", "sidewalk", "tile", "terrain",
-        "path", "carpet", "rug", "platform", "slab", "deck"
+        "path", "carpet", "rug", "platform", "slab", "deck",
+        "stair", "stairs", "step", "steps", "ramp", "porch", "terrace", "balcony", "ladder", "bridge"
     };
 
     private static readonly string[] TreeWords =
@@ -153,11 +154,14 @@ public static class EnvironmentCollisionSetup
             return stats;
 
         houseNoZombieBounds.Clear();
+        string lowerScene = scene.name.ToLowerInvariant();
+        bool isHomeScene = lowerScene.Contains("sample") || lowerScene.Contains("home");
+
         GameObject[] roots = scene.GetRootGameObjects();
         for (int i = 0; i < roots.Length; i++)
         {
             ProcessRootHierarchy(roots[i], ref stats, allowNonReadableBoxFallback: !Application.isEditor || Application.isPlaying);
-            if (Application.isPlaying)
+            if (Application.isPlaying && isHomeScene)
             {
                 RegisterHouseExclusionZonesInHierarchy(roots[i], ref stats);
             }

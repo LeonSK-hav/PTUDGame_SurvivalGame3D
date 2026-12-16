@@ -1355,7 +1355,7 @@ public class ZombieAI : MonoBehaviour
         if (playerLayer >= 0) mask &= ~(1 << playerLayer);
 
         RaycastHit hit;
-        if (Physics.Raycast(curPos + Vector3.up * 3f, Vector3.down, out hit, 15f, mask, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(curPos + Vector3.up * 1.2f, Vector3.down, out hit, 6f, mask, QueryTriggerInteraction.Ignore))
         {
             targetY = hit.point.y + groundOffsetY;
             foundGround = true;
@@ -1371,13 +1371,16 @@ public class ZombieAI : MonoBehaviour
             transform.position = new Vector3(curPos.x, targetY, curPos.z);
         }
 
-        // 2. Snap vào NavMesh
+        // 2. Snap vào NavMesh (chỉ warp nếu cùng cao độ sàn, tránh kéo Boss từ sàn nhà tụt xuống terrain)
         if (agent != null)
         {
             NavMeshHit navHit;
             if (NavMesh.SamplePosition(transform.position, out navHit, 5f, NavMesh.AllAreas))
             {
-                agent.Warp(navHit.position);
+                if (!foundGround || Mathf.Abs(navHit.position.y - targetY) <= 1.2f)
+                {
+                    agent.Warp(navHit.position);
+                }
             }
         }
     }
@@ -1422,8 +1425,9 @@ public class ZombieAI : MonoBehaviour
         if (hasHit)
         {
             float diff = groundY - transform.position.y;
-            // Điều chỉnh mượt mà baseOffset của NavMeshAgent để bàn chân luôn tiếp đất
-            agent.baseOffset = Mathf.Lerp(agent.baseOffset, agent.baseOffset + diff, Time.deltaTime * 15f);
+            // Điều chỉnh mượt mà baseOffset của NavMeshAgent (giới hạn an toàn để không bao giờ lún xuống sàn)
+            float nextOffset = Mathf.Lerp(agent.baseOffset, agent.baseOffset + diff, Time.deltaTime * 15f);
+            agent.baseOffset = Mathf.Clamp(nextOffset, -0.25f, 0.45f);
         }
     }
 
