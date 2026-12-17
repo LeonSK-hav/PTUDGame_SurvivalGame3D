@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: Key_2_Beta
   m_EditorClassIdentifier: 
-  itemName: Key_2_Beta
+  itemName: Beta Key #2
   itemIcon: {fileID: 21300000, guid: 73a351ee1a6ffe84791f3ba0714df6db, type: 3}
   itemType: 1
   Price: 0

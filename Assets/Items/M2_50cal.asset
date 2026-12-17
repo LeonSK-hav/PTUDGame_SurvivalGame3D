@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: M2_50cal
   m_EditorClassIdentifier: 
-  itemName: M2_50cal
+  itemName: M2 .50 Cal Pistol
   itemIcon: {fileID: 21300000, guid: 220bba6a6c605f942b24773b402c23f1, type: 3}
   itemType: 2
   Price: 300

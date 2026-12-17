@@ -1422,7 +1422,7 @@ public class ZombieAI : MonoBehaviour
             hasHit = true;
         }
 
-        if (hasHit)
+        if (hasHit && groundY >= transform.position.y - 0.35f)
         {
             float diff = groundY - transform.position.y;
             // Điều chỉnh mượt mà baseOffset của NavMeshAgent (giới hạn an toàn để không bao giờ lún xuống sàn)

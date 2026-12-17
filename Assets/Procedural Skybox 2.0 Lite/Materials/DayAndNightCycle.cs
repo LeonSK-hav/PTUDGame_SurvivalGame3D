@@ -10,7 +10,8 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     [Header("General Settings")] // Tạo tiêu đề nhóm cài đặt chung trong Inspector.
     public Light sun; // Nhận Directional Light đại diện cho Mặt Trời.
     public Material skyboxMaterial; // Nhận Material của bầu trời để đổi màu theo thời gian.
-    [Min(0.01f)] public float cycleDuration = 1440f; // Số giây thực tương ứng với một ngày đầy đủ trong game.
+    public const float RealSecondsPerGameDay = 660f; // 11 phút ngoài đời thực = 1 ngày trong game
+    [Min(0.01f)] public float cycleDuration = RealSecondsPerGameDay; // Số giây thực tương ứng với một ngày đầy đủ trong game.
     [Range(0f, 23.99f)] public float startHour = 6f; // Giờ trong game tại thời điểm bắt đầu chạy chu kỳ.
 
     [Header("UI Settings")] // Tạo tiêu đề nhóm cài đặt giao diện đồng hồ.
@@ -58,7 +59,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     private static int sharedDayCount = 1;
     private static float sharedTimer = 0f;
     private static int sharedLastProcessedGameHour = 7;
-    private static float sharedCycleDuration = 120f;
+    private static float sharedCycleDuration = RealSecondsPerGameDay;
     private static float sharedStartHour = 7f;
     private static int sharedNightStartHour = 20;
     private static int sharedDayStartHour = 7;
@@ -73,7 +74,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
         sharedDayCount = 1;
         sharedTimer = 0f;
         sharedLastProcessedGameHour = 7;
-        sharedCycleDuration = 120f;
+        sharedCycleDuration = RealSecondsPerGameDay;
         sharedStartHour = 7f;
         sharedNightStartHour = 20;
         sharedDayStartHour = 7;
@@ -103,7 +104,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
         Scene active = SceneManager.GetActiveScene();
         string homeScene = GameProgressManager.Instance != null
             ? GameProgressManager.Instance.homeSceneName
-            : "SampleScene";
+            : "Home";
         if (!active.IsValid() || active.name != homeScene) return;
         if (FindFirstObjectByType<PlayerController>() == null) return;
 
@@ -136,7 +137,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
             }
             else
             {
-                cycle.cycleDuration = 120f;
+                cycle.cycleDuration = RealSecondsPerGameDay;
                 cycle.startHour = 7f;
             }
             cycle.EnsureRuntimeClockUI();
@@ -145,6 +146,57 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
 
     public static int SharedCurrentDay => hasSharedTimeState ? sharedDayCount : 1;
 
+    public static float CurrentHourOfDay
+    {
+        get
+        {
+            if (Instance != null)
+            {
+                return Instance.GetHourOfDay();
+            }
+            float dur = sharedCycleDuration > 0f ? sharedCycleDuration : RealSecondsPerGameDay;
+            return Mathf.Repeat(sharedStartHour + (sharedTimer / dur) * 24f, 24f);
+        }
+    }
+
+    public static void AdvanceDays(int days)
+    {
+        if (days <= 0) return;
+
+        if (Instance != null)
+        {
+            Instance.dayCount += days;
+            Instance.UpdateTimeUI();
+            Instance.SaveSharedTimeState();
+            OnNewDayStarted?.Invoke(Instance.dayCount);
+        }
+        else
+        {
+            hasSharedTimeState = true;
+            sharedDayCount += days;
+            OnNewDayStarted?.Invoke(sharedDayCount);
+        }
+    }
+
+    public static void RestoreDayCount(int savedDays)
+    {
+        int targetDay = Mathf.Max(1, savedDays);
+        hasSharedTimeState = true;
+        sharedDayCount = targetDay;
+        sharedTimer = 0f;
+        sharedStartHour = 7f;
+        sharedLastProcessedGameHour = 7;
+
+        if (Instance != null)
+        {
+            Instance.dayCount = targetDay;
+            Instance.timer = 0f;
+            Instance.lastProcessedGameHour = 7;
+            Instance.UpdateTimeUI();
+            Instance.SaveSharedTimeState();
+        }
+    }
+
     /// <summary>
     /// Trừ/tiến thêm số giờ trong ngày khi người chơi đi khám phá các map nhỏ và quay về nhà.
     /// </summary>
@@ -152,7 +204,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
     {
         if (hours <= 0f) return;
 
-        float cycleDur = sharedCycleDuration > 0f ? sharedCycleDuration : 120f;
+        float cycleDur = sharedCycleDuration > 0f ? sharedCycleDuration : RealSecondsPerGameDay;
         if (!hasSharedTimeState)
         {
             hasSharedTimeState = true;
@@ -168,6 +220,13 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
             int elapsedDays = Mathf.FloorToInt(sharedTimer / cycleDur);
             sharedTimer %= cycleDur;
             sharedDayCount += elapsedDays;
+        }
+
+        if (Instance != null)
+        {
+            Instance.timer = sharedTimer;
+            Instance.dayCount = sharedDayCount;
+            Instance.UpdateTimeUI();
         }
     }
 
@@ -194,6 +253,7 @@ public class DayAndNightCycle : MonoBehaviour // Quản lý thời gian, ánh s�
 
     private void Start() // Chạy sau Awake để khởi tạo giao diện ban đêm.
     { // Bắt đầu kiểm tra cài đặt và khởi tạo giao diện.
+        cycleDuration = RealSecondsPerGameDay;
         if (cycleDuration <= 0f) // Kiểm tra thời lượng chu kỳ có hợp lệ hay không.
         { // Bắt đầu nhánh xử lý thời lượng không hợp lệ.
             Debug.LogError("DayAndNightCycle: cycleDuration phải lớn hơn 0.", this); // Báo lỗi rõ ràng trong Console.

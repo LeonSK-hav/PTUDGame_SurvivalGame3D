@@ -17,7 +17,7 @@ public class PlayerStats : MonoBehaviour
     public TMP_InputField nameInputField;
     public GameObject notificationPanel;
     [Header("Vàng")]
-    public int coins = 1000;
+    public int coins = 200;
 
     [Header("Thuộc tính cơ bản (Gốc)")]
     public float baseMaxHp = 100f;
@@ -40,6 +40,8 @@ public class PlayerStats : MonoBehaviour
     private readonly Dictionary<EquipmentType, ItemData> equippedItems = new Dictionary<EquipmentType, ItemData>();
 
     public event System.Action<ItemData> OnItemEquipped;
+    private const string PlayerNamePrefsKey = "SurvivalGame_PlayerName";
+
     public bool setPlayerName(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))
@@ -48,7 +50,21 @@ public class PlayerStats : MonoBehaviour
         }
 
         playerName = newName.Trim();
+        PlayerPrefs.SetString(PlayerNamePrefsKey, playerName);
+        PlayerPrefs.Save();
+
+        if (GameProgressManager.Instance != null)
+        {
+            GameProgressManager.Instance.savedPlayerName = playerName;
+            GameProgressManager.Instance.SaveToLocal();
+        }
+
         UpdateUI();
+        PlayerProfileUI profileUI = FindFirstObjectByType<PlayerProfileUI>(FindObjectsInactive.Include);
+        if (profileUI != null)
+        {
+            profileUI.UpdateProfileUI();
+        }
         return true;
     }
 
@@ -116,6 +132,15 @@ public class PlayerStats : MonoBehaviour
         if (nameInputField != null)
         {
             string newName = nameInputField.text;
+            if (string.IsNullOrWhiteSpace(newName) && nameInputField.textComponent != null)
+            {
+                newName = nameInputField.textComponent.text;
+            }
+            if (!string.IsNullOrEmpty(newName))
+            {
+                newName = newName.Replace("\u200B", "").Trim();
+            }
+
             if (setPlayerName(newName))
             {
                 CloseNamePanel();
@@ -160,6 +185,23 @@ public class PlayerStats : MonoBehaviour
             btnChangeName = UIManager.FindSceneComponentByName<Button>(
                 gameObject.scene, "btnChangeName");
         }
+
+        if (btnChangeName != null && btnChangeName.onClick.GetPersistentEventCount() == 0)
+        {
+            btnChangeName.onClick.RemoveListener(btnChangeNameClicked);
+            btnChangeName.onClick.AddListener(btnChangeNameClicked);
+        }
+
+        if (nameInputField != null)
+        {
+            nameInputField.onSubmit.RemoveListener(OnNameInputSubmit);
+            nameInputField.onSubmit.AddListener(OnNameInputSubmit);
+        }
+    }
+
+    private void OnNameInputSubmit(string _)
+    {
+        btnChangeNameClicked();
     }
 
     private void Awake()
@@ -169,12 +211,26 @@ public class PlayerStats : MonoBehaviour
 
     private void Start()
     {
+        if (GameProgressManager.Instance != null && !string.IsNullOrWhiteSpace(GameProgressManager.Instance.savedPlayerName) && GameProgressManager.Instance.savedPlayerName != "PlayerName")
+        {
+            playerName = GameProgressManager.Instance.savedPlayerName;
+        }
+        else if (PlayerPrefs.HasKey(PlayerNamePrefsKey))
+        {
+            string saved = PlayerPrefs.GetString(PlayerNamePrefsKey, "");
+            if (!string.IsNullOrWhiteSpace(saved))
+            {
+                playerName = saved;
+            }
+        }
+
         RecalculateStats();
         UpdateUI();
 
         ResolveUIReferences();
 
-        if (nameInputPanel != null && nameInputPanel.activeSelf)
+        bool isNewPlayer = string.IsNullOrWhiteSpace(playerName) || playerName == "PlayerName";
+        if (nameInputPanel != null && (nameInputPanel.activeSelf || isNewPlayer))
         {
             OpenNamePanel();
         }

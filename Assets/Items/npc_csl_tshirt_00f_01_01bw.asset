@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: npc_csl_tshirt_00f_01_01bw
   m_EditorClassIdentifier: 
-  itemName: npc_csl_tshirt_00f_01_01bw
+  itemName: T-Shirt (Women 01BW)
   itemIcon: {fileID: 21300000, guid: ba283066a4af45441817927b1e6fac22, type: 3}
   itemType: 2
   Price: 120

@@ -32,6 +32,18 @@ public class QuestManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
     {
+        SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(Scene scene, LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
+    {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {
             GameObject go = new GameObject("QuestManager");
@@ -66,8 +78,48 @@ public class QuestManager : MonoBehaviour
         UnbindDynamicListeners();
     }
 
+    private void Start()
+    {
+        EnsureDefaultEpisodes();
+        if (GameProgressManager.Instance != null && GameProgressManager.Instance.hasSavedState)
+        {
+            RestoreFromProgressManager();
+        }
+        BindDynamicListeners();
+        SyncRetroactiveProgress();
+        OnQuestUpdated?.Invoke();
+    }
+
+    public void ExportToProgressManager()
+    {
+        if (GameProgressManager.Instance == null) return;
+        GameProgressManager.Instance.currentEpisodeIndex = currentEpisodeIndex;
+        GameProgressManager.Instance.questObjectiveProgress.Clear();
+        foreach (var kvp in objectiveProgress)
+        {
+            GameProgressManager.Instance.questObjectiveProgress[kvp.Key] = kvp.Value;
+        }
+    }
+
+    public void RestoreFromProgressManager()
+    {
+        if (GameProgressManager.Instance == null) return;
+        EnsureDefaultEpisodes();
+        currentEpisodeIndex = Mathf.Clamp(GameProgressManager.Instance.currentEpisodeIndex, 0, episodes.Count);
+        objectiveProgress.Clear();
+        foreach (var kvp in GameProgressManager.Instance.questObjectiveProgress)
+        {
+            objectiveProgress[kvp.Key] = kvp.Value;
+        }
+        OnQuestUpdated?.Invoke();
+    }
+
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (GameProgressManager.Instance != null && GameProgressManager.Instance.hasSavedState)
+        {
+            RestoreFromProgressManager();
+        }
         BindDynamicListeners();
         SyncRetroactiveProgress();
         OnQuestUpdated?.Invoke();
@@ -144,6 +196,8 @@ public class QuestManager : MonoBehaviour
         GrantRewards(q.expReward, q.coinReward);
         currentEpisodeIndex++;
         SyncRetroactiveProgress();
+        ExportToProgressManager();
+        if (GameProgressManager.Instance != null) GameProgressManager.Instance.SaveCurrentGameToLocal();
         OnQuestUpdated?.Invoke();
         return true;
     }

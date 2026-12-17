@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: Key_3_Gamma
   m_EditorClassIdentifier: 
-  itemName: Key_3_Gamma
+  itemName: Gamma Key #3
   itemIcon: {fileID: 21300000, guid: dae2b16df388c2647801ea7334b766b7, type: 3}
   itemType: 1
   Price: 0

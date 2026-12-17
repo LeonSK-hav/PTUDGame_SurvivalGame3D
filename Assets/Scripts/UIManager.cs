@@ -209,7 +209,7 @@ public class UIManager : MonoBehaviour
 
         string homeScene = GameProgressManager.Instance != null
             ? GameProgressManager.Instance.homeSceneName
-            : "SampleScene";
+            : "Home";
 
         bool isExplorationMap = scene.name != homeScene && scene.name != "StartScene";
         if (!isExplorationMap) return;

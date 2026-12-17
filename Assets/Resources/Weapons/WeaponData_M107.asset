@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b2e4f71a8c3d4a22b9e105e917d58301, type: 3}
   m_Name: WeaponData_M107
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   weaponName: M107
   equipmentType: 1
   weaponIcon: {fileID: 21300000, guid: 8bc349c331c06a34da2c2d6bbceb8c88, type: 3}
@@ -19,10 +19,18 @@ MonoBehaviour:
   damage: 90
   fireRate: 1.4
   range: 250
+  isMelee: 0
+  attackRadius: 1.2
+  attackRange: 2
+  swingCooldown: 0.8
+  hitDelay: 0.2
+  swingSound: {fileID: 0}
+  hitSound: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
   magazineSize: 10
   reloadDuration: 3.2
   ammoType: 4
   ammoTypeItem: {fileID: 11400000, guid: cd020b10e29d3ee4fb9e4f7f575ae730, type: 2}
-  shootSound: {fileID: 0}
+  shootSound: {fileID: 8300000, guid: 74fd11f66ca8110418be57a810d2fad8, type: 3}
   reloadSound: {fileID: 0}
   muzzleFlashPrefab: {fileID: 0}

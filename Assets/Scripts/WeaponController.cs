@@ -501,11 +501,20 @@ public class WeaponController : MonoBehaviour
         if (consumeFromInventory)
         {
             InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>();
-            if (inv != null)
+            if (inv == null)
             {
-                ItemData ammoItem = weaponData != null ? weaponData.ammoTypeItem : null;
-                AmmoType aType = (weaponData != null && weaponData.AmmoType != AmmoType.None) ? weaponData.AmmoType : fallbackAmmoType;
-                inv.RemoveAmmo(ammoItem, aType, ammoToReload);
+                isReloading = false;
+                reloadCoroutine = null;
+                yield break;
+            }
+
+            ItemData ammoItem = weaponData != null ? weaponData.ammoTypeItem : null;
+            AmmoType aType = (weaponData != null && weaponData.AmmoType != AmmoType.None) ? weaponData.AmmoType : fallbackAmmoType;
+            if (!inv.RemoveAmmo(ammoItem, aType, ammoToReload))
+            {
+                isReloading = false;
+                reloadCoroutine = null;
+                yield break;
             }
         }
 

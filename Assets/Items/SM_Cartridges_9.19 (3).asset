@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: SM_Cartridges_9.19 (3)
   m_EditorClassIdentifier: 
-  itemName: Rifle_Ammo_5.56
+  itemName: Rifle Ammo 5.56mm
   itemIcon: {fileID: 21300000, guid: 56654f23f4edaad4cb51c6ac07c7536a, type: 3}
   itemType: 0
   Price: 25

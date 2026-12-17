@@ -414,6 +414,22 @@ public class ZombieWaveSpawner : MonoBehaviour
                     profile.bossExp,
                     profile.bossHordeRadius,
                     profile.bossRunSpeed);
+
+                // Nếu Boss Key đặt sẵn nằm trong/dưới sàn tòa nhà, đẩy ra ngoài sân để không bị kẹt hoặc rơi Key xuống dưới đất
+                if (IsPointUnderBuildingOrRoof(z.transform.position))
+                {
+                    Transform pTr = FindPlayerTransform();
+                    if (TryFindRandomMapWideSpawnPos(pTr, out Vector3 outdoorPos) ||
+                        (cornerSpawnPoints != null && cornerSpawnPoints.Length > 0 && cornerSpawnPoints[0] != null && (outdoorPos = cornerSpawnPoints[0].position) != Vector3.zero))
+                    {
+                        z.transform.position = outdoorPos;
+                        NavMeshAgent bAgent = z.GetComponent<NavMeshAgent>();
+                        if (bAgent != null && bAgent.enabled)
+                        {
+                            bAgent.Warp(outdoorPos);
+                        }
+                    }
+                }
                 configuredSignatureBoss = true;
             }
             else
@@ -833,20 +849,42 @@ public class ZombieWaveSpawner : MonoBehaviour
         return db.PickSkinForMap(sceneName, tier);
     }
 
+    private static bool IsPointUnderBuildingOrRoof(Vector3 worldPos)
+    {
+        float baseY = worldPos.y;
+        if (Terrain.activeTerrain != null)
+        {
+            baseY = Terrain.activeTerrain.SampleHeight(worldPos) + Terrain.activeTerrain.transform.position.y;
+        }
+
+        Vector3 skyOrigin = new Vector3(worldPos.x, baseY + 60f, worldPos.z);
+        if (Physics.Raycast(skyOrigin, Vector3.down, out RaycastHit topHit, 100f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (topHit.collider != null && topHit.collider.GetComponent<TerrainCollider>() == null)
+            {
+                if (topHit.point.y - baseY > 0.6f)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private bool TryFindRandomMapWideSpawnPos(Transform playerTransform, out Vector3 spawnPos)
     {
         spawnPos = Vector3.zero;
         if (!ZombieAI.TryGetPlayableMapBounds(out float minX, out float maxX, out float minZ, out float maxZ, margin: cornerInsetFromWall))
             return false;
 
-        for (int attempt = 0; attempt < 15; attempt++)
+        for (int attempt = 0; attempt < 25; attempt++)
         {
             Vector3 candidate = new Vector3(Random.Range(minX, maxX), 0f, Random.Range(minZ, maxZ));
-            if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(candidate, 2.5f))
+            if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(candidate, 2.5f) || IsPointUnderBuildingOrRoof(candidate))
                 continue;
 
             Vector3 snapped = SnapPointToWalkableMap(candidate);
-            if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(snapped, 2.0f))
+            if (EnvironmentCollisionSetup.IsPointInsideAnyHouse(snapped, 2.0f) || IsPointUnderBuildingOrRoof(snapped))
                 continue;
 
             if (playerTransform != null && Vector3.Distance(snapped, playerTransform.position) < Mathf.Max(20f, minSpawnDistanceFromPlayer))

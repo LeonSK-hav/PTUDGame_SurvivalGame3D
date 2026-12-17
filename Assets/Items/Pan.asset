@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: Pan
   m_EditorClassIdentifier: 
-  itemName: Pan
+  itemName: Frying Pan
   itemIcon: {fileID: 21300000, guid: 6a1ee0b763ec95b43a734fd4aba8b464, type: 3}
   itemType: 2
   Price: 250

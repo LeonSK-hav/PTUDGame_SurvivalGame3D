@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: Uzi
   m_EditorClassIdentifier: 
-  itemName: Uzi
+  itemName: Uzi SMG
   itemIcon: {fileID: 21300000, guid: edaeb792a5a2e4d4692455b5148e84b2, type: 3}
   itemType: 2
   Price: 300

@@ -48,9 +48,20 @@ public class MapUI : MonoBehaviour
         public GameObject alertBadge;
         public Button button;
     }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
     {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {
@@ -309,12 +320,20 @@ public class MapUI : MonoBehaviour
             return;
         }
 
+        if (!mgr.CanTravelToMap(data, allowReturnHomeFromExtraction: false, out string blockReason))
+        {
+            ShowDiscoveryBanner($"KHÔNG THỂ DI CHUYỂN: {data.mapName}", blockReason);
+            return;
+        }
+
         pendingMap = data;
         popupTitleText.text = data.mapName;
         string lootLabel = data.lootTier == 3 ? "Rất nhiều (Cao)" : data.lootTier == 2 ? "Trung bình" : "Cơ bản";
         string keyInfo = string.IsNullOrEmpty(data.rewardKeyId) ? "Không có" : $"Có Chìa Khóa ({data.rewardKeyId})";
         popupInfoText.text = $"{data.description}\n\n• Cấp khuyến nghị: <b>Lv.{data.requiredLevel}+</b>\n• Tài nguyên (Loot): <b>{lootLabel}</b>\n• Vật phẩm đặc biệt: <b>{keyInfo}</b>";
-        popupTimeText.text = data.isHome ? "Quay về căn cứ an toàn" : $"Thời gian di chuyển: ~{data.travelMinutesInGame} phút (in-game)";
+        popupTimeText.text = data.isHome
+            ? "Quay về căn cứ an toàn"
+            : $"Thời gian di chuyển & khám phá: -{Mathf.RoundToInt(mgr.explorationTimeCostHours)} giờ (in-game, trước 14:00)";
         travelPopup.SetActive(true);
     }
 

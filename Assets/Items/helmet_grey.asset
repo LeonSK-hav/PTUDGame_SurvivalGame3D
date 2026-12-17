@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: helmet_grey
   m_EditorClassIdentifier: 
-  itemName: helmet_grey
+  itemName: Heavy Grey Helmet
   itemIcon: {fileID: 21300000, guid: 4b626ef2c2a985b46852da08cdce0610, type: 3}
   itemType: 2
   Price: 500

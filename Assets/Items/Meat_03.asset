@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: Meat_03
   m_EditorClassIdentifier: 
-  itemName: Meat_03
+  itemName: Raw Meat
   itemIcon: {fileID: 21300000, guid: 235ad907db315d94c8bfcea2afa49911, type: 3}
   itemType: 0
   Price: 10

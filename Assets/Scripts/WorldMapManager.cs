@@ -22,6 +22,18 @@ public class WorldMapManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
     {
+        SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(Scene scene, LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
+    {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {
             GameObject go = new GameObject("WorldMapManager");
@@ -142,21 +154,60 @@ public class WorldMapManager : MonoBehaviour
         return GameProgressManager.Instance.HasVisitedMap(mapId);
     }
 
-    public void TravelToMap(MapLocationData targetMap)
+    public bool CanTravelToMap(MapLocationData targetMap, bool allowReturnHomeFromExtraction, out string blockReason)
+    {
+        blockReason = "";
+        if (targetMap == null) return false;
+
+        if (!IsMapUnlocked(targetMap, out blockReason))
+        {
+            return false;
+        }
+
+        bool isCurrentlyOnExplorationMap = GameProgressManager.Instance != null && GameProgressManager.Instance.currentMapId != "home";
+        if (targetMap.isHome && isCurrentlyOnExplorationMap && !allowReturnHomeFromExtraction)
+        {
+            blockReason = "Đang ở khu vực khám phá! Hãy tìm Cổng Thoát [E] trên map để trở về Nhà.";
+            return false;
+        }
+
+        // Khóa đi khám phá map nếu hiện tại >= 14:00 (vì +3 tiếng sẽ chạm mốc 17:00)
+        if (!targetMap.isHome)
+        {
+            float currentHour = DayAndNightCycle.CurrentHourOfDay;
+            if (currentHour + explorationTimeCostHours >= 17f || currentHour < 5f)
+            {
+                int curH = Mathf.FloorToInt(currentHour);
+                int curM = Mathf.FloorToInt((currentHour - curH) * 60f);
+                blockReason = $"Hiện tại là {curH:00}:{curM:00} (sau 14:00, nếu đi 3 tiếng sẽ quá 17:00). Hãy ngủ qua ngày mới trước khi đi farm!";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void TravelToMap(MapLocationData targetMap, bool allowReturnHomeFromExtraction = false)
     {
         if (targetMap == null) return;
-        if (!IsMapUnlocked(targetMap, out string reason))
+        if (!CanTravelToMap(targetMap, allowReturnHomeFromExtraction, out string reason))
         {
-            Debug.LogWarning($"[WorldMap] Chưa thể đi tới {targetMap.mapName}: {reason}");
+            Debug.LogWarning($"[WorldMap] Không thể di chuyển tới {targetMap.mapName}: {reason}");
             return;
+        }
+
+        if (GameProgressManager.Instance == null)
+        {
+            GameObject gp = new GameObject("GameProgressManager");
+            gp.AddComponent<GameProgressManager>();
         }
 
         if (GameProgressManager.Instance != null)
         {
-            bool returningHomeFromMap = targetMap.mapId == "home" && GameProgressManager.Instance.currentMapId != "home";
+            bool goingToExploreMap = !targetMap.isHome;
             GameProgressManager.Instance.CaptureCurrentState();
             GameProgressManager.Instance.currentMapId = targetMap.mapId;
-            if (returningHomeFromMap)
+            if (goingToExploreMap)
             {
                 DayAndNightCycle.AdvanceSharedHours(explorationTimeCostHours);
             }
@@ -181,7 +232,7 @@ public class WorldMapManager : MonoBehaviour
         MapLocationData home = GetMapById("home");
         if (home != null)
         {
-            TravelToMap(home);
+            TravelToMap(home, allowReturnHomeFromExtraction: true);
         }
     }
 
@@ -191,7 +242,7 @@ public class WorldMapManager : MonoBehaviour
         mapLocations = new List<MapLocationData>();
 
         string homeScene = SceneManager.GetActiveScene().name;
-        if (string.IsNullOrEmpty(homeScene)) homeScene = "SampleScene";
+        if (string.IsNullOrEmpty(homeScene)) homeScene = "Home";
 
         mapLocations.Add(CreateRuntimeMap("home", "Ngôi Nhà Trú Ẩn", true, homeScene, 1, null, "", 1, 0,
             new Vector2(0f, 0f), "Căn cứ an toàn cố định. Có Shop, Kho đồ và điểm nghỉ ngơi."));

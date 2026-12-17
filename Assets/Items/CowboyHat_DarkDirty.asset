@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: CowboyHat_DarkDirty
   m_EditorClassIdentifier: 
-  itemName: CowboyHat_DarkDirty
+  itemName: Dark Cowboy Hat
   itemIcon: {fileID: 21300000, guid: 361291740ee0e314d9fd26314a810975, type: 3}
   itemType: 2
   Price: 150

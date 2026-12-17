@@ -220,18 +220,10 @@ public class WeaponSwitcher : MonoBehaviour
             child.gameObject.SetActive(false);
         }
 
-        // 2. Chỉ tự động nạp vũ khí mặc định 1 lần duy nhất lúc khởi tạo scene nếu chưa có vũ khí nào
+        // 2. Chỉ ẩn toàn bộ vũ khí mẫu khi khởi tạo (4 slot vũ khí bắt đầu đều trống)
         if (!hasInitializedOnce)
         {
             hasInitializedOnce = true;
-            bool hasAnyEquipped = weapons[SLOT_GUN_1] != null || weapons[SLOT_GUN_2] != null || weapons[SLOT_MELEE] != null;
-            if (!hasAnyEquipped && templateWeapons.Count > 0)
-            {
-                WeaponController first = templateWeapons[0];
-                templateWeapons.RemoveAt(0);
-                PlaceInAppropriateSlot(first);
-                first.ResolveAnimator();
-            }
         }
     }
 
@@ -596,7 +588,7 @@ public class WeaponSwitcher : MonoBehaviour
         RefreshWeaponList();
 
         // 1. Khởi tạo vũ khí mới (ưu tiên nhân bản từ mẫu trong WeaponHolder để giữ đúng vị trí, animator, muzzle flash)
-        WeaponController templateWc = FindTemplateWeapon(weaponItem.itemName);
+        WeaponController templateWc = FindTemplateWeapon(weaponItem.itemName) ?? FindTemplateWeapon(weaponItem.name);
         WeaponController newWc = null;
 
         if (templateWc != null)

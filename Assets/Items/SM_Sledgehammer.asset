@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: SM_Sledgehammer
   m_EditorClassIdentifier: 
-  itemName: SM_Sledgehammer
+  itemName: Sledgehammer
   itemIcon: {fileID: 21300000, guid: 59de12b0ca53c774fa7a9105ffab0ecf, type: 3}
   itemType: 2
   Price: 500

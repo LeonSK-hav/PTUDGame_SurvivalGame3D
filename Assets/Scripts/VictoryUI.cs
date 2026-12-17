@@ -24,6 +24,18 @@ public class VictoryUI : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
     {
+        SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(Scene scene, LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
+    {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {
             GameObject go = new GameObject("VictoryUI");
@@ -117,14 +129,14 @@ public class VictoryUI : MonoBehaviour
     {
         int lvl = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance.CurrentLevel : 1;
         int kills = GameProgressManager.Instance != null ? GameProgressManager.Instance.totalZombiesKilled : 0;
-        int keys = GameProgressManager.Instance != null ? GameProgressManager.Instance.CollectedKeyCount : 0;
+        int days = Mathf.Max(1, DayAndNightCycle.SharedCurrentDay);
         int visited = GameProgressManager.Instance != null ? GameProgressManager.Instance.visitedMapIds.Count : 1;
 
         statsSummaryText.text =
             $"• Cấp độ đạt được: <b>Lv.{lvl}</b>\n" +
             $"• Zombie đã tiêu diệt: <b>{kills}</b>\n" +
             $"• Khu vực đã khám phá: <b>{visited}/11</b>\n" +
-            $"• Chìa khóa thu thập: <b>{keys}/5</b>";
+            $"• Số ngày sống sót: <b>{days} ngày</b>";
 
         victoryPanel.SetActive(true);
         Time.timeScale = 0f;
@@ -141,17 +153,18 @@ public class VictoryUI : MonoBehaviour
         victoryPanel.SetActive(false);
         if (UIManager.Instance != null) UIManager.Instance.SetUIOpen(victoryPanel, false);
 
-        string homeScene = "SampleScene";
+        GameProgressManager.DeleteLocalSave();
+        if (GameProgressManager.Instance != null)
+        {
+            GameProgressManager.Instance.ResetAllProgress();
+        }
+        DayAndNightCycle.RestoreDayCount(1);
+
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.ResumeMusic();
         }
-        if (GameProgressManager.Instance != null)
-        {
-            homeScene = GameProgressManager.Instance.homeSceneName;
-            GameProgressManager.Instance.ResetAllProgress();
-        }
-        SceneManager.LoadScene(homeScene);
+        SceneManager.LoadScene("Home");
     }
 
     private void OnMainMenuClicked()
@@ -164,10 +177,20 @@ public class VictoryUI : MonoBehaviour
         {
             GameProgressManager.Instance.ResetAllProgress();
         }
+        DayAndNightCycle.RestoreDayCount(1);
+
+        if (MapUI.Instance != null) Destroy(MapUI.Instance.gameObject);
+        if (QuestUI.Instance != null) Destroy(QuestUI.Instance.gameObject);
+        if (WorldMapManager.Instance != null) Destroy(WorldMapManager.Instance.gameObject);
+        if (QuestManager.Instance != null) Destroy(QuestManager.Instance.gameObject);
+
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.ResumeMusic();
         }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         SceneManager.LoadScene("StartScene");
     }
 

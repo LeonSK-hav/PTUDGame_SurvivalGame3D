@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: npc_csl_shoe_01_00_01bw
   m_EditorClassIdentifier: 
-  itemName: npc_csl_shoe_01_00_01bw
+  itemName: Combat Boots (01BW)
   itemIcon: {fileID: 21300000, guid: ae54a92e647ec1d4aa4d4585ac2578f0, type: 3}
   itemType: 2
   Price: 150

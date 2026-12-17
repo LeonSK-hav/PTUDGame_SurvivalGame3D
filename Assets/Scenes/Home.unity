@@ -2788,9 +2788,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryManager: {fileID: 0}
-  samplePotion: {fileID: 0}
-  sampleGun: {fileID: 0}
-  sampleAmmo: {fileID: 0}
+  pistolAmmoItem: {fileID: 0}
+  rifleAmmoItem: {fileID: 0}
 --- !u!4 &96788833
 Transform:
   m_ObjectHideFlags: 0
@@ -4847,6 +4846,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 0
@@ -4915,6 +4915,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &108122257
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -5904,9 +5908,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryManager: {fileID: 0}
-  samplePotion: {fileID: 11400000, guid: 717837e8a98a37144be3aa70006d17a2, type: 2}
-  sampleGun: {fileID: 0}
-  sampleAmmo: {fileID: 0}
+  pistolAmmoItem: {fileID: 0}
+  rifleAmmoItem: {fileID: 0}
 --- !u!1 &138006182
 GameObject:
   m_ObjectHideFlags: 0
@@ -9042,6 +9045,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -9151,6 +9155,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &223513739
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9226,6 +9234,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -9335,6 +9344,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &224902701
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -14966,6 +14979,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 1
@@ -15034,6 +15048,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &350351140
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -16366,6 +16384,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -16475,6 +16494,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &378813181
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -18469,6 +18492,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -18578,6 +18602,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &434002899
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -23571,6 +23599,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -23680,6 +23709,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &582334029
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -25559,6 +25592,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 1
@@ -25627,6 +25661,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &585027627
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -29960,6 +29998,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -30069,6 +30108,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &712473678
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -31381,6 +31424,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -31490,6 +31534,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &765096684
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -32219,6 +32267,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 1
@@ -32329,6 +32378,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &769014832
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -35909,6 +35962,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -36018,6 +36072,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &912013778
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -37241,6 +37299,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -37350,6 +37409,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &959917931
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -39003,6 +39066,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -39112,6 +39176,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &999956528
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -40074,6 +40142,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -40183,6 +40252,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &1027460460
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -44296,6 +44369,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 0
@@ -44363,6 +44437,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!114 &1150804768
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45425,6 +45503,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -45534,6 +45613,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &1171821672
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -46514,6 +46597,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -46623,6 +46707,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &1211047701
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -47537,8 +47625,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -49255,6 +49343,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -49364,6 +49453,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!136 &1310427535
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -52628,6 +52721,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 0
@@ -52738,6 +52832,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &1427350944
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -54711,6 +54809,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -54820,6 +54919,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &1498284846
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -56837,6 +56940,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -56946,6 +57050,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &1569289192
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -64269,19 +64377,19 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: c35d15b16256f3144a5d2acf2a0075e9, type: 2}
-  m_TreeDistance: 5000
-  m_TreeBillboardDistance: 50
+  m_TreeDistance: 220
+  m_TreeBillboardDistance: 35
   m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
-  m_DetailObjectDistance: 80
-  m_DetailObjectDensity: 1
-  m_HeightmapPixelError: 5
-  m_SplatMapDistance: 1000
+  m_TreeMaximumFullLODCount: 25
+  m_DetailObjectDistance: 45
+  m_DetailObjectDensity: 0.7
+  m_HeightmapPixelError: 12
+  m_SplatMapDistance: 250
   m_HeightmapMinimumLODSimplification: 0
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
   m_DrawHeightmap: 1
-  m_DrawInstanced: 0
+  m_DrawInstanced: 1
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -64296,7 +64404,7 @@ Terrain:
   m_GroupingID: 0
   m_RenderingLayerMask: 1
   m_AllowAutoConnect: 1
-  m_EnableHeightmapRayTracing: 1
+  m_EnableHeightmapRayTracing: 0
   m_EnableTreesAndDetailsRayTracing: 0
   m_TreeMotionVectorModeOverride: 3
 --- !u!4 &1857857308
@@ -65175,6 +65283,7 @@ MonoBehaviour:
   callHordeRadius: 0
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 0
@@ -65284,6 +65393,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &1890961108
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -69043,6 +69156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0721d4ac4c42d047aa0932a5b031e42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  disableFenceHealthSystem: 1
   maxFenceHealth: 100
   unprotectedNightDamagePercent: 0.5
   lowHealthWarningThreshold: 0.5
@@ -69825,7 +69939,7 @@ MonoBehaviour:
   nameInputPanel: {fileID: 179587964}
   nameInputField: {fileID: 1451230711}
   notificationPanel: {fileID: 417360193}
-  coins: 1000
+  coins: 200
   baseMaxHp: 100
   baseDamage: 10
   baseDefense: 5
@@ -69890,6 +70004,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56183c04675b5b44e9b7723cc33c2375, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxLevel: 50
   level: 1
   currentExp: 0
   expToNextLevel: 100
@@ -72097,6 +72212,7 @@ MonoBehaviour:
   callHordeRadius: 25
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 557154381}
   playerHealth: {fileID: 2010000016}
   Runner: 1
@@ -72207,6 +72323,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &2079585604
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -74556,6 +74676,7 @@ MonoBehaviour:
   callHordeRadius: 12
   isEnraged: 0
   guaranteedBossDropItem: {fileID: 0}
+  secondaryBossDropItem: {fileID: 0}
   target: {fileID: 0}
   playerHealth: {fileID: 0}
   Runner: 1
@@ -74665,6 +74786,10 @@ MonoBehaviour:
   defaultWorldItemPrefab: {fileID: 4326444041072580206, guid: 37dabac58f583414e9329996e9b8fcc8,
     type: 3}
   maxDropLimit: 4
+  isZombieAnimal: 0
+  guaranteedMeatPool: []
+  minMeatDrop: 1
+  maxMeatDrop: 3
 --- !u!195 &2122110662
 NavMeshAgent:
   m_ObjectHideFlags: 0

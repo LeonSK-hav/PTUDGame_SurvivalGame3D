@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: SM_Camping_Axe
   m_EditorClassIdentifier: 
-  itemName: SM_Camping_Axe
+  itemName: Camping Axe
   itemIcon: {fileID: 21300000, guid: 59af73e47b681aa4182d6a386de6d9eb, type: 3}
   itemType: 2
   Price: 300

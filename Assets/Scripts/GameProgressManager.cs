@@ -30,15 +30,17 @@ public class GameProgressManager : MonoBehaviour
     public bool hasSavedState { get; private set; }
 
     // Player stats & level
+    public string savedPlayerName = "PlayerName";
     public int savedLevel = 1;
     public float savedCurrentExp = 0f;
     public float savedExpToNextLevel = 100f;
-    public int savedCoins = 1000;
+    public int savedCoins = 200;
     public float savedBaseMaxHp = 100f;
     public float savedBaseDamage = 10f;
     public float savedBaseDefense = 5f;
     public float savedBaseAgility = 10f;
     public float savedCurrentHp = 100f;
+    public int savedSurvivalDays = 1;
 
     // Inventory, armor, weapons
     public readonly List<SavedInventorySlot> savedInventory = new List<SavedInventorySlot>();
@@ -48,7 +50,7 @@ public class GameProgressManager : MonoBehaviour
 
     // World Map, Keys & Quests
     public string currentMapId = "home";
-    public string homeSceneName = "SampleScene";
+    public string homeSceneName = "Home";
     public readonly HashSet<string> visitedMapIds = new HashSet<string>();
     public readonly HashSet<string> collectedKeyIds = new HashSet<string>();
     public readonly HashSet<string> defeatedBossKeys = new HashSet<string>();
@@ -72,6 +74,18 @@ public class GameProgressManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
     {
+        SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(Scene scene, LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
+    {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {
             GameObject go = new GameObject("GameProgressManager");
@@ -91,19 +105,50 @@ public class GameProgressManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         visitedMapIds.Add("home");
-        homeSceneName = SceneManager.GetActiveScene().name;
+        homeSceneName = "Home";
         SceneManager.sceneLoaded += HandleSceneLoaded;
         ZombieAI.OnAnyZombieDied += HandleZombieDied;
+        DayAndNightCycle.OnNewDayStarted += HandleNewDayAutoSave;
+        InvokeRepeating(nameof(PeriodicAutoSave), 15f, 15f);
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
         {
+            CancelInvoke(nameof(PeriodicAutoSave));
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             ZombieAI.OnAnyZombieDied -= HandleZombieDied;
+            DayAndNightCycle.OnNewDayStarted -= HandleNewDayAutoSave;
             Instance = null;
         }
+    }
+
+    private void HandleNewDayAutoSave(int newDay)
+    {
+        savedSurvivalDays = Mathf.Max(1, newDay);
+        SaveCurrentGameToLocal();
+    }
+
+    private void PeriodicAutoSave()
+    {
+        Scene active = SceneManager.GetActiveScene();
+        if (!active.IsValid() || active.name == "StartScene") return;
+        if (FindFirstObjectByType<PlayerController>() == null) return;
+        SaveCurrentGameToLocal();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+        {
+            PeriodicAutoSave();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        PeriodicAutoSave();
     }
 
     private void HandleZombieDied(ZombieAI zombie)
@@ -180,6 +225,18 @@ public class GameProgressManager : MonoBehaviour
     public void ResetAllProgress()
     {
         hasSavedState = false;
+        savedPlayerName = "PlayerName";
+        savedLevel = 1;
+        savedCurrentExp = 0f;
+        savedExpToNextLevel = 100f;
+        savedCoins = 200;
+        savedBaseMaxHp = 100f;
+        savedBaseDamage = 10f;
+        savedBaseDefense = 5f;
+        savedBaseAgility = 10f;
+        savedCurrentHp = 100f;
+        savedSurvivalDays = 1;
+        PlayerPrefs.DeleteKey("SurvivalGame_PlayerName");
         savedInventory.Clear();
         savedEquippedArmor.Clear();
         Array.Clear(savedWeaponSlots, 0, savedWeaponSlots.Length);
@@ -211,6 +268,7 @@ public class GameProgressManager : MonoBehaviour
         PlayerStats stats = FindFirstObjectByType<PlayerStats>();
         if (stats != null)
         {
+            savedPlayerName = stats.playerName;
             savedCoins = stats.coins;
             savedBaseMaxHp = stats.baseMaxHp;
             savedBaseDamage = stats.baseDamage;
@@ -221,13 +279,15 @@ public class GameProgressManager : MonoBehaviour
             savedEquippedArmor.AddRange(stats.GetAllEquippedItems());
         }
 
+        savedSurvivalDays = Mathf.Max(1, DayAndNightCycle.SharedCurrentDay);
+
         PlayerHealth health = FindFirstObjectByType<PlayerHealth>();
         if (health != null)
         {
             savedCurrentHp = health.CurrentHealth;
         }
 
-        InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>();
+        InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>(FindObjectsInactive.Include);
         if (inv != null && inv.slots != null)
         {
             savedInventory.Clear();
@@ -270,7 +330,25 @@ public class GameProgressManager : MonoBehaviour
             ZombieWaveSpawner.Instance.SaveStateToProgressManager();
         }
 
+        if (QuestManager.Instance != null)
+        {
+            QuestManager.Instance.ExportToProgressManager();
+        }
+
         hasSavedState = true;
+        SaveToLocal();
+    }
+
+    public void SaveCurrentGameToLocal()
+    {
+        if (FindFirstObjectByType<PlayerStats>() != null)
+        {
+            CaptureCurrentState();
+        }
+        else if (hasSavedState)
+        {
+            SaveToLocal();
+        }
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -289,9 +367,19 @@ public class GameProgressManager : MonoBehaviour
     {
         if (!hasSavedState) return;
 
+        PlayerLevelSystem lvl = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance : FindFirstObjectByType<PlayerLevelSystem>();
+        if (lvl != null)
+        {
+            lvl.RestoreLevelState(savedLevel, savedCurrentExp, savedExpToNextLevel);
+        }
+
         PlayerStats stats = FindFirstObjectByType<PlayerStats>();
         if (stats != null)
         {
+            if (!string.IsNullOrWhiteSpace(savedPlayerName) && savedPlayerName != "PlayerName")
+            {
+                stats.playerName = savedPlayerName;
+            }
             stats.coins = savedCoins;
             stats.baseMaxHp = savedBaseMaxHp;
             stats.baseDamage = savedBaseDamage;
@@ -306,12 +394,6 @@ public class GameProgressManager : MonoBehaviour
             }
         }
 
-        PlayerLevelSystem lvl = PlayerLevelSystem.Instance != null ? PlayerLevelSystem.Instance : FindFirstObjectByType<PlayerLevelSystem>();
-        if (lvl != null)
-        {
-            lvl.RestoreLevelState(savedLevel, savedCurrentExp, savedExpToNextLevel);
-        }
-
         PlayerHealth health = FindFirstObjectByType<PlayerHealth>();
         if (health != null)
         {
@@ -319,7 +401,7 @@ public class GameProgressManager : MonoBehaviour
             health.RestoreHealth(savedCurrentHp, maxHp);
         }
 
-        InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>();
+        InventoryManager inv = InventoryManager.Instance != null ? InventoryManager.Instance : FindFirstObjectByType<InventoryManager>(FindObjectsInactive.Include);
         if (inv != null && savedInventory.Count > 0)
         {
             inv.InitSlotsIfNeeded();
@@ -364,4 +446,259 @@ public class GameProgressManager : MonoBehaviour
             switcher.SelectSlotFromWheel(savedSelectedWeaponSlot);
         }
     }
+
+    #region Local JSON Persistence
+
+    [Serializable]
+    private class LocalSaveData
+    {
+        public string playerName;
+        public int level;
+        public float currentExp;
+        public float expToNextLevel;
+        public int coins;
+        public float baseMaxHp;
+        public float baseDamage;
+        public float baseDefense;
+        public float baseAgility;
+        public float currentHp;
+        public int survivalDays;
+        public int totalZombiesKilled;
+        public int currentEpisodeIndex;
+        public int selectedWeaponSlot;
+        public List<string> visitedMapIds = new List<string>();
+        public List<string> collectedKeyIds = new List<string>();
+        public List<string> defeatedBossKeys = new List<string>();
+        public List<LocalSaveInventorySlot> inventory = new List<LocalSaveInventorySlot>();
+        public List<string> equippedArmorNames = new List<string>();
+        public List<LocalSaveWeaponSlot> weaponSlots = new List<LocalSaveWeaponSlot>();
+        public List<LocalSaveQuestProgress> questProgress = new List<LocalSaveQuestProgress>();
+    }
+
+    [Serializable]
+    private class LocalSaveInventorySlot
+    {
+        public string itemAssetName;
+        public int count;
+    }
+
+    [Serializable]
+    private class LocalSaveWeaponSlot
+    {
+        public bool hasWeapon;
+        public string itemAssetName;
+        public int currentBullets;
+    }
+
+    [Serializable]
+    private class LocalSaveQuestProgress
+    {
+        public string key;
+        public int value;
+    }
+
+    public static string SaveFilePath => System.IO.Path.Combine(Application.persistentDataPath, "survival_save.json");
+
+    public static bool HasLocalSave()
+    {
+        return System.IO.File.Exists(SaveFilePath);
+    }
+
+    public static void DeleteLocalSave()
+    {
+        if (System.IO.File.Exists(SaveFilePath))
+        {
+            System.IO.File.Delete(SaveFilePath);
+        }
+    }
+
+    public void SaveToLocal()
+    {
+        try
+        {
+            LocalSaveData data = new LocalSaveData
+            {
+                playerName = savedPlayerName,
+                level = savedLevel,
+                currentExp = savedCurrentExp,
+                expToNextLevel = savedExpToNextLevel,
+                coins = savedCoins,
+                baseMaxHp = savedBaseMaxHp,
+                baseDamage = savedBaseDamage,
+                baseDefense = savedBaseDefense,
+                baseAgility = savedBaseAgility,
+                currentHp = savedCurrentHp,
+                survivalDays = Mathf.Max(1, savedSurvivalDays),
+                totalZombiesKilled = totalZombiesKilled,
+                currentEpisodeIndex = currentEpisodeIndex,
+                selectedWeaponSlot = savedSelectedWeaponSlot,
+                visitedMapIds = new List<string>(visitedMapIds),
+                collectedKeyIds = new List<string>(collectedKeyIds),
+                defeatedBossKeys = new List<string>(defeatedBossKeys)
+            };
+
+            for (int i = 0; i < savedInventory.Count; i++)
+            {
+                var s = savedInventory[i];
+                data.inventory.Add(new LocalSaveInventorySlot
+                {
+                    itemAssetName = s.itemData != null ? s.itemData.name : "",
+                    count = s.count
+                });
+            }
+
+            for (int i = 0; i < savedEquippedArmor.Count; i++)
+            {
+                if (savedEquippedArmor[i] != null)
+                {
+                    data.equippedArmorNames.Add(savedEquippedArmor[i].name);
+                }
+            }
+
+            for (int i = 0; i < savedWeaponSlots.Length; i++)
+            {
+                var w = savedWeaponSlots[i];
+                data.weaponSlots.Add(new LocalSaveWeaponSlot
+                {
+                    hasWeapon = w.hasWeapon,
+                    itemAssetName = w.itemData != null ? w.itemData.name : "",
+                    currentBullets = w.currentBullets
+                });
+            }
+
+            foreach (var kvp in questObjectiveProgress)
+            {
+                data.questProgress.Add(new LocalSaveQuestProgress { key = kvp.Key, value = kvp.Value });
+            }
+
+            string json = JsonUtility.ToJson(data, true);
+            System.IO.File.WriteAllText(SaveFilePath, json);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[GameProgress] Lỗi lưu file local: {ex.Message}");
+        }
+    }
+
+    public bool LoadFromLocal()
+    {
+        if (!HasLocalSave()) return false;
+
+        try
+        {
+            string json = System.IO.File.ReadAllText(SaveFilePath);
+            LocalSaveData data = JsonUtility.FromJson<LocalSaveData>(json);
+            if (data == null) return false;
+
+            GameItemCatalog catalog = GameItemCatalog.Load();
+            ItemData ResolveItem(string assetName)
+            {
+                if (string.IsNullOrEmpty(assetName)) return null;
+                if (catalog != null)
+                {
+                    ItemData found = catalog.FindByAssetName(assetName);
+                    if (found != null) return found;
+                }
+                return Resources.Load<ItemData>($"Items/{assetName}");
+            }
+
+            savedPlayerName = string.IsNullOrWhiteSpace(data.playerName) ? "PlayerName" : data.playerName;
+            if (savedPlayerName != "PlayerName")
+            {
+                PlayerPrefs.SetString("SurvivalGame_PlayerName", savedPlayerName);
+            }
+            savedLevel = Mathf.Max(1, data.level);
+            savedCurrentExp = Mathf.Max(0f, data.currentExp);
+            savedExpToNextLevel = Mathf.Max(1f, data.expToNextLevel);
+            savedCoins = Mathf.Max(0, data.coins);
+            savedBaseMaxHp = Mathf.Max(20f, data.baseMaxHp);
+            savedBaseDamage = Mathf.Max(1f, data.baseDamage);
+            savedBaseDefense = Mathf.Max(0f, data.baseDefense);
+            savedBaseAgility = Mathf.Max(1f, data.baseAgility);
+            savedCurrentHp = Mathf.Max(1f, data.currentHp);
+            savedSurvivalDays = Mathf.Max(1, data.survivalDays);
+            totalZombiesKilled = Mathf.Max(0, data.totalZombiesKilled);
+            currentEpisodeIndex = Mathf.Max(0, data.currentEpisodeIndex);
+            savedSelectedWeaponSlot = data.selectedWeaponSlot;
+            currentMapId = "home";
+
+            visitedMapIds.Clear();
+            visitedMapIds.Add("home");
+            if (data.visitedMapIds != null)
+            {
+                for (int i = 0; i < data.visitedMapIds.Count; i++) visitedMapIds.Add(data.visitedMapIds[i]);
+            }
+
+            collectedKeyIds.Clear();
+            if (data.collectedKeyIds != null)
+            {
+                for (int i = 0; i < data.collectedKeyIds.Count; i++) collectedKeyIds.Add(data.collectedKeyIds[i]);
+            }
+
+            defeatedBossKeys.Clear();
+            if (data.defeatedBossKeys != null)
+            {
+                for (int i = 0; i < data.defeatedBossKeys.Count; i++) defeatedBossKeys.Add(data.defeatedBossKeys[i]);
+            }
+
+            savedInventory.Clear();
+            if (data.inventory != null)
+            {
+                for (int i = 0; i < data.inventory.Count; i++)
+                {
+                    var s = data.inventory[i];
+                    savedInventory.Add(new SavedInventorySlot
+                    {
+                        itemData = ResolveItem(s.itemAssetName),
+                        count = s.count
+                    });
+                }
+            }
+
+            savedEquippedArmor.Clear();
+            if (data.equippedArmorNames != null)
+            {
+                for (int i = 0; i < data.equippedArmorNames.Count; i++)
+                {
+                    ItemData eq = ResolveItem(data.equippedArmorNames[i]);
+                    if (eq != null) savedEquippedArmor.Add(eq);
+                }
+            }
+
+            Array.Clear(savedWeaponSlots, 0, savedWeaponSlots.Length);
+            if (data.weaponSlots != null)
+            {
+                for (int i = 0; i < data.weaponSlots.Count && i < savedWeaponSlots.Length; i++)
+                {
+                    var w = data.weaponSlots[i];
+                    savedWeaponSlots[i] = new SavedWeaponSlot
+                    {
+                        hasWeapon = w.hasWeapon,
+                        itemData = ResolveItem(w.itemAssetName),
+                        currentBullets = w.currentBullets
+                    };
+                }
+            }
+
+            questObjectiveProgress.Clear();
+            if (data.questProgress != null)
+            {
+                for (int i = 0; i < data.questProgress.Count; i++)
+                {
+                    questObjectiveProgress[data.questProgress[i].key] = data.questProgress[i].value;
+                }
+            }
+
+            DayAndNightCycle.RestoreDayCount(savedSurvivalDays);
+            hasSavedState = true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[GameProgress] Lỗi đọc file local: {ex.Message}");
+            return false;
+        }
+    }
+
+    #endregion
 }

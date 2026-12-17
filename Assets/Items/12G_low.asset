@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: 12G_low
   m_EditorClassIdentifier: 
-  itemName: Shotgun Ammo
+  itemName: Shotgun Ammo 12G
   itemIcon: {fileID: 21300000, guid: 069299113664c054fadb5621cdf84a39, type: 3}
   itemType: 0
   Price: 150

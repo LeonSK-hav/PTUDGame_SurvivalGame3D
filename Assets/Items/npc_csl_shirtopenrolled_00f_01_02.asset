@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: npc_csl_shirtopenrolled_00f_01_02
   m_EditorClassIdentifier: 
-  itemName: npc_csl_shirtopenrolled_00f_01_02
+  itemName: Rolled Shirt (Women 02)
   itemIcon: {fileID: 21300000, guid: 4333a600313df9941a73cd5bb3c124b6, type: 3}
   itemType: 2
   Price: 100

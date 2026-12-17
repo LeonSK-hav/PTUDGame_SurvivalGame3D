@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: npc_csl_pants_00f_01_03
   m_EditorClassIdentifier: 
-  itemName: npc_csl_pants_00f_01_03
+  itemName: Cargo Pants (Women 03)
   itemIcon: {fileID: 21300000, guid: 65b447d95cc05e14d9b783fe749b31a1, type: 3}
   itemType: 2
   Price: 100

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: helmet_red
   m_EditorClassIdentifier: 
-  itemName: helmet_red
+  itemName: Red Helmet
   itemIcon: {fileID: 21300000, guid: a149cd7a6bca083459eae91989cd6f66, type: 3}
   itemType: 2
   Price: 90

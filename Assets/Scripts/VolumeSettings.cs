@@ -58,12 +58,14 @@ public class VolumeSettings : MonoBehaviour
 
     private void ApplyMasterVolume(float sliderValue)
     {
+        if (myAudioMixer == null) return;
         float volume = Mathf.Log10(Mathf.Clamp(sliderValue, 0.0001f, 1f)) * 20f;
         myAudioMixer.SetFloat("MasterVolume", volume);
     }
 
     private void ApplyEffectVolume(float sliderValue)
     {
+        if (myAudioMixer == null) return;
         float volume = Mathf.Log10(Mathf.Clamp(sliderValue, 0.0001f, 1f)) * 20f;
         myAudioMixer.SetFloat("EffectVolume", volume);
     }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: FarmerHat_Dirty
   m_EditorClassIdentifier: 
-  itemName: FarmerHat_Dirty
+  itemName: Worn Farmer Hat
   itemIcon: {fileID: 21300000, guid: 0d028b7d37fec5c47a3784a1d0e713b9, type: 3}
   itemType: 2
   Price: 50

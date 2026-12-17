@@ -30,9 +30,20 @@ public class QuestUI : MonoBehaviour
     private Button bountyClaimButton;
 
     private bool isOpen;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoBootstrap()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoadedBootstrap;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoadedBootstrap;
+        TrySpawnInActiveScene();
+    }
+
+    private static void OnSceneLoadedBootstrap(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        TrySpawnInActiveScene();
+    }
+
+    private static void TrySpawnInActiveScene()
     {
         if (Instance == null && FindFirstObjectByType<PlayerController>() != null)
         {

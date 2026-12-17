@@ -151,14 +151,15 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             playerHealth = FindFirstObjectByType<PlayerHealth>();
         }
 
-#if UNITY_EDITOR
-        AddInitialTestItemsIfNeeded();
-#endif
+        if (GameProgressManager.Instance == null || !GameProgressManager.Instance.hasSavedState)
+        {
+            AddStartingItemsIfNeeded();
+        }
 
         RefreshUI();
     }
 
-    private void AddInitialTestItemsIfNeeded()
+    private void AddStartingItemsIfNeeded()
     {
         bool hasAnyItem = false;
         if (slots != null)
@@ -175,17 +176,30 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
 
         if (!hasAnyItem)
         {
-#if UNITY_EDITOR
-            ItemData gunItem = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Items/M1911.asset");
-            ItemData ammoItem = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Items/SM_Chuck_Pistol_Box_9.19.asset");
-            ItemData healthItem = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Items/Apple_01.asset");
+            ItemData knifeItem = LoadItemByName("SM_Camping_Knife");
+            ItemData appleItem = LoadItemByName("Apple_01");
 
-            if (gunItem != null) AddItem(gunItem, 1);
-            if (ammoItem != null) AddItem(ammoItem, 32);
-            if (healthItem != null) AddItem(healthItem, 5);
-            Debug.Log("[InventoryManager] Đã tự động thêm đồ mẫu ban đầu (1 Súng M1911, 32 Viên đạn 9x19mm, 5 Quả táo) để test!");
-#endif
+            if (knifeItem != null) AddItem(knifeItem, 1);
+            if (appleItem != null) AddItem(appleItem, 3);
         }
+    }
+
+    private static ItemData LoadItemByName(string assetName)
+    {
+        GameItemCatalog catalog = GameItemCatalog.Load();
+        if (catalog != null)
+        {
+            ItemData fromCatalog = catalog.FindByAssetName(assetName);
+            if (fromCatalog != null) return fromCatalog;
+        }
+
+        ItemData res = Resources.Load<ItemData>($"Items/{assetName}");
+        if (res != null) return res;
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>($"Assets/Items/{assetName}.asset");
+#else
+        return null;
+#endif
     }
 
     private bool isInitialized = false;
@@ -211,10 +225,6 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         {
             slots[i] ??= new InventorySlot();
         }
-
-#if UNITY_EDITOR
-        AddInitialTestItemsIfNeeded();
-#endif
     }
     // Thêm vật phẩm vào kho
     public bool AddItem(ItemData newItem, int amount)
@@ -338,9 +348,13 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
         int total = 0;
         for (int i = 0; i < slots.Count; i++)
         {
-            if (slots[i] != null && slots[i].itemData != null && slots[i].itemData.ammoType == ammoType && slots[i].count > 0)
+            var s = slots[i];
+            if (s != null && s.itemData != null &&
+                s.itemData.itemType == ItemType.Consumable &&
+                s.itemData.equipmentType == EquipmentType.None &&
+                s.itemData.ammoType == ammoType && s.count > 0)
             {
-                total += slots[i].count;
+                total += s.count;
             }
         }
         return total;
@@ -546,7 +560,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     {
         if (item == null) return false;
         if (item.equipmentType == EquipmentType.Weapon) return true;
-        if (item.itemType == ItemType.Consumable) return false;
+        if (item.itemType == ItemType.Consumable || item.itemType == ItemType.Equipment) return false;
         string lower = item.itemName != null ? item.itemName.ToLower() : "";
         return item.itemName == "M1911" ||
                lower.Contains("gun") ||
@@ -555,7 +569,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
                lower.Contains("shotgun") ||
                lower.Contains("knife") ||
                lower.Contains("axe") ||
-               lower.Contains("pan") ||
+               lower == "pan" ||
                lower.Contains("hammer") ||
                lower.Contains("chainsaw");
     }
@@ -652,6 +666,22 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             }
 
             Debug.Log($"<color=green><b>[Inventory] Đã trang bị {equipmentItem.itemName} ({equipmentItem.equipmentType}). Defense: {stats.currentDefense}, Agility: {stats.currentAgility}</b></color>");
+
+            if (UIManager.Instance != null)
+            {
+                List<string> statParts = new List<string>();
+                int hpAdd = Mathf.RoundToInt(equipmentItem.healAmount);
+                int dmgAdd = Mathf.RoundToInt(equipmentItem.damageBonus);
+                int defAdd = Mathf.RoundToInt(equipmentItem.defenseBonus);
+                int agiAdd = Mathf.RoundToInt(equipmentItem.agilityBonus);
+                if (hpAdd > 0) statParts.Add($"+{hpAdd} HP");
+                if (dmgAdd > 0) statParts.Add($"+{dmgAdd} Damage");
+                if (defAdd > 0) statParts.Add($"+{defAdd} Defense");
+                if (agiAdd > 0) statParts.Add($"+{agiAdd} Agility");
+
+                string bonusText = statParts.Count > 0 ? $" ({string.Join(", ", statParts)})" : "";
+                UIManager.Instance.ShowNotification(notificationPanel, $"Đã trang bị {equipmentItem.itemName}{bonusText}!", 3f);
+            }
         }
         else
         {
@@ -761,7 +791,7 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
             }
 
             playerHealth.Heal(item.healAmount);
-            UIManager.Instance.ShowNotification(notificationPanel, $"Đã hồi {playerHealth.CurrentHealth} HP!", 3f);
+            UIManager.Instance.ShowNotification(notificationPanel, $"Đã hồi {Mathf.RoundToInt(item.healAmount)} HP (Hiện tại: {Mathf.RoundToInt(playerHealth.CurrentHealth)} HP)!", 3f);
 
         }
 
@@ -960,5 +990,5 @@ public class InventoryManager : MonoBehaviour, IBeginDragHandler, IDragHandler, 
     RefreshUI();
     UpdateInventoryUI();
     ClearDetailsPanel();
-}
+    }
 }

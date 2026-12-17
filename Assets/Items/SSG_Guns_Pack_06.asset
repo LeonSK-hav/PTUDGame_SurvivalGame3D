@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: SSG_Guns_Pack_06
   m_EditorClassIdentifier: 
-  itemName: SSG_Guns_Pack_06
+  itemName: Assault Rifle
   itemIcon: {fileID: 21300000, guid: 3c077fe2d642000409a726a85a121724, type: 3}
   itemType: 2
   Price: 400

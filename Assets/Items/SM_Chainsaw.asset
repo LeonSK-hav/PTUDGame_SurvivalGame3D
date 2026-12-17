@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: SM_Chainsaw
   m_EditorClassIdentifier: 
-  itemName: SM_Chainsaw
+  itemName: Chainsaw
   itemIcon: {fileID: 21300000, guid: 20066c9d4a30dab4c9663cdb9e8873a9, type: 3}
   itemType: 2
   Price: 600

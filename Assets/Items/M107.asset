@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb981fb946f80d144856cc34461552e7, type: 3}
   m_Name: M107
   m_EditorClassIdentifier: 
-  itemName: M107
+  itemName: M107 Sniper
   itemIcon: {fileID: 21300000, guid: 8bc349c331c06a34da2c2d6bbceb8c88, type: 3}
   itemType: 2
   Price: 500
