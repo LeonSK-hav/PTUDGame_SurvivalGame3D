@@ -215,19 +215,37 @@ public class ShopManager : MonoBehaviour
     public void LoadRandomItemsForBuyShop()
     {
         shopItems.Clear();
-#if UNITY_EDITOR
-        string[] guids = AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Items" });
+        GameItemCatalog catalog = GameItemCatalog.Load();
         List<ItemData> allLoadedItems = new List<ItemData>();
 
-        foreach (string guid in guids)
+        if (catalog != null)
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
-            if (item != null && item.isTradeable && !item.isKeyItem)
+            for (int i = 0; i < catalog.items.Count; i++)
             {
-                allLoadedItems.Add(item);
+                ItemData item = catalog.items[i];
+                if (item != null && item.isTradeable && !item.isKeyItem)
+                {
+                    allLoadedItems.Add(item);
+                }
             }
         }
+
+#if UNITY_EDITOR
+        // Editor fallback: refreshes the catalog without changing runtime behavior.
+        if (allLoadedItems.Count == 0)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Items" });
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+                if (item != null && item.isTradeable && !item.isKeyItem)
+                {
+                    allLoadedItems.Add(item);
+                }
+            }
+        }
+#endif
 
         int maxSlots = slotsContainer != null ? slotsContainer.childCount : 10;
         
@@ -261,9 +279,6 @@ public class ShopManager : MonoBehaviour
                 stock = randomStock
             });
         }
-#else
-        Debug.LogWarning("Load ngẫu nhiên từ thư mục Assets/Items chỉ hoạt động trong môi trường Unity Editor.");
-#endif
     }
 
     

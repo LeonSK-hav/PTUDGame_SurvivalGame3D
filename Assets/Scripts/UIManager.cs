@@ -176,14 +176,22 @@ public class UIManager : MonoBehaviour
         BindButtonIfMissing(resumeButton, nameof(HideGameObject),
             () => ClosePauseMenu(pausePanel));
 
+        Button quitButton = FindSceneComponentByName<Button>(gameObject.scene, "btnQuit");
+        Button quitButtonFallback = FindSceneComponentByName<Button>(gameObject.scene, "QuitBtn");
+        BindButtonIfMissing(quitButton, nameof(ReturnToStartScene),
+            () => ReturnToStartScene());
+        BindButtonIfMissing(quitButtonFallback, nameof(ReturnToStartScene),
+            () => ReturnToStartScene());
+
         VolumeSettings volumeSettings =
             FindFirstObjectByType<VolumeSettings>(FindObjectsInactive.Include);
         if (volumeSettings != null)
         {
             GameObject settingsPanel = volumeSettings.gameObject;
+            StartMenuController.ConfigureSettingsPanel(settingsPanel);
             Button settingsButton = FindSceneComponentByName<Button>(gameObject.scene, "btnSettings");
-            BindButtonIfMissing(settingsButton, nameof(ShowGameObject),
-                () => ShowGameObject(settingsPanel));
+            BindButtonIfMissing(settingsButton, nameof(ShowSettingsPanel),
+                () => ShowSettingsPanel(settingsPanel));
 
             foreach (Button button in settingsPanel.GetComponentsInChildren<Button>(true))
             {
@@ -266,6 +274,25 @@ public class UIManager : MonoBehaviour
 
         Time.timeScale = 1f;
         SetGameplayCursor();
+    }
+
+    public void ReturnToStartScene()
+    {
+        Time.timeScale = 1f;
+        if (SceneController.Instance != null)
+        {
+            SceneController.Instance.LoadScene("StartScene");
+        }
+        else
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene("StartScene");
+        }
+    }
+
+    public void ShowSettingsPanel(GameObject settingsPanel)
+    {
+        ShowGameObject(settingsPanel);
+        StartMenuController.ConfigureSettingsPanel(settingsPanel);
     }
 
     private void BindInventoryButtons()

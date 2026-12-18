@@ -4280,9 +4280,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryManager: {fileID: 0}
-  samplePotion: {fileID: 0}
-  sampleGun: {fileID: 0}
-  sampleAmmo: {fileID: 0}
+  pistolAmmoItem: {fileID: 0}
+  rifleAmmoItem: {fileID: 0}
 --- !u!4 &96788833
 Transform:
   m_ObjectHideFlags: 0
@@ -5957,9 +5956,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryManager: {fileID: 0}
-  samplePotion: {fileID: 11400000, guid: 717837e8a98a37144be3aa70006d17a2, type: 2}
-  sampleGun: {fileID: 0}
-  sampleAmmo: {fileID: 0}
+  pistolAmmoItem: {fileID: 0}
+  rifleAmmoItem: {fileID: 0}
 --- !u!1 &137557990
 GameObject:
   m_ObjectHideFlags: 0

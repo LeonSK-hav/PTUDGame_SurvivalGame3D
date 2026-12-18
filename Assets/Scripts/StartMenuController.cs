@@ -55,6 +55,27 @@ public class StartMenuController : MonoBehaviour
         optionsPanel = FindSceneObjectByName("Options");
         aboutPanel = FindSceneObjectByName("About");
 
+        if (optionsPanel != null && aboutPanel == null)
+        {
+            GameObject clone = Instantiate(optionsPanel, optionsPanel.transform.parent);
+            clone.name = "About";
+
+            RectTransform sourceRect = optionsPanel.GetComponent<RectTransform>();
+            RectTransform cloneRect = clone.GetComponent<RectTransform>();
+            if (sourceRect != null && cloneRect != null)
+            {
+                cloneRect.anchorMin = sourceRect.anchorMin;
+                cloneRect.anchorMax = sourceRect.anchorMax;
+                cloneRect.pivot = sourceRect.pivot;
+                cloneRect.anchoredPosition = sourceRect.anchoredPosition;
+                cloneRect.sizeDelta = sourceRect.sizeDelta;
+                cloneRect.localScale = sourceRect.localScale;
+                cloneRect.localRotation = sourceRect.localRotation;
+            }
+
+            aboutPanel = clone;
+        }
+
         if (optionsPanel != null)
         {
             ConfigureOptionsPanel(optionsPanel);
@@ -70,6 +91,41 @@ public class StartMenuController : MonoBehaviour
 
     private void ConfigureOptionsPanel(GameObject panel)
     {
+        ConfigureSettingsPanel(panel);
+        BindExitButton(panel);
+    }
+
+    public static void ConfigureSettingsPanel(GameObject panel)
+    {
+        if (panel == null) return;
+
+        TextMeshProUGUI[] texts = panel.GetComponentsInChildren<TextMeshProUGUI>(true);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            TextMeshProUGUI text = texts[i];
+            if (text == null) continue;
+
+            string lower = (text.text ?? "").Trim().ToLowerInvariant();
+            if (lower.Contains("settings") || lower.Contains("about"))
+            {
+                text.text = "SETTINGS AND GAME RULES";
+            }
+            else if (lower == "game rules" || lower == "game rules:")
+            {
+                text.gameObject.SetActive(true);
+            }
+            else if (lower == "sound" || lower == "effect")
+            {
+                text.gameObject.SetActive(true);
+            }
+        }
+
+        Slider[] sliders = panel.GetComponentsInChildren<Slider>(true);
+        for (int i = 0; i < sliders.Length; i++)
+        {
+            if (sliders[i] != null) sliders[i].gameObject.SetActive(true);
+        }
+
         ScrollRect scroll = panel.GetComponentInChildren<ScrollRect>(true);
         if (scroll != null)
         {
@@ -88,8 +144,6 @@ public class StartMenuController : MonoBehaviour
         {
             ApplyReadableScrollableText(bodyText, GetGuideContent(), 20f);
         }
-
-        BindExitButton(panel);
     }
 
     private void ConfigureAboutPanel(GameObject panel)
@@ -118,6 +172,8 @@ public class StartMenuController : MonoBehaviour
             if (lower.Contains("settings"))
             {
                 t.text = "ABOUT - THÀNH VIÊN NHÓM";
+                RectTransform titleRect = t.rectTransform;
+                titleRect.anchoredPosition += new Vector2(0f, 45f);
             }
             else if (lower == "sound" || lower == "effect" || lower == "game rules" || lower == "game rules:")
             {
@@ -191,61 +247,43 @@ public class StartMenuController : MonoBehaviour
         if (oldCsf != null) oldCsf.enabled = false;
 
         ScrollRect scroll = tmp.GetComponentInParent<ScrollRect>();
-        if (scroll != null && scroll.content != null)
+        if (scroll != null && scroll.viewport != null)
         {
             scroll.vertical = true;
             scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.inertia = true;
 
-            if (scroll.viewport != null)
+            RectTransform viewport = scroll.viewport;
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.pivot = new Vector2(0.5f, 0.5f);
+            viewport.offsetMin = Vector2.zero;
+            viewport.offsetMax = Vector2.zero;
+
+            RectTransform contentRt = tmp.rectTransform;
+            if (contentRt.parent != viewport)
             {
-                scroll.viewport.anchorMin = Vector2.zero;
-                scroll.viewport.anchorMax = Vector2.one;
-                scroll.viewport.pivot = new Vector2(0.5f, 0.5f);
-                scroll.viewport.offsetMin = Vector2.zero;
-                scroll.viewport.offsetMax = Vector2.zero;
+                contentRt.SetParent(viewport, false);
             }
-
-            RectTransform contentRt = scroll.content;
-            // Nếu có node trung gian giữa Viewport và Content (bị lệch trong prefab), kéo giãn nó khớp 100% Viewport
-            if (scroll.viewport != null && contentRt.parent is RectTransform parentRt && parentRt != scroll.viewport)
-            {
-                parentRt.anchorMin = Vector2.zero;
-                parentRt.anchorMax = Vector2.one;
-                parentRt.pivot = new Vector2(0.5f, 0.5f);
-                parentRt.offsetMin = Vector2.zero;
-                parentRt.offsetMax = Vector2.zero;
-            }
-
+            scroll.content = contentRt;
             contentRt.anchorMin = new Vector2(0f, 1f);
             contentRt.anchorMax = new Vector2(1f, 1f);
             contentRt.pivot = new Vector2(0.5f, 1f);
-            contentRt.anchoredPosition = Vector2.zero;
+            contentRt.anchoredPosition = new Vector2(0f, -10f);
 
             Canvas.ForceUpdateCanvases();
-            float viewportWidth = scroll.viewport != null && scroll.viewport.rect.width > 50f
-                ? scroll.viewport.rect.width
-                : (scroll.GetComponent<RectTransform>().rect.width > 50f ? scroll.GetComponent<RectTransform>().rect.width : 1000f);
-
-            float textWidth = Mathf.Max(300f, viewportWidth - 30f);
-            float preferredH = tmp.GetPreferredValues(content, textWidth, 0f).y + 40f;
-
-            if (tmp.rectTransform == contentRt)
+            float viewportWidth = viewport.rect.width;
+            if (viewportWidth <= 50f)
             {
-                // Trường hợp txtGameRulesDetail chính là ScrollRect.content
-                contentRt.sizeDelta = new Vector2(0f, preferredH);
+                viewportWidth = scroll.GetComponent<RectTransform>().rect.width;
             }
-            else
-            {
-                RectTransform tmpRt = tmp.rectTransform;
-                tmpRt.anchorMin = new Vector2(0f, 1f);
-                tmpRt.anchorMax = new Vector2(1f, 1f);
-                tmpRt.pivot = new Vector2(0.5f, 1f);
-                tmpRt.anchoredPosition = new Vector2(0f, -10f);
-                tmpRt.sizeDelta = new Vector2(-30f, preferredH);
-                contentRt.sizeDelta = new Vector2(0f, preferredH + 20f);
-            }
+            if (viewportWidth <= 50f) viewportWidth = 1000f;
 
+            float textWidth = Mathf.Max(1f, viewportWidth - 30f);
+            float preferredH = tmp.GetPreferredValues(content, textWidth, 0f).y + 20f;
+            contentRt.sizeDelta = new Vector2(-30f, preferredH);
+            scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1f;
         }
     }
@@ -457,7 +495,7 @@ public class StartMenuController : MonoBehaviour
             "• Xây dựng Map: <b>Home, Map 1, Map 10</b>\n\n" +
             "<b>2. DƯƠNG VĂN MINH - 2312688</b>\n" +
             "• Túi đồ (Inventory), kéo thả vật phẩm ra thế giới, bộ Item đa dạng\n" +
-            "• Cửa hàng (Shop), quản lý tỉ lệ & khóa đồ theo ngày, giao diện Option âm thanh\n" +
+            "• Cửa hàng (Shop), quản lý khóa đồ theo ngày, giao diện Option âm thanh\n" +
             "• Xây dựng Map: <b>Map 3, Map 5, Map 6</b>\n\n" +
             "<b>3. LÊ THỊ ÁNH NHUNG - 2312709</b>\n" +
             "• Zombies (tấn công, rơi đồ, wave, 3 cấp độ, skin, độ khát máu ngày-đêm)\n" +

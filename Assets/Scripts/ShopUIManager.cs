@@ -32,6 +32,7 @@ public class ShopUIManager : MonoBehaviour
         if (shopMainCanvas != null)
         {
             shopMainCanvas.SetActive(true);
+            AlignShopTitle();
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetUIOpen(shopMainCanvas, true);
@@ -43,6 +44,27 @@ public class ShopUIManager : MonoBehaviour
 
         // Mặc định hiển thị giao diện Mua trước tiên
        ShowBuyPanel();
+    }
+
+    private void AlignShopTitle()
+    {
+        if (shopMainCanvas == null) return;
+
+        TMPro.TextMeshProUGUI[] titles = shopMainCanvas.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true);
+        foreach (TMPro.TextMeshProUGUI title in titles)
+        {
+            if (title == null) continue;
+            string text = title.text.Trim().ToUpperInvariant();
+            if (text != "SHOP") continue;
+
+            title.alignment = TMPro.TextAlignmentOptions.Center;
+            title.enableWordWrapping = false;
+            RectTransform rt = title.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -48f);
+        }
     }
 
     // --- HÀM GỌI KHI ĐÓNG SHOP (Gắn vào nút Close/Exit Shop) ---
